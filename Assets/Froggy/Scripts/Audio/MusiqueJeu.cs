@@ -7,9 +7,12 @@ namespace Froggy.Audio
 {
     /// <summary>
     /// La musique du jeu (P6-08) : un seul propriétaire, installé tout seul au lancement et gardé d'une scène à l'autre,
-    /// comme le HUD. Le thème au menu ; en partie, les quatre couches du jardin lues ensemble, dosées selon la partie
-    /// (ReglesMusique) ; un jingle à la fin. En ligne, il lit la partie que l'hôte envoie (PartieReseau), comme le HUD :
-    /// chaque machine joue sa musique, rien ne passe par le réseau.
+    /// comme le HUD. Le thème au menu ; en partie, la musique du jardin dosée selon la partie (ReglesMusique) ; un jingle
+    /// à la fin. En ligne, il lit la partie que l'hôte envoie (PartieReseau), comme le HUD : chaque machine joue sa
+    /// musique, rien ne passe par le réseau.
+    /// Deux versions (VersionSons) : en morceaux (ElevenLabs, par défaut), chaque morceau joue son intro puis sa boucle,
+    /// et celui de la dernière minute prend la place de celui de la partie sur une barre de mesure ; en couches (Sound
+    /// Forge, menu Froggy ▸ Sons d'avant ▸ Musique), les quatre couches du jardin lues ensemble, la tension ajoutée.
     /// Le volume suit « Musique » des Paramètres (ReglagesJoueur.volumeMusique), relu à chaque image.
     /// Menu Froggy ▸ Musique pour la couper dans l'éditeur.
     /// </summary>
@@ -49,7 +52,7 @@ namespace Froggy.Audio
         private static void Installer()
         {
             if (Actuelle != null || FindAnyObjectByType<MusiqueJeu>(FindObjectsInactive.Include) != null) return;
-            var reglages = Resources.Load<ReglagesMusique>(ReglagesMusique.Chemin);
+            var reglages = ReglagesMusique.Charger(VersionSons.MusiqueAvant);
             if (reglages == null) return;
             var go = new GameObject("Musique");
             go.SetActive(false);
@@ -66,6 +69,8 @@ namespace Froggy.Audio
         private readonly MelangeurMusique melangeur = new MelangeurMusique();
         private AudioSource sourceMenu, sourceJingle;
         private readonly AudioSource[] couches = new AudioSource[4];
+        private LecteurMorceau lecteurMenu, lecteurPartie, lecteurDerniereMinute;
+        private static readonly Couche[] VoixDesMorceaux = { Couche.Menu, Couche.MorceauPartie, Couche.MorceauDerniereMinute };
         [System.NonSerialized] private bool couchesEnMarche;
         [System.NonSerialized] private double debutCouches;
 
@@ -90,6 +95,10 @@ namespace Froggy.Audio
             sourceMenu = NouvelleSource("Menu", true);
             for (int i = 0; i < couches.Length; i++) couches[i] = NouvelleSource(((Couche)(i + 1)).ToString(), true);
             sourceJingle = NouvelleSource("Jingle", false);
+            lecteurMenu = new LecteurMorceau(NouvelleSource("Menu (intro)", false), NouvelleSource("Menu (boucle)", true));
+            lecteurPartie = new LecteurMorceau(NouvelleSource("Partie (intro)", false), NouvelleSource("Partie (boucle)", true));
+            lecteurDerniereMinute = new LecteurMorceau(NouvelleSource("Dernière minute (intro)", false),
+                NouvelleSource("Dernière minute (boucle)", true));
             if (regles == null && reglages != null) Regler(reglages);
         }
 
@@ -104,9 +113,23 @@ namespace Froggy.Audio
             if (sourceMenu != null) sourceMenu.Stop();
             if (sourceJingle != null) sourceJingle.Stop();
             ArreterCouches();
+            lecteurMenu?.Arreter();
+            lecteurPartie?.Arreter();
+            lecteurDerniereMinute?.Arreter();
             if (reglages != null) Regler(reglages);
             melangeur.Viser(default, 0d, 0d, 0f, 0f);
             melangeur.Avancer(0d, 0f);
+        }
+
+        /// <summary>Passe à la version demandée par VersionSons (menu Froggy ▸ Sons d'avant), tout de suite.</summary>
+        public void ChangerDeVersion()
+        {
+            var r = ReglagesMusique.Charger(VersionSons.MusiqueAvant);
+            if (r == null || r == reglages) return;
+            bool active = enabled;
+            enabled = false;          // tout se tait (OnDisable)
+            Regler(r);
+            enabled = active;         // l'image suivante reprend l'état de la partie avec la nouvelle version
         }
 
         private AudioSource NouvelleSource(string nom, bool boucle)
@@ -191,6 +214,11 @@ namespace Froggy.Audio
 
         private void Changer(EtatMusique avant, EtatMusique apres, double maintenant)
         {
+            if (reglages.EnMorceaux)
+            {
+                ChangerMorceaux(avant, apres, maintenant);
+                return;
+            }
             Dosage dosage = ReglesMusique.DosageDe(apres);
             if (dosage.Menu > 0f && !sourceMenu.isPlaying && reglages.menu != null)
             {
@@ -206,7 +234,11 @@ namespace Froggy.Audio
             float montee = apres == EtatMusique.DerniereMinute ? reglages.fonduTension : reglages.fonduEntree;
             float descente = ReglesMusique.JoueUnJingle(apres) ? reglages.fonduFin : reglages.fonduSortie;
             melangeur.Viser(dosage, debut, maintenant, montee, descente);
+            Jingle(apres);
+        }
 
+        private void Jingle(EtatMusique apres)
+        {
             if (ReglesMusique.JoueUnJingle(apres))
             {
                 sourceJingle.clip = apres == EtatMusique.Victoire ? reglages.victoire : reglages.defaite;
@@ -214,6 +246,66 @@ namespace Froggy.Audio
             }
             else if (sourceJingle.isPlaying) sourceJingle.Stop();   // « Rejouer » pendant le jingle
         }
+
+        /// <summary>
+        /// En morceaux : un seul morceau du jardin sonne à la fois. Celui qui entre pendant que l'autre joue attend la
+        /// barre de mesure de l'autre ; il y sonne pleinement dès sa première barre (sa levée part juste avant) et l'autre
+        /// s'efface en fonduBascule. Sinon il part tout de suite, en fondu d'entrée. La fin n'attend jamais.
+        /// </summary>
+        private void ChangerMorceaux(EtatMusique avant, EtatMusique apres, double maintenant)
+        {
+            Dosage dosage = ReglesMusique.DosageDe(apres, enMorceaux: true);
+            if (dosage.Menu > 0f) DemarrerMenu(maintenant);
+
+            double debut = maintenant;
+            bool bascule = false;
+            Couche? entrante = dosage.MorceauPartie > 0f ? Couche.MorceauPartie
+                : dosage.MorceauDerniereMinute > 0f ? Couche.MorceauDerniereMinute : (Couche?)null;
+            if (entrante.HasValue && !Lecteur(entrante.Value).EnMarche)
+            {
+                Couche c = entrante.Value;
+                ReglagesMusique.Morceau m = reglages.MorceauDe(c);
+                LecteurMorceau autre = Lecteur(c == Couche.MorceauPartie ? Couche.MorceauDerniereMinute : Couche.MorceauPartie);
+                double barre = maintenant + Avance + m.premiereMesure;
+                if (autre.EnMarche && ReglesMusique.AttendLaMesure(avant, apres))
+                {
+                    barre = autre.ProchaineMesure(barre);
+                    debut = barre;
+                    bascule = true;
+                }
+                if (m.Rempli) Lecteur(c).Demarrer(m, barre);
+                melangeur.Forcer(c, bascule ? 1f : 0f);
+            }
+            float montee = bascule ? 0f : reglages.fonduEntree;
+            float descente = ReglesMusique.JoueUnJingle(apres) ? reglages.fonduFin
+                : bascule ? reglages.fonduBascule : reglages.fonduSortie;
+            melangeur.Viser(dosage, debut, maintenant, montee, descente);
+            Jingle(apres);
+        }
+
+        private void DemarrerMenu(double maintenant)
+        {
+            var m = reglages.morceauMenu;
+            if (m != null && m.Rempli)
+            {
+                if (lecteurMenu.EnMarche) return;
+                lecteurMenu.Demarrer(m, maintenant + Avance + m.premiereMesure);
+                melangeur.Forcer(Couche.Menu, 0f);
+            }
+            else if (!sourceMenu.isPlaying && reglages.menu != null)
+            {
+                sourceMenu.clip = reglages.menu;
+                sourceMenu.volume = 0f;
+                sourceMenu.Play();
+            }
+        }
+
+        private LecteurMorceau Lecteur(Couche c) => c switch
+        {
+            Couche.Menu => lecteurMenu,
+            Couche.MorceauPartie => lecteurPartie,
+            _ => lecteurDerniereMinute,
+        };
 
         private void DemarrerCouches(double maintenant)
         {
@@ -239,12 +331,77 @@ namespace Froggy.Audio
         private void Appliquer()
         {
             float general = reglages.volume * ReglagesJoueur.Actuels.volumeMusique;
+            foreach (var c in VoixDesMorceaux)
+            {
+                var lecteur = Lecteur(c);
+                lecteur.Volume = melangeur.Volume(c) * general;
+                if (lecteur.EnMarche && melangeur.Muette(c)) lecteur.Arreter();
+            }
             sourceMenu.volume = melangeur.Volume(Couche.Menu) * general;
             if (sourceMenu.isPlaying && melangeur.Volume(Couche.Menu) <= 0f && melangeur.Cible(Couche.Menu) <= 0f)
                 sourceMenu.Stop();
             for (int i = 0; i < couches.Length; i++) couches[i].volume = melangeur.Volume((Couche)(i + 1)) * general;
             if (couchesEnMarche && melangeur.JardinMuet) ArreterCouches();
             sourceJingle.volume = general;
+        }
+
+        /// <summary>
+        /// Joue un morceau : l'intro, puis la boucle enchaînée à l'échantillon près (PlayScheduled sur le temps audio).
+        /// Les deux sources gardent le même volume.
+        /// </summary>
+        private sealed class LecteurMorceau
+        {
+            private readonly AudioSource intro, boucle;
+            private ReglagesMusique.Morceau morceau;
+
+            public LecteurMorceau(AudioSource intro, AudioSource boucle)
+            {
+                this.intro = intro;
+                this.boucle = boucle;
+            }
+
+            public bool EnMarche { get; private set; }
+
+            /// <summary>L'instant (temps audio) de sa première barre de mesure.</summary>
+            public double PremiereMesure { get; private set; }
+
+            public float Volume
+            {
+                set
+                {
+                    intro.volume = value;
+                    boucle.volume = value;
+                }
+            }
+
+            /// <summary>Lance le morceau pour que sa première barre tombe à « barre » (sa levée part avant).</summary>
+            public void Demarrer(ReglagesMusique.Morceau m, double barre)
+            {
+                Arreter();
+                morceau = m;
+                PremiereMesure = barre;
+                double debut = barre - m.premiereMesure;
+                boucle.clip = m.boucle;
+                if (m.intro != null)
+                {
+                    intro.clip = m.intro;
+                    intro.PlayScheduled(debut);
+                    boucle.PlayScheduled(debut + (double)m.intro.samples / m.intro.frequency);
+                }
+                else boucle.PlayScheduled(debut);
+                EnMarche = true;
+            }
+
+            public void Arreter()
+            {
+                intro.Stop();
+                boucle.Stop();
+                EnMarche = false;
+            }
+
+            /// <summary>La prochaine barre de mesure à partir de « t » (temps audio).</summary>
+            public double ProchaineMesure(double t) =>
+                morceau == null ? t : ReglesMusique.ProchaineMesure(PremiereMesure, t, morceau.DureeMesure);
         }
     }
 }

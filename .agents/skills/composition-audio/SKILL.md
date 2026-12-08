@@ -68,6 +68,47 @@ garder ces règles.
   masquer par la musique.
 - Faire écouter : `open_app` puis `open_sound` ; pour la musique, donner le chemin du mix.
 
+## 5 bis. Fabriquer avec ElevenLabs (effets et musique)
+
+Florent a jugé les variantes de Sound Forge « pas géniales » (synthèse sinus et bruit filtré, 0,08 à 0,4 s) et a
+demandé le 6 décembre 2026 de **refaire tous les effets avec ElevenLabs**, en direction « cartoon organique » (vraies
+matières du jardin, un peu exagérées), puis, après l'essai (« c'est vraiment mieux »), « un peu plus cartoon, style
+Rayman un peu ». Le nom du jeu n'entre pas dans les prompts : on en écrit les traits (springy, rubbery, bouncy,
+bloop, boing, plucks qui montent). Outils : `Tools/sons/` (`prompts_sons.py`, `genere_sons.py`, `decoupe_sons.py`,
+`page_ecoute.py`, avec cases « garder » et copie de la sélection) ; prises hors du dépôt dans
+`~/GameAssets/sfx/elevenlabs/`, chacune notée dans `journal.jsonl`.
+- **Coût mesuré** : **10 crédits par seconde** avec `eleven_text_to_sound_v3` (96 crédits pour 9,6 s, puis 1 289 pour
+  les 83 prises des 19 sons, 128,9 s). La documentation annonce 40/s. `genere_sons.py --devis` chiffre sans appel ;
+  il ne fait que les prises manquantes pour le prompt actuel (une relance ne repaie rien), `--encore N` en ajoute.
+  **Le solde (`/v1/user/subscription`) ne bouge qu'après quelques minutes** : relu juste après, il affichait 0, puis
+  1 140 au lieu de 1 289.
+- Formule Starter de Florent (40 000 crédits par mois, sans hors-forfait) : `wav_48000` passe ; le WAV 44,1 kHz est
+  réservé à la formule Pro, le MP3 192 kbit/s à Creator. `eleven_text_to_sound_v2` est retiré le 1ᵉʳ mars 2027.
+- **Pas et brasses** : une seule prise de 4 s (« about eight steps, evenly spaced ») coupée par
+  `decoupe_sons.py` donne 5 à 10 pas cohérents pour 40 crédits, au lieu de 5 prises de 0,5 s minimum. Les pas dans
+  l'herbe sortent très faibles (crête −27 dB) : niveau à refaire à l'intégration. **La nage ne suit pas** « about six
+  strokes, evenly spaced » : ElevenLabs rend des salves de clapotis d'environ 1 s séparées de silence ; chaque salve
+  est une brasse, coupée par `--duree-max 1.2 --ecart-min 1.0` (3 brasses pour 2 prises de 5 s).
+- **Écouter à niveau égal** : `page_ecoute.py` ramène anciens et nouveaux sons à la même crête, sinon le plus fort
+  paraît toujours le meilleur.
+- Licence de la **musique** ElevenLabs en Starter : « usage individuel », usage commercial sauf « Studio Games »
+  (conditions du 9 octobre 2026) ; signalée à Florent, qui a fait générer quand même (6 décembre 2026) : à faire
+  trancher avant de sortir le jeu.
+- **Musique** (`Tools/sons/musiques.py` pour les plans, `genere_musique.py`) : **750 crédits par minute** mesurés
+  (5 578 pour 12 prises, 446 s, le 6 décembre 2026). Un plan par sections avec `respect_sections_durations` rend la
+  durée **exacte** (67,19 s demandées, 67,19 s rendues) et le tempo (99,9 / 112,1 / 132,2 BPM pour 100 / 112 / 132).
+  `tempo.mjs` a lu 89 BPM sur une prise à 132 (il s'accroche aux 2/3 quand la rythmique est en triolets) : en cas
+  d'écart, recompter par autocorrélation du flux spectral et regarder les 3 premiers pics, pas le premier seul
+  (sonde du 8 décembre 2026). **« Fade out » et « final chord » en négatif ne
+  suffisent pas** : toutes les prises longues finissent par 2 à 4 s de déclin ; la boucle se coupe à la dernière
+  mesure pleine, à l'intégration. Mesurer chaque prise par `node engine/tempo.mjs` (drawn-by-code) : BPM, premier
+  temps, niveau par demi-seconde (les creux sous −30 dB au milieu sont des arrêts ou des trous, à écouter).
+- **Dans le jeu** (8 décembre 2026) : `integre_sons.py` (effets choisis → WAV mono 48 kHz, 5 pas triés dans les
+  coupes d'une prise, catalogue `Froggy_Sons_ElevenLabs`) et `boucles_musique.py` (intro + boucle, jingles, réglages) ;
+  la sélection vit dans `~/GameAssets/sfx/elevenlabs/selection_florent.json`. Branchement : skill `son-integration`.
+- Avant de payer une prise : chercher dans la banque de drawn-by-code (`node assets/bank.mjs find "…"` dans
+  `~/Dev/LOCAL/InstagramAnimate/drawn-by-code`), faite avec le même compte.
+
 ## 6. Formats et noms
 
 - Travail : WAV 16 bits ; stems stéréo, effets de proximité mono s'ils sont spatialisés. Jeu : musique et ambiances en

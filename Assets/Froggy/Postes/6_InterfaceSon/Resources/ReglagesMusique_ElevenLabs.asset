@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8c28d06be944b9cb86e3a452d66167f, type: 3}
+  m_Name: ReglagesMusique_ElevenLabs
+  m_EditorClassIdentifier: Assembly-CSharp::Froggy.Audio.ReglagesMusique
+  menu: {fileID: 0}
+  ambiance: {fileID: 0}
+  melodie: {fileID: 0}
+  rythme: {fileID: 0}
+  tension: {fileID: 0}
+  tempo: 112
+  tempsParMesure: 4
+  victoire: {fileID: 8300000, guid: 82cfa86e5bfc430c8520417b99cc322b, type: 3}
+  defaite: {fileID: 8300000, guid: 40b150cba7ad46e9aa22ccf6410b9da2, type: 3}
+  volume: 0.6
+  seuilDerniereMinute: 60
+  margeSortie: 5
+  fonduEntree: 1.5
+  fonduTension: 2
+  fonduSortie: 1
+  fonduFin: 0.4
+  fonduBascule: 0.3
+  morceauMenu:
+    intro: {fileID: 8300000, guid: d8106023851a42789e199cf9a2eb1636, type: 3}
+    boucle: {fileID: 8300000, guid: d8a21524beea41eaa3416f1611893d05, type: 3}
+    tempo: 99.998
+    tempsParMesure: 4
+    premiereMesure: 0.0
+  morceauPartie:
+    intro: {fileID: 8300000, guid: 47822573d56f447185ac1615085614fb, type: 3}
+    boucle: {fileID: 8300000, guid: 1482ab6fd452461fabf6b6e23205e407, type: 3}
+    tempo: 111.996
+    tempsParMesure: 4
+    premiereMesure: 0.0093
+  morceauDerniereMinute:
+    intro: {fileID: 8300000, guid: afb62933110b4b2aac1047d969511bd4, type: 3}
+    boucle: {fileID: 8300000, guid: a902ad1c9bc34586bbd1680e2e1f4f8c, type: 3}
+    tempo: 132.006
+    tempsParMesure: 4
+    premiereMesure: 0.4683

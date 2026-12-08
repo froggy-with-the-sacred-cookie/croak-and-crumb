@@ -22,17 +22,22 @@ namespace Froggy.Audio
         Defaite,
     }
 
-    /// <summary>Les voix de la musique : le thème du menu et les quatre couches du jardin, lues ensemble.</summary>
-    public enum Couche { Menu, Ambiance, Melodie, Rythme, Tension }
+    /// <summary>
+    /// Les voix de la musique : le thème du menu, les quatre couches du jardin lues ensemble (version Sound Forge), et
+    /// les deux morceaux du jardin de la version ElevenLabs (la partie, puis la dernière minute, l'un après l'autre).
+    /// </summary>
+    public enum Couche { Menu, Ambiance, Melodie, Rythme, Tension, MorceauPartie, MorceauDerniereMinute }
 
     /// <summary>Le volume visé pour chaque voix, de 0 à 1.</summary>
     public readonly struct Dosage
     {
-        public readonly float Menu, Ambiance, Melodie, Rythme, Tension;
+        public readonly float Menu, Ambiance, Melodie, Rythme, Tension, MorceauPartie, MorceauDerniereMinute;
 
-        public Dosage(float menu, float ambiance, float melodie, float rythme, float tension)
+        public Dosage(float menu, float ambiance, float melodie, float rythme, float tension,
+            float morceauPartie = 0f, float morceauDerniereMinute = 0f)
         {
             Menu = menu; Ambiance = ambiance; Melodie = melodie; Rythme = rythme; Tension = tension;
+            MorceauPartie = morceauPartie; MorceauDerniereMinute = morceauDerniereMinute;
         }
 
         public float this[Couche c] => c switch
@@ -41,11 +46,14 @@ namespace Froggy.Audio
             Couche.Ambiance => Ambiance,
             Couche.Melodie => Melodie,
             Couche.Rythme => Rythme,
-            _ => Tension,
+            Couche.Tension => Tension,
+            Couche.MorceauPartie => MorceauPartie,
+            _ => MorceauDerniereMinute,
         };
 
-        /// <summary>Vrai si une couche du jardin doit sonner.</summary>
-        public bool Jardin => Ambiance > 0f || Melodie > 0f || Rythme > 0f || Tension > 0f;
+        /// <summary>Vrai si une voix du jardin (couche ou morceau) doit sonner.</summary>
+        public bool Jardin => Ambiance > 0f || Melodie > 0f || Rythme > 0f || Tension > 0f
+                              || MorceauPartie > 0f || MorceauDerniereMinute > 0f;
     }
 
     /// <summary>Ce que la musique lit de la partie à chaque image.</summary>
@@ -109,13 +117,25 @@ namespace Froggy.Audio
             }
         }
 
-        /// <summary>Le volume visé de chaque voix dans un état.</summary>
-        public static Dosage DosageDe(EtatMusique etat) => etat switch
+        /// <summary>
+        /// Le volume visé de chaque voix dans un état. En couches (Sound Forge), la tension s'ajoute à la dernière
+        /// minute ; en morceaux (ElevenLabs), le morceau de la dernière minute remplace celui de la partie.
+        /// </summary>
+        public static Dosage DosageDe(EtatMusique etat, bool enMorceaux = false) => enMorceaux ? DosageMorceaux(etat) : etat switch
         {
             EtatMusique.Menu => new Dosage(1f, 0f, 0f, 0f, 0f),
             EtatMusique.Depart => new Dosage(0f, 1f, 0f, 0f, 0f),
             EtatMusique.Partie => new Dosage(0f, 1f, 1f, 1f, 0f),
             EtatMusique.DerniereMinute => new Dosage(0f, 1f, 1f, 1f, 1f),
+            _ => new Dosage(0f, 0f, 0f, 0f, 0f),
+        };
+
+        private static Dosage DosageMorceaux(EtatMusique etat) => etat switch
+        {
+            EtatMusique.Menu => new Dosage(1f, 0f, 0f, 0f, 0f),
+            EtatMusique.Depart => new Dosage(0f, 0f, 0f, 0f, 0f, morceauPartie: 1f),
+            EtatMusique.Partie => new Dosage(0f, 0f, 0f, 0f, 0f, morceauPartie: 1f),
+            EtatMusique.DerniereMinute => new Dosage(0f, 0f, 0f, 0f, 0f, morceauDerniereMinute: 1f),
             _ => new Dosage(0f, 0f, 0f, 0f, 0f),
         };
 
@@ -199,6 +219,24 @@ namespace Froggy.Audio
                     if (courant[i] > 0f || cible[i] > 0f || (EnAttente && cibleEnAttente[i] > 0f)) return false;
                 return true;
             }
+        }
+
+        /// <summary>Vrai si la voix est muette et doit le rester (rien ne monte, rien n'attend pour monter).</summary>
+        public bool Muette(Couche c)
+        {
+            int i = (int)c;
+            return courant[i] <= 0f && cible[i] <= 0f && !(EnAttente && cibleEnAttente[i] > 0f);
+        }
+
+        /// <summary>
+        /// Pose une voix à un volume, sans fondu, et l'y tient jusqu'au prochain dosage : un morceau qui entre sur la
+        /// barre sonne pleinement dès son premier échantillon (il est muet avant, puisqu'il n'a pas commencé).
+        /// </summary>
+        public void Forcer(Couche c, float volume)
+        {
+            int i = (int)c;
+            courant[i] = cible[i] = Clamp01(volume);
+            if (EnAttente) cibleEnAttente[i] = courant[i];
         }
 
         /// <summary>Remet les couches du jardin à zéro, sans fondu (elles repartent du début).</summary>

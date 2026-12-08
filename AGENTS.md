@@ -149,13 +149,26 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   saut ne changent pas) ; `ReglesDash` (C# pur) tient recharges et assommements ; `PartieDash` s'installe seul en jeu,
   lit la touche du joueur local, bouscule la Froggy percutée et assomme les deux si elles dashaient toutes les deux.
   Un bot ou l'hôte dashe par `PartieDash.Actuel.Dasher(froggy)`. Le choc n'est pas encore en réseau (aucun script dans `Scripts/Reseau/Partie/`).
-- Musique (P6-08, `Assets/Froggy/Scripts/Audio/`) : `MusiqueJeu` s'installe seul et joue le thème au menu, puis en
-  partie les quatre couches du jardin (`Audio/Musique/`, même longueur exacte, lues ensemble) ; la couche de tension
-  entre à la dernière minute, calée sur la mesure ; un jingle de victoire ou de défaite à la fin. `ReglesMusique`
-  (C# pur) décide ce qui joue d'après la partie, en ligne comme en solo (il lit `PartieReseau` comme le HUD). Fichiers
-  et dosage : `Postes/6_InterfaceSon/Resources/ReglagesMusique.asset`. Volume : « Musique » des Paramètres. Menu
-  **Froggy ▸ Musique** pour la couper dans l'éditeur. Partition (Sound Forge) : `Tools/musique/froggy_musique.py` ;
-  un nouveau morceau garde la même longueur pour toutes ses couches, sinon un test échoue.
+- Effets sonores (`Assets/Froggy/Scripts/Audio/`, branchés par #157) : le catalogue `Audio/Froggy_Sons_ElevenLabs.asset`
+  (un `IdSon`, ses variantes et réglages ; effets ElevenLabs choisis par Florent en décembre 2026, fabriqués par
+  `Tools/sons/integre_sons.py`) et le lecteur `SonsPartie` (préfabriqué `Audio/Resources/Sons_Froggy`), qui écoute
+  les événements du socle. `EquipeurSons` s'installe seul en jeu : il pose le lecteur s'il manque, donne
+  `SonsMouvement` (pas, saut, atterrissage, plouf, brasses) à chaque Froggy et joue l'ouverture d'une boîte quand
+  l'emplacement d'objet se remplit. Rien à poser dans une scène. Un autre son part par
+  `SonsPartie.Actif?.Jouer(IdSon.X, position)`. **Un objet nouveau a son son** : un `IdSon` du nom de sa fiche
+  (« GelEclair ») avec ses variantes dans les deux catalogues ; un test échoue sinon. Le volume suit Paramètres ▸ Effets.
+- Musique (P6-08, `Assets/Froggy/Scripts/Audio/`) : `MusiqueJeu` s'installe seul et joue le thème au menu, puis le
+  jardin en partie, puis un jingle de victoire ou de défaite. Version jouée (`ReglagesMusique_ElevenLabs`, décembre
+  2026) : des **morceaux** ElevenLabs, chacun une intro puis une boucle en mesures entières, enchaînées à l'échantillon ;
+  à la dernière minute, le morceau pressé prend la place de celui de la partie sur une barre de mesure. Fichiers
+  `Audio/Musique/*_v02*`, coupés par `Tools/sons/boucles_musique.py` (points de boucle et tempo dans
+  `mus_v02_manifeste.json`). `ReglesMusique` (C# pur) décide ce qui joue d'après la partie, en ligne comme en solo
+  (il lit `PartieReseau` comme le HUD). Dosage : `Postes/6_InterfaceSon/Resources/`. Volume : « Musique » des
+  Paramètres. Menu **Froggy ▸ Musique** pour la couper dans l'éditeur.
+- **Sons d'avant** (Sound Forge) : menu **Froggy ▸ Sons d'avant (Sound Forge) ▸ Effets / Musique** (`VersionSons`,
+  pour cet éditeur, tout de suite) : les effets de Pauline (`Audio/Froggy_Sons.asset`) et la musique en quatre couches
+  (`ReglagesMusique.asset`, partition `Tools/musique/froggy_musique.py` ; ses couches gardent la même longueur, sinon
+  un test échoue). Un build joue ElevenLabs.
 
 ## Les branches
 

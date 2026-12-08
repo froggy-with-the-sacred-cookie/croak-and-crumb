@@ -1,19 +1,35 @@
 using System;
 using System.Collections.Generic;
+using Froggy.Interface;
+using Froggy.Objets;
+using Froggy.Regles;
 using Froggy.Socle;
 using UnityEngine;
 using UnityEngine.Audio;
 
 namespace Froggy.Audio
 {
-    /// <summary>Lecture locale des effets avec des voix spatialisées et une limite par événement.</summary>
+    /// <summary>
+    /// Lecture locale des effets avec des voix spatialisées et une limite par événement. En jeu, le préfabriqué
+    /// Resources/Sons_Froggy est posé tout seul s'il manque (EquipeurSons, #157). Le volume suit Paramètres ▸ Effets.
+    /// Deux catalogues : les effets ElevenLabs (Froggy_Sons_ElevenLabs, choisis par Florent en décembre 2026) et ceux
+    /// d'avant, faits par Pauline avec Sound Forge (Froggy_Sons), rappelés par le menu Froggy ▸ Sons d'avant (VersionSons).
+    /// </summary>
     public sealed class SonsPartie : MonoBehaviour
     {
+        /// <summary>Le préfabriqué du lecteur, sous un dossier Resources.</summary>
+        public const string Chemin = "Sons_Froggy";
+
         [SerializeField] private CatalogueSons catalogue;
+        [Tooltip("Les effets d'avant (Sound Forge), joués quand Froggy ▸ Sons d'avant ▸ Effets est coché.")]
+        [SerializeField] private CatalogueSons catalogueAvant;
         [SerializeField] private AudioMixerGroup sortie;
         [SerializeField, Range(0f, 1f)] private float volume = 1f;
 
         private const int MaxVoix = 24;
+
+        /// <summary>En ligne, l'écart toléré entre la position reçue et la Froggy montrée ici (retard de la copie), en m.</summary>
+        private const float EcartTorgnole = .75f, EcartCookieSacre = 1f;
 
         private sealed class Etat
         {
@@ -34,29 +50,42 @@ namespace Froggy.Audio
         private readonly Dictionary<IdSon, Etat> etats = new();
         private readonly List<Voix> voix = new();
         private readonly System.Random hasard = new();
+        private readonly List<(IdSon son, Vector3 ou)> aJouer = new();
+        private DeroulementPartie deroulement;
 
         public static SonsPartie Actif { get; private set; }
         public float Volume { get => volume; set => volume = Mathf.Clamp01(value); }
+        /// <summary>Le catalogue joué : celui d'avant si VersionSons.EffetsAvant (et s'il est posé), sinon le nouveau.</summary>
+        public CatalogueSons Catalogue => VersionSons.EffetsAvant && catalogueAvant != null ? catalogueAvant : catalogue;
+
+        // sans rechargement du domaine à l'entrée en mode Play, le lecteur de la partie d'avant resterait nommé
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Vider() => Actif = null;
 
         private void OnEnable()
         {
             if (Actif != null && Actif != this) return;
             Actif = this;
-            etats.Clear();
-            if (catalogue != null)
-            {
-                foreach (var evenement in catalogue.Evenements)
-                {
-                    if (evenement == null || evenement.variantes == null) continue;
-                    var clips = Array.FindAll(evenement.variantes, clip => clip != null);
-                    if (clips.Length == 0) continue;
-                    etats.TryAdd(evenement.id, new Etat {
-                        Reglages = evenement, Clips = clips,
-                        Variantes = new VariantesSansRepetition(clips.Length, hasard)
-                    });
-                }
-            }
+            Recharger();
             EvenementsPartie.Emis += Reagir;
+        }
+
+        /// <summary>Relit le catalogue joué (au démarrage, et quand on change de version en cours de partie).</summary>
+        public void Recharger()
+        {
+            etats.Clear();
+            var actuel = Catalogue;
+            if (actuel == null) return;
+            foreach (var evenement in actuel.Evenements)
+            {
+                if (evenement == null || evenement.variantes == null) continue;
+                var clips = Array.FindAll(evenement.variantes, clip => clip != null);
+                if (clips.Length == 0) continue;
+                etats.TryAdd(evenement.id, new Etat {
+                    Reglages = evenement, Clips = clips,
+                    Variantes = new VariantesSansRepetition(clips.Length, hasard)
+                });
+            }
         }
 
         private void OnDisable()
@@ -73,20 +102,88 @@ namespace Froggy.Audio
 
         private void Reagir(EvenementPartie evenement)
         {
-            switch (evenement.Type)
+            bool miroir = false;
+            IReadOnlyList<PorteurCookies> joueurs = Array.Empty<PorteurCookies>();
+            if (evenement.Type == TypeEvenement.CoupDonne && evenement.Objet == null)
             {
-                case TypeEvenement.CookieRamasse: Jouer(IdSon.CookieRamasse, evenement.Position); break;
-                case TypeEvenement.CookieLache: Jouer(IdSon.CookieLache, evenement.Position); break;
+                if (deroulement == null) deroulement = FindAnyObjectByType<DeroulementPartie>();
+                miroir = deroulement != null && deroulement.Miroir;
+                if (miroir) joueurs = FindObjectsByType<PorteurCookies>();
+            }
+            aJouer.Clear();
+            SonsDe(evenement, miroir, joueurs, aJouer);
+            foreach (var (son, ou) in aJouer) Jouer(son, ou);
+        }
+
+        /// <summary>
+        /// Les sons d'un événement de partie, et où les jouer (#157). En ligne, chez un joueur qui n'est pas l'hôte
+        /// (« miroir »), l'événement relayé n'a pas d'« Objet » : la cible d'une torgnole se retrouve parmi « joueurs »
+        /// à la position reçue, et le cookie sacré est ramassé si cette position est au-dessus de son porteur (lâché, il
+        /// tombe à côté de lui). Les deux sont des approximations : un cookie sacré lâché contre un mur sonne comme ramassé.
+        /// </summary>
+        public static void SonsDe(in EvenementPartie e, bool miroir, IReadOnlyList<PorteurCookies> joueurs,
+            List<(IdSon son, Vector3 ou)> sons)
+        {
+            switch (e.Type)
+            {
+                case TypeEvenement.CookieRamasse: sons.Add((IdSon.CookieRamasse, e.Position)); break;
+                case TypeEvenement.CookieLache: sons.Add((IdSon.CookieLache, e.Position)); break;
                 case TypeEvenement.ObjetUtilise:
-                    if (evenement.Objet != null && evenement.Objet.TryGetComponent<SonObjet>(out var son))
-                        Jouer(son.Utilisation, evenement.Position);
+                    // l'événement ne porte pas d'objet : la fiche utilisée se lit sur la Froggy qui l'a utilisée
+                    if (e.Objet != null && e.Objet.TryGetComponent<SonObjet>(out var sonObjet))
+                        sons.Add((sonObjet.Utilisation, e.Position));
+                    else if (e.Auteur != null && e.Auteur.TryGetComponent<PorteurObjet>(out var porteur)
+                             && SonDeLObjet(porteur.DernierUtilise) is IdSon utilisation)
+                        sons.Add((utilisation, e.Position));
+                    break;
+                case TypeEvenement.CoupDonne:
+                    sons.Add((IdSon.TorgnoleElan, e.Auteur != null ? e.Auteur.transform.position : e.Position));
+                    GameObject cible = e.Objet != null ? e.Objet : miroir ? JoueurA(e.Position, e.Auteur, joueurs) : null;
+                    if (cible != null && !(cible.TryGetComponent<PorteurCookies>(out var touche) && touche.Intouchable))
+                        sons.Add((IdSon.TorgnoleImpact, e.Position));
+                    break;
+                case TypeEvenement.CookieSacre:
+                    if (e.Auteur == null || !e.Auteur.TryGetComponent<PorteurCookies>(out _))
+                        sons.Add((IdSon.GobelinArrivee, e.Position));   // l'auteur est le gobelin (hôte) ou personne (relayé)
+                    else
+                        sons.Add((CookieSacrePorte(e) ? IdSon.CookieSacreRamasse : IdSon.CookieLache, e.Position));
                     break;
             }
+        }
+
+        /// <summary>
+        /// Le son d'utilisation d'un objet : l'IdSon qui porte le nom de sa fiche (fiche « GelEclair », son
+        /// IdSon.GelEclair), ou null. Un nouvel objet a son son en ajoutant au catalogue un IdSon du nom de sa fiche.
+        /// </summary>
+        public static IdSon? SonDeLObjet(FicheObjet fiche) =>
+            fiche != null && Enum.TryParse(fiche.name, out IdSon id) && Enum.IsDefined(typeof(IdSon), id) ? id : (IdSon?)null;
+
+        private static bool CookieSacrePorte(in EvenementPartie e)
+        {
+            if (e.Objet != null) return e.Objet.transform.IsChildOf(e.Auteur.transform);   // chez l'hôte : accroché à lui
+            Vector3 ecart = e.Position - e.Auteur.transform.position;
+            ecart.y = 0f;
+            return ecart.sqrMagnitude < EcartCookieSacre * EcartCookieSacre;
+        }
+
+        private static GameObject JoueurA(Vector3 position, GameObject auteur, IReadOnlyList<PorteurCookies> joueurs)
+        {
+            GameObject plusProche = null;
+            float meilleur = EcartTorgnole * EcartTorgnole;
+            foreach (var j in joueurs)
+            {
+                if (j == null || j.gameObject == auteur) continue;
+                float d = (j.transform.position - position).sqrMagnitude;
+                if (d <= meilleur) { meilleur = d; plusProche = j.gameObject; }
+            }
+            return plusProche;
         }
 
         public bool Jouer(IdSon son, Vector3 position, float intensite = 1f)
         {
             if (volume <= 0f || intensite <= 0f || !etats.TryGetValue(son, out var etat)) return false;
+            float effets = ReglagesJoueur.Actuels.volumeEffets;   // Paramètres ▸ Effets, lu au moment où le son part
+            if (effets <= 0f) return false;
             double maintenant = AudioSettings.dspTime;
             var reglage = etat.Reglages;
             if (maintenant - etat.DerniereLecture < reglage.intervalleMinimal) return false;
@@ -100,7 +197,7 @@ namespace Froggy.Audio
             source.pitch = 1f + (float)(2d * hasard.NextDouble() - 1d) * reglage.variationHauteur;
             source.spatialBlend = reglage.spatialisation;
             source.priority = reglage.priorite;
-            source.volume = volume * reglage.volume * Mathf.Clamp01(intensite);
+            source.volume = volume * effets * reglage.volume * Mathf.Clamp01(intensite);
             source.Play();
             v.Son = son;
             v.Debut = maintenant;
