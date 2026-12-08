@@ -457,6 +457,37 @@ namespace Froggy.Outils.Tests
             Assert.That(vue.RangLocal, Is.EqualTo("2e"), "le joueur local du test est le 1");
         }
 
+        [Test]
+        public void LaFinProposeDeRevenirAuMenu()
+        {
+            // 8 décembre 2026 : la fin ne proposait que « Rejouer », sans moyen de revenir au menu
+            var parent = new GameObject("HUD de test");
+            aDetruire.Add(parent);
+            var vue = VueHud.Creer(parent.transform);
+            var e = Etat(Phase.Finie, 0f, (1, 3), (2, 1));
+            e.Gagnant = 1;
+            e.RejouerPermis = true;
+            int retours = 0;
+            var d = new DonneesVueHud { RetourMenu = () => retours++, LibelleRetour = MenuPause.LibelleQuitter(true) };
+            vue.Montrer(e, d);
+            Assert.That(vue.RejouerVisible, Is.True);
+            Assert.That(vue.TexteSortie, Is.EqualTo("Retour au menu"));
+
+            AppuiHud sortie = null;
+            foreach (var a in parent.GetComponentsInChildren<AppuiHud>(true))
+                if (a.name == "Retour au menu") sortie = a;
+            Assert.That(sortie, Is.Not.Null, "pas de bouton de sortie à l'écran de fin");
+            sortie.OnPointerDown(null);
+            Assert.That(retours, Is.EqualTo(1), "le bouton n'appelle pas le retour au menu");
+
+            // en ligne : le salon relance (pas de « Rejouer »), on peut quitter la partie
+            e.RejouerPermis = false;
+            d.LibelleRetour = MenuPause.LibelleQuitter(false);
+            vue.Montrer(e, d);
+            Assert.That(vue.RejouerVisible, Is.False);
+            Assert.That(vue.TexteSortie, Is.EqualTo("Quitter la partie"));
+        }
+
         // ---------------------------------------------------------------- Repère du cookie sacré (#152)
 
         [Test]

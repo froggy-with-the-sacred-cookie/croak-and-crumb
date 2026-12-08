@@ -51,7 +51,8 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
 - Déroulement d'une partie (même dossier) : `ReglesPartie` (compte à rebours, durée, gagnant, prolongation, en C# pur)
   et `DeroulementPartie` dans la scène. Le porteur du cookie sacré se donne par `PorteurCookieSacre` ; le début et la
   fin partent en événements du socle (`PartieCommencee`, `PartieFinie`). En fin de partie, « Rejouer » (bouton ou R,
-  provisoire en attendant le salon) appelle `DeroulementPartie.Rejouer()`.
+  provisoire en attendant le salon) appelle `DeroulementPartie.Rejouer()` ; à côté, « Retour au menu » (« Quitter la
+  partie » en ligne) fait comme celui de la pause (`MenuPause.RetourAuMenu`).
 - Objets (`Assets/Froggy/Scripts/Objets/`) : `ReglesObjets` porte les règles en C# pur (boîtes, tirage, recharge) ;
   `PartieObjets` les fait vivre dans une scène à partir des repères « Boîte à objets » du Bâtisseur ; `PorteurObjet`
   donne l'emplacement d'objet d'une Froggy. Un objet = une `FicheObjet`, listée dans `ReglagesObjets`. L'effet d'un
@@ -102,6 +103,9 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   salon (P2-03) ; `MenuPrincipal` s'y installe seul et montre un écran à la fois (accueil de Julien, Paramètres,
   Rejoindre un salon, Salle d'attente), à la souris comme à la manette. La partie se charge par-dessus et le menu se
   cache jusqu'au retour. Les écrans ne passent que par `Salon.Local` ; leurs textes sont dans `ContenuSalle` (C# pur).
+  **Un seul EventSystem pour tous les écrans** (menu, pause, fin de partie) : `SaisieInterface.Assurer()`, jamais un
+  EventSystem rangé sous le canevas d'un écran qui se cache (il partait avec lui, et plus aucun bouton du menu ne
+  répondait) ; un test échoue sinon.
   Les réglages du joueur (volumes, secousses, flashs, vibrations, de 0 à 1 ; champ de vision en degrés ; touches) :
   `ReglagesJoueur.Actuels`, à lire au moment où l'effet part ; les tests écrivent dans un fichier de test, jamais dans
   le vrai. Paramètres (`PanneauReglages`) s'ouvre aussi depuis la pause ; « Taille du HUD » (75 à 150 %) agrandit le
@@ -126,7 +130,9 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   le jardin puis cette scène : ses repères servent, ses systèmes locaux restent éteints (`SystemesHorsLigne`) et
   `PartieReseau` apporte ceux de l'hôte. Un système ajouté ici va aussi dans `PartieReseau` s'il doit jouer en ligne. `PartieJardinTests`
   vérifie que chaque système y est une fois, et **échoue si un système d'une scène de test de poste y manque**. En
-  partie, Échap ou Start ouvre la pause (`MenuPause` : reprendre, rejouer, retour au menu ; le solo se fige).
+  partie, Échap ou Start ouvre la pause (`MenuPause` : reprendre, rejouer, retour au menu ; le solo se fige). **Un
+  script de jeu qui lit la souris la laisse aux menus** (`MenuPause.SourisAuxMenus`, pause ou menu de debug) : sinon,
+  au clic, la caméra verrouille le curseur et le bouton ne reçoit rien ; un test échoue sinon.
 - Froggy en ligne (`Assets/Froggy/Scripts/Reseau/FroggyReseau.cs`, P2-02, première version sans prédiction) : le salon
   fait apparaître `Prefabs/Reseau/FroggyReseau` pour chaque joueur, un objet réseau invisible (NetworkTransform, client
   autoritaire) plus une copie de la Froggy du jardin (`PlayerTemplate`), faite sur chaque machine comme les bots.

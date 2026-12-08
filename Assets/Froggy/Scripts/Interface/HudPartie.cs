@@ -249,6 +249,8 @@ namespace Froggy.Interface
             d.MessageObjet = MessageObjet;
             d.MessageTorgnole = MessageTorgnole;
             d.Rejouer = rejouer ??= () => { if (deroulement != null) deroulement.Rejouer(); };
+            d.RetourMenu ??= MenuPause.RetourAuMenu;   // le même que « Retour au menu » de la pause
+            d.LibelleRetour = MenuPause.LibelleQuitter(MenuPause.EnSolo);
             d.Froggy.Clear();
             if (cookies != null)
                 foreach (var p in cookies.Porteurs)
