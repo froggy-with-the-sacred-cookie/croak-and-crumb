@@ -39,6 +39,11 @@ même point de la cible, par-dessus l'arc de la lame.
 - L'aléa passe par un générateur propre au script (graine réglable), pour qu'un test puisse le rendre déterministe.
 - **Ce qui luit ne se peint pas en blanc** : la couleur reste moyenne dans la texture, et l'émission (HDR, bloom) la
   pousse au-delà ; une lueur peinte plafonne avant même que la scène l'éclaire.
+- **Une lueur se juge sur le fond le plus clair qu'elle croisera** (Froggy, 8 décembre 2026, balises des cookies) : en
+  addition, la colonne dorée devenait un fil blanc sur le ciel ; en mélange alpha, intensité 1,3, elle restait dorée.
+- **Un `LineRenderer` en URP** (même jour) : `Sprites/Default` n'y rend rien (matériau URP, en asset dans `Resources`
+  pour que le build garde le shader), et son dégradé ne se lit qu'à ses points : à 2 points aux bouts transparents, la
+  colonne entière était invisible alors que `isVisible` valait vrai. Le vérifier par une capture, pas par l'état.
 
 ## Avant de dire « c'est fait »
 

@@ -48,6 +48,11 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   ce que l'hôte fera tourner) ; `PartieCookies` les fait vivre dans une scène à partir des repères « Apparition de
   cookies » du Bâtisseur ; `PorteurCookies` donne le score d'une Froggy. Les valeurs sont dans `ReglagesCookies`.
   Faire lâcher un cookie à un joueur (un coup, un malus) : `PartieCookies.FaireLacher(porteur, direction)`.
+  Voir les cookies de loin : `BalisesCookies` s'installe seul en jeu (colonne de lumière dorée au-dessus de chaque
+  cookie, icône à l'écran au-delà de 16 m ; chiffres dans `ReglesBalises`) et lit les enfants actifs de
+  `PartieCookies` : un cookie y reste un enfant direct. Comparer : menu **Froggy ▸ Balises des cookies**. Un
+  `LineRenderer` en URP : matériau URP en asset (Sprites/Default n'y rend rien) et plus de 2 points (le dégradé ne se
+  lit qu'aux points).
 - Déroulement d'une partie (même dossier) : `ReglesPartie` (compte à rebours, durée, gagnant, prolongation, en C# pur)
   et `DeroulementPartie` dans la scène. Le porteur du cookie sacré se donne par `PorteurCookieSacre` ; le début et la
   fin partent en événements du socle (`PartieCommencee`, `PartieFinie`). En fin de partie, « Rejouer » (bouton ou R,
