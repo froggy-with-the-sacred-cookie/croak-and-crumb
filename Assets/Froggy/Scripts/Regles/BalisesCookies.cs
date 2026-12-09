@@ -80,8 +80,8 @@ namespace Froggy.Regles
 
         /// <summary>
         /// Le matériau de la colonne (Resources) : URP Particles/Unlit en mélange alpha (en addition, elle blanchissait
-        /// sur le ciel clair et ne se lisait plus dorée). Un asset, pour que le build garde ce shader. Sprites/Default ne rend rien sur un LineRenderer dans ce projet URP
-        /// (vu le 8 décembre 2026).
+        /// sur le ciel clair et ne se lisait plus dorée). Un asset, pour que le build garde ce shader. (Sprites/Default s'affiche aussi sur un
+        /// LineRenderer : remesuré le 9 décembre 2026 ; la colonne invisible du 8 venait du dégradé à 2 points.)
         /// </summary>
         public const string CheminMatiere = "BaliseCookie";
 
