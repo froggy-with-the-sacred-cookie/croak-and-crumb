@@ -348,6 +348,7 @@ namespace Froggy.Interface
                 e.Reste = r.Reste;
                 e.Duree = r.Duree;
                 e.Gagnant = r.Gagnant;
+                e.ValeurSacre = r.ValeurSacre;
                 e.RejouerPermis = deroulement.RejouerPermis;
             }
             else
@@ -356,6 +357,7 @@ namespace Froggy.Interface
                 e.Phase = Phase.EnJeu;
                 e.Reste = 0f;
                 e.Gagnant = ReglesPartie.Personne;
+                e.ValeurSacre = 0;
                 e.RejouerPermis = false;
             }
 

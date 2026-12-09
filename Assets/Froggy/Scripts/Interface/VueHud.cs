@@ -498,7 +498,7 @@ namespace Froggy.Interface
                 Texte(p.Numero, j.Joueur.ToString());
                 if (j.Cookies > p.Vu && p.Vu >= 0) p.Pop = Time.unscaledTime;
                 p.Vu = j.Cookies;
-                Texte(p.Score, j.Cookies.ToString());
+                Texte(p.Score, ContenuHud.Points(e, j.Joueur).ToString());   // le cookie sacré compte, s'il vaut des cookies
                 p.Score.rectTransform.localScale = Vector3.one * Rebond(p.Pop, .35f, .3f);
                 p.Cookie.sprite = IconeHud(j.Joueur == porteur ? "cookie_sacre" : "cookie");
                 bool local = j.Joueur == e.Local;
@@ -762,7 +762,7 @@ namespace Froggy.Interface
             }
 
             ContenuHud.Classement(e, classement);
-            bool parLeSacre = raison == "avec le cookie sacré";
+            bool parLeSacre = ContenuHud.GagneParLeSacre(e);
             // le podium : le 1er au centre, plus haut ; le 2e à gauche, le 3e à droite
             Vector2[] places = { new Vector2(0f, -300f), new Vector2(-262f, -316f), new Vector2(262f, -316f) };
             PodiumVisible = Mathf.Min(3, classement.Count);

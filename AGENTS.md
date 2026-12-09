@@ -98,6 +98,15 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   bots compris. Réglages : `Postes/3_ReglesBots/ReglagesBot.asset`. Un nouvel objet marche chez les bots sans rien
   changer : ils utilisent celui qu'ils portent quand un rival est proche. Un bot garde un `PlayerInput` **éteint**
   (exigé par `FroggyApparence`) : le joueur de cette machine se reconnaît à un `PlayerInput` **allumé**.
+- Équilibrage simulé (`Assets/Froggy/Editor/Equilibrage/`, 8 décembre 2026) : `SimulationPartie` fait jouer une
+  partie de bots sans scène ni affichage, avec les vraies règles et `ReglesBot`, sur une grille tirée de l'arène
+  (`CarteSimulee`) ; `SeriesEquilibrage` liste les variantes à comparer (`VarianteEquilibrage` : tous les chiffres,
+  ceux du jeu par défaut). Menu **Froggy ▸ Équilibrage**, ou sans Unity `Tools/equilibrage` (`dotnet run`). Un
+  chiffre de règle se mesure là **avant** d'être changé ; une règle nouvelle aussi (y ajouter son levier). Mode
+  d'emploi, constats et propositions : `Docs/Equilibrage/EQUILIBRAGE.md`. Pour essayer une proposition entre humains :
+  **Froggy ▸ Équilibrage ▸ Règles en jeu** (`ReglesEnJeu` : valeur du cookie sacré dans `ReglagesPartie`, cookies en
+  jeu, lâcher vers le frappeur dans `ReglagesTorgnole`). Le dépôt reste sur « jeu actuel » (règle V1 de Notion) tant
+  que l'équipe n'a pas tranché ; un test échoue sinon.
 - Menus (`Assets/Froggy/Scripts/Interface/`) : la scène `Assets/Froggy/Scenes/Menu.unity`, première du build, porte le
   salon (P2-03) ; `MenuPrincipal` s'y installe seul et montre un écran à la fois (accueil de Julien, Paramètres,
   Rejoindre un salon, Salle d'attente), à la souris comme à la manette. La partie se charge par-dessus et le menu se

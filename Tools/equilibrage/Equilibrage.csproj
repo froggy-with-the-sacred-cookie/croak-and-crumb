@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- La simulation d'équilibrage sans ouvrir Unity : voir Docs/Equilibrage/EQUILIBRAGE.md.
+       Elle compile les vraies règles du jeu (Assets/Froggy) contre la DLL UnityEngine.CoreModule de l'éditeur.
+       Autre installation de Unity : dotnet run -c Release -p:UnityManaged="<dossier>/Managed/UnityEngine" -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0649;CS0414;CS8981</NoWarn>
+    <AssemblyName>equilibrage</AssemblyName>
+    <Racine>$(MSBuildProjectDirectory)/../../Assets/Froggy</Racine>
+    <UnityManaged Condition="'$(UnityManaged)' == '' And Exists('/Applications/Unity/Hub/Editor/6000.6.7f1-arm64/Unity.app/Contents/Resources/Scripting/Managed/UnityEngine')">/Applications/Unity/Hub/Editor/6000.6.7f1-arm64/Unity.app/Contents/Resources/Scripting/Managed/UnityEngine</UnityManaged>
+    <UnityManaged Condition="'$(UnityManaged)' == '' And Exists('/Applications/Unity/Hub/Editor/6000.6.7f1/Unity.app/Contents/Resources/Scripting/Managed/UnityEngine')">/Applications/Unity/Hub/Editor/6000.6.7f1/Unity.app/Contents/Resources/Scripting/Managed/UnityEngine</UnityManaged>
+    <UnityManaged Condition="'$(UnityManaged)' == ''">C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Data/Managed/UnityEngine</UnityManaged>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Programme.cs" />
+    <Compile Include="$(Racine)/Editor/Equilibrage/*.cs" Exclude="$(Racine)/Editor/Equilibrage/OutilEquilibrage.cs;$(Racine)/Editor/Equilibrage/ReglesEnJeu.cs" />
+    <Compile Include="$(Racine)/Scripts/Regles/ReglesPartie.cs;$(Racine)/Scripts/Regles/ReglesCookies.cs;$(Racine)/Scripts/Regles/ReglesTorgnole.cs;$(Racine)/Scripts/Regles/ReglesCookieSacre.cs;$(Racine)/Scripts/Regles/ReglesDash.cs" />
+    <Compile Include="$(Racine)/Scripts/Bots/ReglesBot.cs;$(Racine)/Scripts/Bots/ReglagesBot.cs" />
+    <Compile Include="$(Racine)/Scripts/Objets/ReglesObjets.cs;$(Racine)/Scripts/Objets/ReglesGelEclair.cs;$(Racine)/Scripts/Objets/ReglesSuperCroassement.cs;$(Racine)/Scripts/Objets/ReglesCamouflage.cs;$(Racine)/Scripts/Objets/ReglagesCamouflage.cs;$(Racine)/Scripts/Objets/FicheObjet.cs" />
+    <Compile Include="$(Racine)/Scripts/Meteo/ReglesMeteo.cs;$(Racine)/Scripts/Meteo/DefinitionEvenement.cs" />
+    <Reference Include="$(UnityManaged)/UnityEngine.CoreModule.dll" />
+  </ItemGroup>
+</Project>

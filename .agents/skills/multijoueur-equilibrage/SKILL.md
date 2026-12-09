@@ -87,6 +87,25 @@ Cibles chiffrées **avant** de régler (Glouton : Facile ~75 %, Normal ~35-40 %,
 simulé), 16 à 32 parties par réglage, et un **climax** en fin de partie plutôt qu'une partie pliée à la moitié.
 L'équilibrage final se juge **à plusieurs humains** : la simulation dit où regarder, pas ce qui est amusant.
 
+**Froggy a son simulateur** (8 décembre 2026) : `Assets/Froggy/Editor/Equilibrage/` (vraies règles, `ReglesBot`,
+grille tirée de l'arène), menu **Froggy ▸ Équilibrage**, ou `Tools/equilibrage` en `dotnet run` sans ouvrir Unity
+(1 000 parties en quelques secondes). Mode d'emploi, mesures, cibles proposées et premiers constats :
+`Docs/Equilibrage/EQUILIBRAGE.md`. Avant de changer un chiffre de règle, le mesurer là ; une règle nouvelle y
+gagne d'abord son levier dans `VarianteEquilibrage`. Leçons de sa construction :
+
+- **Lire une partie avant de croire un tableau** (mode `journal`) : la première version donnait 43 % de prolongations
+  sans fin. Le journal a montré deux bots collés à 20 cm qui ne se frappaient jamais (trop près pour se tourner l'un
+  vers l'autre : les corps doivent se repousser) et deux bots coincés dans une poche de la grille (ne garder que la
+  zone d'un seul tenant).
+- **Hors de Unity, un ScriptableObject se dit `null`** (le `==` de `UnityEngine.Object` lit le pointeur natif) : le
+  bot adroit était ignoré sans erreur. Comparer par `ReferenceEquals`. `Quaternion.Euler`, `Vector3.Slerp` et
+  `Mathf.PerlinNoise` sont natifs : ils plantent hors de Unity, écrire le calcul à la main.
+- **Les mêmes graines pour toutes les variantes**, sinon l'écart vient du tirage. À 600 parties, une place de départ
+  a paru désavantagée (19 %) par le hasard des graines ; à 1 000, c'était une autre, la plus loin des cookies. Pour
+  l'équité des places, 1 000 parties au moins, et vérifier par les trajets.
+- **Ce qu'on croit de l'arène se mesure** : « on ne se croise pas assez » (impression sur la vue de dessus) était faux
+  avec les bots (4 torgnoles par minute chacun). Le vrai problème était la règle du cookie sacré.
+
 ## 4. Physique des objets nombreux (Glouton)
 
 Environ 260 objets se couchaient dans la première seconde sans que personne ne bouge : des petits objets naissaient

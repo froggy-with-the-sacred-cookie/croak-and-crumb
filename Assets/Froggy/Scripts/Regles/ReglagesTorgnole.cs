@@ -20,5 +20,9 @@ namespace Froggy.Regles
 
         [Tooltip("Vitesse donnée à la cible touchée, à l'opposé du frappeur, en m/s : le recul dit « touché ». PROVISOIRE.")]
         [Min(0f)] public float recul = 4f;
+
+        [Tooltip("Le cookie lâché tombe du côté du frappeur (il le reprend en passant) au lieu de derrière la cible : la " +
+                 "torgnole devient un vol. Faux : comme avant. PROPOSITION B d'équilibrage (Docs/Equilibrage), à TRANCHER.")]
+        public bool lacherVersFrappeur;
     }
 }

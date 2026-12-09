@@ -1,0 +1,98 @@
+using Froggy.Bots;
+
+namespace Froggy.Equilibrage
+{
+    /// <summary>Ce que vaut le cookie sacré à la fin de la partie.</summary>
+    public enum RegleSacre
+    {
+        /// <summary>Règle V1 (Notion) : celui qui le porte à la fin gagne, quel que soit son score.</summary>
+        GagneDOffice,
+        /// <summary>Il vaut « valeurSacre » cookies pour celui qui le porte à la fin.</summary>
+        Bonus,
+        /// <summary>Pas de gobelin : on ne compte que les cookies.</summary>
+        Aucun,
+    }
+
+    /// <summary>
+    /// Tous les chiffres d'une partie simulée, en un seul endroit. Les valeurs par défaut sont celles du jeu au
+    /// 8 décembre 2026 (les fiches de réglages des postes) ; une variante n'en change que quelques-uns. Certains leviers
+    /// n'existent pas encore dans le jeu (cookie sacré qui vaut des points, cookie qui tombe vers le frappeur, nage dans
+    /// les mares) : la simulation les essaie avant qu'on les code.
+    /// </summary>
+    public class VarianteEquilibrage
+    {
+        public string nom = "Jeu actuel";
+
+        // la partie
+        public int joueurs = 4;
+        public float decompte = 3f, duree = 180f;
+
+        // les cookies (ReglagesCookies)
+        public int cookiesEnJeu = 6;
+        public float delaiCookie = 8f, ecartJoueurs = 10f, rayonRamassage = 1.2f;
+        public float distanceLacher = 1.5f, delaiRepriseLacheur = 1f;
+        /// <summary>Part de vitesse perdue par cookie porté (0,06 : −6 % par cookie, qui se multiplient).</summary>
+        public float ralentissementParCookie = 0f;
+        /// <summary>Plafond du ralentissement : on ne descend jamais sous cette part de la vitesse.</summary>
+        public float vitesseMinPorteur = 0.6f;
+        /// <summary>Seuls les repères de cookie à moins de ce rayon du centre servent (0 : tous).</summary>
+        public float rayonCookies = 0f;
+
+        // le déplacement
+        public float vitesse = 6f;
+        /// <summary>Vitesse dans l'eau (0,6 : la nage de NageFroggy). 1 : les mares de l'arène, sans zone de nage, ne ralentissent pas.</summary>
+        public float facteurEau = 1f;
+        public bool dash = true;
+        public float dashDistance = 4f, dashDuree = 0.2f, dashRecharge = 3f, rayonChoc = 1.1f, reculDash = 9f, dureeAssomme = 1.5f;
+
+        // la torgnole (ReglagesTorgnole)
+        public float torgnoleRecharge = 5f, torgnolePortee = 1.6f, torgnoleDemiAngle = 60f, reculTorgnole = 4f;
+        /// <summary>Cookies lâchés par coup.</summary>
+        public int lacherParCoup = 1;
+        /// <summary>Le cookie lâché tombe vers le frappeur (sa récompense) au lieu de derrière la victime.</summary>
+        public bool lacherVersFrappeur = false;
+
+        // les objets (ReglagesObjets, fiches)
+        public bool objets = true;
+        public int boitesEnJeu = 5;
+        public float delaiBoite = 10f, rechargeObjet = 2f;
+        public float poidsGel = 1f, poidsCroassement = 1f, poidsCamouflage = 1f;
+        public float gelDuree = 5f, gelVitesse = 16f, gelPortee = 15f, gelRayon = 0.3f;
+        public float croassementElan = 0.6f, croassementRayon = 4f, croassementPoussee = 9f;
+        public float camouflageDuree = 6f;
+        /// <summary>Les bots ne voient pas un camouflé à plus de 3 m. Faux : ils voient tout, comme dans le jeu (CerveauBot).</summary>
+        public bool camouflageTrompeLesBots = false;
+
+        // la météo (ReglagesMeteo_Jardin)
+        public bool meteo = true;
+        public float meteoPauseMin = 30f, meteoPauseMax = 50f, meteoAnnonce = 5f;
+        public float pluieVitesse = 1.2f, pluieDuree = 20f, neigeVitesse = 0.8f, neigeDuree = 20f;
+
+        // le cookie sacré (ReglagesCookieSacre)
+        public RegleSacre sacre = RegleSacre.GagneDOffice;
+        public int valeurSacre = 5;
+        public float sacreMoment = 60f, sacreRayonCapture = 1f, sacreRayonRamassage = 1.2f, sacreDelaiReprise = 1.5f,
+            sacreDistanceLacher = 2f, gobelinVitesse = 5f, gobelinPeur = 9f, gobelinRayonArene = 14f;
+        /// <summary>Le porteur du cookie sacré va moins vite (1 : pas de malus).</summary>
+        public float facteurPorteurSacre = 1f;
+
+        // les bots : un « fort » peut prendre une place pour mesurer si l'adresse compte
+        /// <summary>Joueur joué par un bot plus adroit (réagit en 0,2 s, ne rate jamais), 0 : aucun.</summary>
+        public int joueurFort = 0;
+
+        /// <summary>Le bot « adroit » : il réagit en 0,2 s au lieu de 0,3 et ne frappe jamais de trop loin.</summary>
+        public static void RendreAdroit(ReglagesBot r)
+        {
+            r.tempsReaction = 0.2f;
+            r.variationReaction = 0.05f;
+            r.chanceRater = 0f;
+        }
+
+        public VarianteEquilibrage Copier(string nouveauNom)
+        {
+            var c = (VarianteEquilibrage)MemberwiseClone();
+            c.nom = nouveauNom;
+            return c;
+        }
+    }
+}

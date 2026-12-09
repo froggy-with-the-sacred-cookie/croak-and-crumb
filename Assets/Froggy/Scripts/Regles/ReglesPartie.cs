@@ -17,8 +17,9 @@ namespace Froggy.Regles
 
     /// <summary>
     /// Le déroulement d'une partie (P3-03), sans réseau ni scène : compte à rebours, temps de jeu, fin, gagnant.
-    /// Le gagnant est celui qui porte le cookie sacré, sinon celui qui porte le plus de cookies. À égalité, prolongation :
-    /// tout le monde continue et la partie s'arrête dès qu'un seul joueur est en tête.
+    /// Le gagnant est celui qui porte le cookie sacré, sinon celui qui porte le plus de cookies (règle V1 de Notion). Avec
+    /// une « valeur du cookie sacré » (proposition d'équilibrage, Docs/Equilibrage), il compte pour autant de cookies à
+    /// la place. À égalité, prolongation : tout le monde continue et la partie s'arrête dès qu'un seul joueur est en tête.
     /// Du C# pur, comme ReglesCookies : l'hôte le fera tourner tel quel (P2-04).
     /// </summary>
     public class ReglesPartie
@@ -28,11 +29,19 @@ namespace Froggy.Regles
 
         private readonly float decompte, duree;
 
-        public ReglesPartie(float decompte, float duree)
+        /// <summary>
+        /// « valeurSacre » : 0, le porteur du cookie sacré gagne d'office (Notion, V1) ; sinon, le cookie sacré compte
+        /// pour autant de cookies.
+        /// </summary>
+        public ReglesPartie(float decompte, float duree, int valeurSacre = 0)
         {
             this.decompte = decompte < 0f ? 0f : decompte;
             this.duree = duree < 0f ? 0f : duree;
+            ValeurSacre = valeurSacre < 0 ? 0 : valeurSacre;
         }
+
+        /// <summary>Ce que vaut le cookie sacré à la fin : 0, il fait gagner d'office ; sinon, autant de cookies.</summary>
+        public int ValeurSacre { get; }
 
         public Phase Phase { get; private set; } = Phase.Attente;
 
@@ -99,7 +108,7 @@ namespace Froggy.Regles
         /// <summary>Le temps est écoulé : un gagnant et c'est fini, ou une égalité et on prolonge.</summary>
         private void Trancher(IReadOnlyList<(int joueur, int cookies)> scores, int porteurCookieSacre)
         {
-            int gagnant = EnTete(scores, porteurCookieSacre, out bool egalite);
+            int gagnant = EnTete(scores, porteurCookieSacre, ValeurSacre, out bool egalite);
             if (egalite) { Phase = Phase.Prolongation; return; }
             Gagnant = gagnant;
             Phase = Phase.Finie;
@@ -109,17 +118,33 @@ namespace Froggy.Regles
         /// Qui est en tête : le porteur du cookie sacré s'il est de la partie, sinon celui qui porte le plus de cookies.
         /// « egalite » est vrai si plusieurs joueurs partagent la tête. Sans joueur : Personne, sans égalité.
         /// </summary>
-        public static int EnTete(IReadOnlyList<(int joueur, int cookies)> scores, int porteurCookieSacre, out bool egalite)
+        public static int EnTete(IReadOnlyList<(int joueur, int cookies)> scores, int porteurCookieSacre, out bool egalite) =>
+            EnTete(scores, porteurCookieSacre, 0, out egalite);
+
+        /// <summary>
+        /// Qui est en tête, selon ce que vaut le cookie sacré : 0, son porteur gagne d'office (comme ci-dessus) ; sinon,
+        /// ses cookies plus cette valeur (Points).
+        /// </summary>
+        public static int EnTete(IReadOnlyList<(int joueur, int cookies)> scores, int porteurCookieSacre, int valeurSacre, out bool egalite)
         {
             egalite = false;
             int meneur = Personne, meilleur = int.MinValue;
             foreach (var (joueur, cookies) in scores)
             {
-                if (joueur == porteurCookieSacre && porteurCookieSacre != Personne) { egalite = false; return joueur; }
-                if (cookies > meilleur) { meilleur = cookies; meneur = joueur; egalite = false; }
-                else if (cookies == meilleur) egalite = true;
+                bool sacre = joueur == porteurCookieSacre && porteurCookieSacre != Personne;
+                if (sacre && valeurSacre <= 0) { egalite = false; return joueur; }
+                int points = Points(cookies, sacre, valeurSacre);
+                if (points > meilleur) { meilleur = points; meneur = joueur; egalite = false; }
+                else if (points == meilleur) egalite = true;
             }
             return meneur;
         }
+
+        /// <summary>
+        /// Les points d'un joueur à la fin : ses cookies, plus la valeur du cookie sacré s'il le porte et qu'il en a une
+        /// (avec la règle V1, le cookie sacré ne compte pas en points : il fait gagner).
+        /// </summary>
+        public static int Points(int cookies, bool porteSacre, int valeurSacre) =>
+            cookies + (porteSacre && valeurSacre > 0 ? valeurSacre : 0);
     }
 }
