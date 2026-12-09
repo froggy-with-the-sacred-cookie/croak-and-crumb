@@ -33,7 +33,6 @@ namespace Froggy.Interface
 
         private AudioSource ambiance;
         private Canvas canvas;
-        private GameObject systemeSaisie;
         private RectTransform menuPrincipal, tableau;
         private VueMenuEtang etang;
         private EcranParametres ecranParametres;
@@ -428,19 +427,8 @@ namespace Froggy.Interface
             if (cible != null && EventSystem.current != null) cible.Select();
         }
 
-        private void AssurerEventSystem()
-        {
-            EventSystem systeme = FindAnyObjectByType<EventSystem>();
-            if (systemeSaisie != null)
-            {
-                systemeSaisie.SetActive(systeme == null || systeme.gameObject == systemeSaisie);
-                return;
-            }
-
-            if (systeme != null) return;
-            systemeSaisie = new GameObject("Saisie du menu", typeof(EventSystem), typeof(InputSystemUIInputModule));
-            systemeSaisie.transform.SetParent(canvas.transform, false);
-        }
+        // l'EventSystem commun à tous les écrans, jamais celui d'un écran qui se cache (SaisieInterface)
+        private static void AssurerEventSystem() => SaisieInterface.Assurer();
 
 #if UNITY_EDITOR
         private static Sprite ChargerSprite(string nom)

@@ -189,7 +189,7 @@ namespace Froggy.Deplacement
         {
             if (!imposees && moveAction != null)
             {
-                var souris = Froggy.Cameras.MenuCamera.Ouvert ? null : Mouse.current;
+                var souris = Froggy.Interface.MenuPause.SourisAuxMenus ? null : Mouse.current;   // un menu a la souris
                 bool deuxBoutons = souris != null && souris.leftButton.isPressed && souris.rightButton.isPressed;
                 Vector2 m = moveAction.ReadValue<Vector2>();
                 if (courseAuto.WasPressedThisFrame()) auto = !auto;

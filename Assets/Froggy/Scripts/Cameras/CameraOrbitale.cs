@@ -251,7 +251,8 @@ namespace Froggy.Cameras
 
         private void Update()
         {
-            var souris = MenuCamera.Ouvert ? null : Mouse.current;   // menu de debug ouvert : la souris est à lui
+            // pause ou menu de debug ouverts : la souris est à eux (sinon un clic verrouille le curseur et se perd)
+            var souris = Froggy.Interface.MenuPause.SourisAuxMenus ? null : Mouse.current;
             bool gauche = souris != null && souris.leftButton.isPressed;
             bool droit = souris != null && souris.rightButton.isPressed;
             Curseur(gauche || droit);

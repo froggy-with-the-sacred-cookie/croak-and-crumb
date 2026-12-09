@@ -24,6 +24,11 @@ derrière les bâtiments).
 5. Ce qui se juge contre l'écran (marges, ancres) se règle **en fraction du cadre**, jamais en unités du monde.
 6. **En multijoueur, la caméra est locale** : elle suit la position prédite et lissée du joueur, jamais l'état brut
    reçu du réseau.
+7. **Quand un menu couvre la partie, la souris est à lui.** La caméra ne lit pas la souris et ne verrouille pas le
+   curseur tant que `MenuPause.SourisAuxMenus` est vrai (pause, menu de debug). Froggy, 8 décembre 2026 : « Retour au
+   menu » de la pause ne répondait plus. Au clic, `CameraOrbitale` verrouillait le curseur, puis `InputSystemUIInputModule`
+   mettait le pointeur hors de l'écran (-1, -1) et le bouton ne recevait jamais le relâchement. Le menu de debug était
+   déjà protégé, la pause non. Un test de `MenusTests` échoue si un script de jeu lit `Mouse.current` sans ce test.
 
 ## 2. Ce qui a marché pour un jeu de sauts (Eku)
 

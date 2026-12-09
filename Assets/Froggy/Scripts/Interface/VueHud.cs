@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using Froggy.Regles;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace Froggy.Interface
@@ -28,6 +26,9 @@ namespace Froggy.Interface
         public bool SacreVisible, SacrePorte, SacreChezMoi;
         public Vector3 SacreIci;
         public System.Action Rejouer;
+        // la sortie de l'écran de fin : retour au menu (solo) ou quitter la partie (en ligne)
+        public System.Action RetourMenu;
+        public string LibelleRetour = MenuPause.LibelleQuitter(true);
     }
 
     /// <summary>
@@ -101,7 +102,8 @@ namespace Froggy.Interface
         private Text minuteur, sousMinuteur, decompte, decompteSous, meteoTexte, message, finTitre, finRaison;
         private Image meteoIcone;
         private Bouton dash, torgnole, objet;
-        private RectTransform finPanneau, finBouton, finTrait;
+        private RectTransform finPanneau, finBouton, finMenu, finTrait;
+        private Text finMenuTexte;
         private readonly List<RectTransform> finTirets = new List<RectTransform>();
         private readonly List<Carte> podium = new List<Carte>();
         private Carte quatrieme, tonRang;
@@ -131,6 +133,9 @@ namespace Froggy.Interface
         public int Couronne { get; private set; } = ReglesPartie.Personne;
         public string TexteMinuteur => minuteur != null && minuteur.gameObject.activeInHierarchy ? minuteur.text : "";
         public bool FinVisible => fin != null && fin.gameObject.activeSelf;
+        /// <summary>Écran de fin : « Rejouer » à l'écran, et le libellé du bouton de sortie (vide s'il n'est pas montré).</summary>
+        public bool RejouerVisible => finBouton != null && finBouton.gameObject.activeInHierarchy;
+        public string TexteSortie => finMenu != null && finMenu.gameObject.activeInHierarchy ? finMenuTexte.text : "";
         /// <summary>Le nombre de marches du podium affichées (1 à 3).</summary>
         public int PodiumVisible { get; private set; }
         /// <summary>Le rang du joueur local au classement de fin (« 2e »), ou vide s'il n'y est pas.</summary>
@@ -391,6 +396,15 @@ namespace Froggy.Interface
             Ecrire("Texte", finBouton, "Rejouer (R)", 34, FabriqueMenu.Encre, TextAnchor.MiddleCenter, new Vector2(.5f, .5f), new Vector2(-10f, 0f), new Vector2(380f, 92f), 0f);
             // dès l'appui : au clic gauche, la caméra capture la souris et le relâchement n'arrive jamais au bouton
             finBouton.gameObject.AddComponent<AppuiHud>().Action = () => donnees?.Rejouer?.Invoke();
+
+            // la sortie, à côté (feuille sarcelle comme dans la pause) : retour au menu, ou quitter la partie en ligne
+            finMenu = Rect("Retour au menu", finPanneau, new Vector2(.5f, 1f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(380f, 92f));
+            var feuilleMenu = finMenu.gameObject.AddComponent<Image>();
+            feuilleMenu.sprite = Resources.Load<Sprite>("MenuEtang/Feuille_Sarcelle");
+            feuilleMenu.preserveAspect = true;
+            if (feuilleMenu.sprite == null) feuilleMenu.color = FabriqueMenu.Turquoise;
+            finMenuTexte = Ecrire("Texte", finMenu, MenuPause.LibelleQuitter(true), 34, FabriqueMenu.Ivoire, TextAnchor.MiddleCenter, new Vector2(.5f, .5f), new Vector2(-10f, 0f), new Vector2(380f, 92f), 0f);
+            finMenu.gameObject.AddComponent<AppuiHud>().Action = () => donnees?.RetourMenu?.Invoke();
             fin.gameObject.SetActive(false);
         }
 
@@ -798,13 +812,13 @@ namespace Froggy.Interface
                 y -= 72f;
             }
 
+            // « Rejouer » (solo seulement : en ligne, le salon relance, P2-04) et, toujours, la sortie de la partie
             finBouton.gameObject.SetActive(e.RejouerPermis);
-            if (e.RejouerPermis)
-            {
-                finBouton.anchoredPosition = new Vector2(0f, y - 30f);
-                y -= 92f;
-                AssurerSaisie();
-            }
+            finBouton.anchoredPosition = new Vector2(-200f, y - 30f);
+            finMenu.anchoredPosition = new Vector2(e.RejouerPermis ? 200f : 0f, y - 30f);
+            Texte(finMenuTexte, donnees != null ? donnees.LibelleRetour : MenuPause.LibelleQuitter(true));
+            y -= 92f;
+            AssurerSaisie();
             finPanneau.sizeDelta = new Vector2(900f, -y + 34f);
             finPanneau.anchoredPosition = new Vector2(0f, 6f);
         }
@@ -862,12 +876,8 @@ namespace Froggy.Interface
             if (t.text != s) t.text = s;
         }
 
-        private void AssurerSaisie()
-        {
-            if (EventSystem.current != null && EventSystem.current.isActiveAndEnabled) return;
-            var go = new GameObject("Saisie du HUD", typeof(EventSystem), typeof(InputSystemUIInputModule));
-            go.transform.SetParent(transform, false);
-        }
+        // l'EventSystem commun à tous les écrans : le HUD se cache au menu, il ne doit pas l'emporter (SaisieInterface)
+        private static void AssurerSaisie() => SaisieInterface.Assurer();
 
         private static RectTransform Zone(string nom, Transform parent)
         {

@@ -73,7 +73,8 @@ namespace Froggy.Template
 
         private void UpdateCursorLock()
         {
-            if (!lockCursor)
+            // un menu couvre la partie (pause, debug) : la souris est à lui, un clic ne verrouille pas le curseur
+            if (!lockCursor || Froggy.Interface.MenuPause.SourisAuxMenus)
                 return;
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;

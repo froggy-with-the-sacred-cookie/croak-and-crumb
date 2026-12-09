@@ -241,5 +241,53 @@ namespace Froggy.Outils.Tests
             Assert.That(File.ReadAllText(MenuPrincipal.SceneMenu), Does.Contain(guid),
                 "la scène Menu doit contenir le préfabriqué Salon (P2-03)");
         }
+
+        // ---------------------------------------------------------------- Pause
+
+        /// <summary>
+        /// 8 décembre 2026 : « Retour au menu » de la pause ne répondait plus à la souris. Au clic, la caméra orbitale
+        /// verrouillait le curseur, le module d'interface mettait le pointeur hors de l'écran, et le bouton ne recevait
+        /// jamais le relâchement. Un script de jeu qui lit la souris la laisse aux menus (MenuPause.SourisAuxMenus).
+        /// </summary>
+        [Test]
+        public void LesScriptsDeJeuQuiLisentLaSourisLaLaissentAuxMenus()
+        {
+            var lecteurs = new List<string>();
+            var fautifs = new List<string>();
+            foreach (string dossier in new[] { "Assets/Froggy/Scripts", "Assets/Froggy/Joueur/Scripts" })
+            foreach (string fichier in Directory.GetFiles(dossier, "*.cs", SearchOption.AllDirectories))
+            {
+                string chemin = fichier.Replace('\\', '/');
+                if (chemin.Contains("/Interface/") || chemin.Contains("/Editor/")) continue;   // les menus eux-mêmes
+                string texte = File.ReadAllText(fichier);
+                if (!texte.Contains("Mouse.current")) continue;
+                lecteurs.Add(chemin);
+                if (!texte.Contains(nameof(MenuPause.SourisAuxMenus))) fautifs.Add(chemin);
+            }
+            Assert.That(lecteurs, Has.Some.EndsWith("CameraOrbitale.cs"), "la recherche ne trouve plus la caméra");
+            Assert.That(fautifs, Is.Empty,
+                "lisent la souris sans consulter MenuPause.SourisAuxMenus : un clic sur un bouton de la pause se perdrait");
+        }
+
+        /// <summary>
+        /// 8 décembre 2026 : après une partie finie, aucun bouton du menu ne répondait. Le menu, la pause et le HUD
+        /// posaient chacun leur EventSystem sous leur canevas ; le menu gardait celui du HUD, que le HUD emportait en se
+        /// cachant. Un seul EventSystem pour tous les écrans : SaisieInterface.
+        /// </summary>
+        [Test]
+        public void SeuleSaisieInterfacePoseUnEventSystem()
+        {
+            var fautifs = new List<string>();
+            foreach (string dossier in new[] { "Assets/Froggy/Scripts", "Assets/Froggy/Joueur/Scripts" })
+            foreach (string fichier in Directory.GetFiles(dossier, "*.cs", SearchOption.AllDirectories))
+            {
+                string chemin = fichier.Replace('\\', '/');
+                if (chemin.EndsWith("/" + nameof(SaisieInterface) + ".cs")) continue;
+                string texte = File.ReadAllText(fichier);
+                if (texte.Contains("typeof(EventSystem)") || texte.Contains("AddComponent<EventSystem>"))
+                    fautifs.Add(chemin);
+            }
+            Assert.That(fautifs, Is.Empty, "posent leur propre EventSystem : passer par SaisieInterface.Assurer()");
+        }
     }
 }

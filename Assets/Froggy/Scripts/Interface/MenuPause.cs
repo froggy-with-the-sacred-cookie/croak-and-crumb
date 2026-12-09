@@ -3,7 +3,6 @@ using Froggy.Reseau;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -22,7 +21,6 @@ namespace Froggy.Interface
         private static MenuPause instance;
 
         private Canvas canvas;
-        private GameObject systemeSaisie;
         private Button reprendre, parametres, rejouer, quitter;
         private RectTransform panneauPause;
         private PanneauReglages reglages;
@@ -32,8 +30,19 @@ namespace Froggy.Interface
         /// <summary>Vrai tant que le menu pause est à l'écran.</summary>
         public static bool Ouvert => instance != null && instance.canvas != null && instance.canvas.gameObject.activeSelf;
 
+        /// <summary>
+        /// Un menu couvre la partie (la pause, le menu de debug de la caméra) : la souris est à lui, les caméras et le
+        /// déplacement l'ignorent. Sinon, au clic sur un bouton, la caméra verrouille le curseur ; le module d'interface
+        /// met alors le pointeur hors de l'écran et le bouton ne reçoit pas le relâchement (8 décembre 2026 : « Retour au
+        /// menu » ne répondait plus à la souris). Tout script de jeu qui lit la souris le consulte ; un test échoue sinon.
+        /// </summary>
+        public static bool SourisAuxMenus => Ouvert || Froggy.Cameras.MenuCamera.Ouvert;
+
         /// <summary>Solo : aucun salon connecté. La pause fige alors la partie.</summary>
         public static bool EnSolo => Salon.Local == null || !Salon.Local.Connecte;
+
+        /// <summary>Le libellé du bouton qui sort de la partie (pause, écran de fin).</summary>
+        public static string LibelleQuitter(bool solo) => solo ? "Retour au menu" : "Quitter la partie";
 
         /// <summary>Une partie tourne, et le menu principal n'est pas à l'écran.</summary>
         private static bool EnPartie => !MenuPrincipal.MenuVisible() && FindAnyObjectByType<DeroulementPartie>() != null;
@@ -90,7 +99,7 @@ namespace Froggy.Interface
             if (canvas == null) Construire();
             bool solo = EnSolo;
             rejouer.gameObject.SetActive(solo);
-            FabriqueMenu.Libeller(quitter, solo ? "Retour au menu" : "Quitter la partie");
+            FabriqueMenu.Libeller(quitter, LibelleQuitter(solo));
             canvas.gameObject.SetActive(true);
             MontrerReglages(false);
             AssurerEventSystem();
@@ -144,13 +153,16 @@ namespace Froggy.Interface
             if (partie != null) partie.Rejouer();
         }
 
+        private void Quitter() => RetourAuMenu();
+
         /// <summary>
-        /// Solo : on recharge la scène Menu (MenuPrincipal s'y réinstalle). En ligne : on quitte le salon ; la partie se
-        /// décharge et le menu revient de lui-même (pour l'hôte, le salon se ferme pour tout le monde).
+        /// Sort de la partie (pause, écran de fin). Solo : on recharge la scène Menu (MenuPrincipal s'y réinstalle). En
+        /// ligne : on quitte le salon ; la partie se décharge et le menu revient de lui-même (pour l'hôte, le salon se
+        /// ferme pour tout le monde).
         /// </summary>
-        private void Quitter()
+        public static void RetourAuMenu()
         {
-            Fermer();
+            if (instance != null) instance.Fermer();
             Salon salon = Salon.Local;
             if (salon != null && salon.Connecte)
             {
@@ -194,17 +206,7 @@ namespace Froggy.Interface
             canvas.gameObject.SetActive(false);
         }
 
-        /// <summary>En jeu, il n'y a pas toujours d'EventSystem (celui du menu est caché avec lui) : on en pose un.</summary>
-        private void AssurerEventSystem()
-        {
-            if (EventSystem.current != null && EventSystem.current.isActiveAndEnabled) return;
-            if (systemeSaisie == null)
-            {
-                systemeSaisie = new GameObject("Saisie de la pause", typeof(EventSystem),
-                    typeof(InputSystemUIInputModule));
-                systemeSaisie.transform.SetParent(canvas.transform, false);
-            }
-            systemeSaisie.SetActive(true);
-        }
+        // l'EventSystem commun à tous les écrans, jamais celui d'un écran qui se cache (SaisieInterface)
+        private static void AssurerEventSystem() => SaisieInterface.Assurer();
     }
 }

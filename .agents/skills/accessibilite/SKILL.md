@@ -26,6 +26,12 @@ jeu multijoueur en 3D.
 7. **Mode d'assistance** (proposition, à la Celeste) nommé sans jugement (Celeste a abandonné « Cheat Mode ») ; en
    multijoueur, il ne doit pas donner d'avantage sur les autres : plutôt contre des bots ou en entraînement.
 8. Texte lisible et contrasté sur fond opaque ; des aides de touche plutôt qu'un long tutoriel écrit.
+9. **Un menu marche à la souris, au clavier et à la manette, à chaque passage, pas seulement au premier.** Froggy,
+   8 décembre 2026 : après une partie finie, aucun bouton du menu ne répondait. Le menu, la pause et le HUD posaient
+   chacun leur EventSystem sous leur canevas ; au retour, le menu gardait celui du HUD, que le HUD emportait en se
+   cachant. Un seul EventSystem commun (`SaisieInterface.Assurer()`), et la souris laissée aux menus par la caméra
+   (`MenuPause.SourisAuxMenus`, skill `camera`). Tester un écran **après** un aller-retour en partie, partie finie
+   comprise ; et toute sortie d'écran a son bouton (l'écran de fin n'offrait que « Rejouer »).
 
 ## Avant de dire « c'est fait »
 
