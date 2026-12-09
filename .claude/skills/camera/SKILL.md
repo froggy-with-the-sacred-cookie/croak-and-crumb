@@ -17,7 +17,9 @@ derrière les bâtiments).
    calcule après lui et s'interpole avec lui. Ne jamais la suivre dans `Update` sur une position interpolée à la main :
    les deux lissages se battent (saccades).
 3. Après un saut net (réapparition, téléportation, bascule de vue) : remettre l'interpolation à zéro, sinon l'image
-   glisse depuis l'ancien cadre.
+   glisse depuis l'ancien cadre. Le cap aussi : la caméra WoW impose le sien à Froggy à chaque pas physique, donc qui
+   tourne Froggy d'un coup tourne aussi la caméra (`CameraOrbitale.Orienter`). Froggy, 8 décembre 2026 : posée face au
+   centre de l'arène, elle repartait face à la muraille, ramenée au cap pris par la caméra à son réveil.
 4. **Lissage par ressort critique** (sans dépassement), visée continue : une visée bornée doit rester une **fonction
    continue** de la position du joueur. Eku, 19 octobre 2026 : des bornes qui changeaient d'un coup collaient le cadre au
    bord, puis il rattrapait à 6 fois la vitesse de course.
@@ -47,6 +49,11 @@ derrière les bâtiments).
   traverse comme dans WoW. Froggy, 28 octobre 2026 : butée contre tout collider, la caméra du jardin se rapprochait à
   chaque pierre, donc descendait (bras incliné) : « ça change tout le temps la hauteur, vraiment très désagréable ».
   Marquer ce qui arrête (`BloqueCamera` sur le sol et la muraille), plutôt que de lister ce qui n'arrête pas.
+- **Le revers : une apparition doit avoir le dos libre.** La caméra de départ se pose à 6 m derrière la Froggy (tournée
+  vers le centre) ; un arbre à cet endroit se met entre elles. Froggy, 8 décembre 2026 : au départ, le joueur 2 ne
+  voyait que la couronne d'un pin taillé (le joueur 3, un cerisier). `VueDApparition` dit si un rendu coupe cette vue ;
+  la pose des repères de l'arène fait glisser l'apparition, « Vérifier l'arène » du Bâtisseur le signale, et
+  `ArenePartieTests` échoue sinon.
 - Elle **se rapproche plutôt que de tourner** : chercher cap × inclinaison × distance dans un cône autour du cap habituel
   (Lovecraft : écart max 60°, inclinaison max 40°, distance jusqu'à 30 %). Retenir une place seulement si le joueur
   s'y voit **et** si le bras de caméra peut s'y tendre sans traverser.

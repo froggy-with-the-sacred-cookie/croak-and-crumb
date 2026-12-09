@@ -184,6 +184,35 @@ namespace Froggy.Outils.Tests
             finally { EvenementsPartie.Emis -= ecoute; }
         }
 
+        [Test]
+        public void LaCameraTourneAvecFroggyVersLeCentre()
+        {
+            // 8 décembre 2026 : posée face au centre, Froggy repartait face à la muraille, ramenée par le cap que sa
+            // caméra avait pris à son réveil
+            var reglagesCookies = ScriptableObject.CreateInstance<ReglagesCookies>();
+            var reglages = ScriptableObject.CreateInstance<ReglagesReapparition>();
+            aDetruire.Add(reglagesCookies);
+            aDetruire.Add(reglages);
+            scene = EditorSceneManager.NewPreviewScene();
+            var j1 = Repere(RepereArene.Sorte.Joueur, 1, new Vector3(0f, 0f, 0f));
+            var centre = Repere(RepereArene.Sorte.Centre, 1, new Vector3(10f, 0f, 0f));
+            var froggy = Objet("Froggy", new Vector3(-5f, 3f, 7f));
+            froggy.transform.rotation = Quaternion.Euler(0f, 180f, 0f);   // dos au centre
+            froggy.AddComponent<BoxCollider>();
+            froggy.AddComponent<Rigidbody>();
+            var camera = Objet("Caméra", Vector3.zero).AddComponent<Froggy.Cameras.CameraOrbitale>();
+            camera.transform.SetParent(froggy.transform, false);
+            var cookies = Objet("Cookies", Vector3.zero).AddComponent<PartieCookies>();
+            cookies.Regler(reglagesCookies);
+            cookies.Demarrer(new RepereArene[0], new[] { froggy });
+            var apparition = Objet("Apparition", Vector3.zero).AddComponent<ApparitionJoueurs>();
+            apparition.Regler(reglages, cookies);
+            apparition.Demarrer(new[] { j1, centre });
+
+            Assert.That(Vector3.Angle(froggy.transform.forward, Vector3.right), Is.LessThan(1f), "Froggy tournée vers le centre");
+            Assert.That(Mathf.DeltaAngle(camera.Cap, 90f), Is.EqualTo(0f).Within(0.5f), "sa caméra aussi");
+        }
+
         // une Froggy (boîte de 1 m, Rigidbody) inscrite comme joueur 1, et une apparition sur deux repères et un centre
         private (ApparitionJoueurs apparition, PorteurCookies porteur, MeshRenderer modele, PartieCookies cookies) Arene(bool cinematique)
         {

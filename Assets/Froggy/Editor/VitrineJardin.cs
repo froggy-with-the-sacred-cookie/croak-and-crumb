@@ -32,11 +32,13 @@ namespace Froggy.Outils
         private const string Materiaux = "Assets/Froggy/Materials";
         private const string Rendu = "Assets/Froggy/Rendu";
         private const string Sakura = "Assets/Froggy/Effets/Sakura";   // le kit de pétales de Codex
-        // "" : la vitrine d'origine ; "_grande" : la vitrine agrandie ; "_chine" : agrandie, sur talus, muraille de Chine.
+        // "" : la vitrine d'origine ; "_grande" : la vitrine agrandie ; "_chine" : agrandie, sur talus, muraille de Chine ;
+        // "_arene" : l'arène de jeu, 76 × 56 m, avec ses repères (8 décembre 2026).
         // Les étapes sont les mêmes, les fichiers changent.
         private static string variante = "";
         private static string Scene =>
-            $"Assets/Froggy/Scenes/Vitrine_JardinJaponais{(variante == "" ? "" : "_" + char.ToUpper(variante[1]) + variante.Substring(2))}.unity";
+            // l'arène vit dans Scenes ; les vitrines d'avant sont rangées dans Scenes/Archives (8 décembre 2026)
+            $"Assets/Froggy/Scenes/{(variante == "_arene" ? "" : "Archives/")}Vitrine_JardinJaponais{(variante == "" ? "" : "_" + char.ToUpper(variante[1]) + variante.Substring(2))}.unity";
         private static string Disposition => $"Assets/Froggy/Vitrine/disposition_jardin{variante}.json";
         private static string Muraille => $"Assets/Froggy/Vitrine/muraille_jardin{variante}.json";
         private static string MurailleArtisanale => $"Assets/Froggy/Vitrine/muraille_jardin{variante}_artisan.json";
@@ -74,7 +76,11 @@ namespace Froggy.Outils
             public float[] bornes;
             public float[] controle;
             public Vue[] vues;
+            public RepereDispo[] reperes;   // l'arène seulement : ses repères de jeu
         }
+
+        [System.Serializable]
+        private class RepereDispo { public string sorte; public int joueur; public float[] pos; public bool monte; public string note; }
 
         [System.Serializable]
         private class PieceMuraille { public string nom; public float[] pos; public float lacet; }
@@ -440,6 +446,8 @@ namespace Froggy.Outils
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogWarning("[Vitrine] Une partie tourne : rien n'est touché."); return; }
             if (variante == "") { Debug.Log("[Vitrine] La vitrine d'origine n'a qu'une muraille : pas de choix du contour."); return; }
+            // l'arène se joue : le choix « muraille de Chine » chargerait une autre scène en pleine partie
+            if (variante == "_arene") { Debug.Log("[Vitrine] L'arène garde la muraille artisanale : pas de choix du contour en jeu."); return; }
             if (!OuvrirVitrine(out var precedente)) return;
             try
             {
@@ -583,7 +591,7 @@ namespace Froggy.Outils
             var avant = variante;
             try
             {
-                foreach (var v in new[] { "", "_grande", "_chine" })
+                foreach (var v in new[] { "", "_grande", "_chine", "_arene" })
                 {
                     variante = v;
                     if (File.Exists(Scene)) PoserVoltigeSakura(false);
@@ -686,6 +694,165 @@ namespace Froggy.Outils
             return prefab;
         }
 
+        [MenuItem("Froggy/Vitrine du jardin japonais/12. Repères de jeu de l'arène (joueurs, cookies, boîtes)")]
+        public static void PoserReperesMenu()
+        {
+            var avant = variante;
+            variante = "_arene";   // seule l'arène a des repères : le menu la vise, même hors de « tout construire »
+            try { PoserReperes(true); }
+            finally { variante = avant; }
+        }
+
+        /// <summary>
+        /// Les repères de jeu de l'arène (disposition « reperes », Tools/blender/vitrine_jardin.py VITRINE=arene) dans un
+        /// groupe « Repères de jeu » : apparitions des joueurs, départ du gobelin, centre, places de boîtes et de cookies.
+        /// Marqués deLArene : ils passent avant les repères provisoires de la partie complète. Un repère « monte » se pose
+        /// au sommet de ce qui est à sa place (nénuphar, pont, planche, rocher) s'il reste à portée d'un saut et à l'air
+        /// libre ; sinon, et pour les autres, sur le sol. Ce sont des PROPOSITIONS, à reprendre au Bâtisseur.
+        /// </summary>
+        public static void PoserReperes(bool remplacer)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogWarning("[Vitrine] Une partie tourne : rien n'est touché."); return; }
+            var dispo = Lire();
+            if (dispo.reperes == null || dispo.reperes.Length == 0) { Debug.Log("[Vitrine] Pas de repères dans la disposition : rien à poser."); return; }
+            if (!OuvrirVitrine(out var precedente)) return;
+            try
+            {
+                var scene = EditorSceneManager.GetActiveScene();
+                var existant = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "Repères de jeu");
+                if (existant != null && !remplacer) { Debug.LogWarning("[Vitrine] Les repères de jeu sont déjà posés : ils ne sont pas refaits."); return; }
+                if (existant != null) Object.DestroyImmediate(existant);
+                // une scène tout juste ouverte : ses collisions maillées (sol, planches) ne répondent pas encore aux rayons
+                // (vu le 8 décembre 2026 : repères tombés au fond du marais) ; les éteindre et les rallumer les inscrit
+                foreach (var mc in Object.FindObjectsByType<MeshCollider>(FindObjectsSortMode.None))
+                    if (mc.enabled) { mc.enabled = false; mc.enabled = true; }
+                Physics.SyncTransforms();
+                var rendus = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Renderer>()).ToList();
+                var groupe = new GameObject("Repères de jeu").transform;
+                int montes = 0;
+                foreach (var r in dispo.reperes)
+                {
+                    var sorte = (Froggy.Arene.RepereArene.Sorte)System.Enum.Parse(typeof(Froggy.Arene.RepereArene.Sorte), r.sorte);
+                    var p = V(r.pos);
+                    var (ici, monte) = PlaceRepere(p, r.monte);
+                    if (sorte == Froggy.Arene.RepereArene.Sorte.Joueur) ici = DegagerVue(ici, rendus, r.joueur);
+                    if (monte) montes++;
+                    var go = new GameObject(sorte == Froggy.Arene.RepereArene.Sorte.Joueur ? $"Joueur {r.joueur}" : $"{r.sorte} ({r.note})");
+                    go.transform.SetParent(groupe, false);
+                    // les joueurs regardent le centre
+                    var vers = new Vector3(-p.x, 0f, -p.z);
+                    go.transform.SetPositionAndRotation(ici,
+                        sorte == Froggy.Arene.RepereArene.Sorte.Joueur && vers.sqrMagnitude > .01f ? Quaternion.LookRotation(vers) : Quaternion.identity);
+                    var repere = go.AddComponent<Froggy.Arene.RepereArene>();
+                    repere.sorte = sorte;
+                    repere.joueur = Mathf.Clamp(r.joueur, 1, 4);
+                    repere.deLArene = true;
+                }
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                Debug.Log($"[Vitrine] Repères de jeu posés : {groupe.childCount} ({montes} au sommet d'un élément) ; propositions à reprendre au Bâtisseur.");
+            }
+            finally { Revenir(precedente); }
+        }
+
+        /// <summary>
+        /// Une apparition de joueur dont la caméra de départ a un élément du décor dans le dos (VueDApparition ; le pin du
+        /// joueur 2, vu le 8 décembre 2026) glisse à la place libre la plus proche d'où la caméra voit la Froggy, jusqu'à
+        /// 8 m, au même niveau de sol (pas au fond d'un étang).
+        /// </summary>
+        private static Vector3 DegagerVue(Vector3 ici, List<Renderer> rendus, int joueur)
+        {
+            var centre = new Vector3(0f, ici.y, 0f);
+            var gene = Froggy.Arene.VueDApparition.Obstacle(ici, centre, rendus);
+            if (gene == null) return ici;
+            for (float r = .5f; r <= 8.01f; r += .5f)
+                for (int a = 0; a < 360; a += 15)
+                {
+                    var q = ici + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r;
+                    var (yq, _) = HauteurRepere(q, false);
+                    var place = new Vector3(q.x, yq, q.z);
+                    if (Mathf.Abs(yq - ici.y) > .3f || !Libre(place)) continue;
+                    if (Froggy.Arene.VueDApparition.Obstacle(place, new Vector3(0f, place.y, 0f), rendus) != null) continue;
+                    Debug.Log($"[Vitrine] Joueur {joueur} : {gene.name} bouchait la vue de départ, apparition déplacée de {r:0.0} m.");
+                    return place;
+                }
+            Debug.LogWarning($"[Vitrine] Joueur {joueur} : {gene.name} bouche la vue de départ et rien de libre à moins de 8 m : à déplacer au Bâtisseur.");
+            return ici;
+        }
+
+        /// <summary>
+        /// La place d'un repère : à (x, z), ou, s'il doit monter et ne trouve rien à porter là (un vide entre deux
+        /// planches du yatsuhashi, vu le 8 décembre 2026), à 20 ou 40 cm autour.
+        /// </summary>
+        private static (Vector3 place, bool monte) PlaceRepere(Vector3 p, bool monter)
+        {
+            var (y, monte) = HauteurRepere(p, monter);
+            if (monter && !monte)
+                foreach (float r in new[] { .2f, .4f })
+                    for (int a = 0; a < 360; a += 45)
+                    {
+                        var q = p + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r;
+                        var (yq, mq) = HauteurRepere(q, true);
+                        if (mq) return (new Vector3(q.x, yq, q.z), true);
+                    }
+            // un repère monté a déjà l'air libre au-dessus de lui ; un repère au sol peut tomber dans un élément
+            return monte ? (new Vector3(p.x, y, p.z), true) : Degager(new Vector3(p.x, y, p.z));
+        }
+
+        /// <summary>
+        /// Un repère pris dans un élément du décor (une place à objet dans une lanterne, vu le 8 décembre 2026) glisse au
+        /// sol libre le plus proche, jusqu'à 3 m. Ce qui porte le repère (pierre de gué, nénuphar,
+        /// planche) ne le gêne pas : seul compte ce qui dépasse de plus de 40 cm.
+        /// </summary>
+        private static (Vector3 place, bool monte) Degager(Vector3 ici)
+        {
+            if (Libre(ici)) return (ici, false);
+            for (float r = .6f; r <= 3.01f; r += .4f)
+                for (int a = 0; a < 360; a += 30)
+                {
+                    var q = ici + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r;
+                    var (yq, _) = HauteurRepere(q, false);
+                    var place = new Vector3(q.x, yq, q.z);
+                    if (Libre(place)) return (place, false);
+                }
+            Debug.LogWarning($"[Vitrine] Repère sans place libre près de {ici} : à déplacer au Bâtisseur.");
+            return (ici, false);
+        }
+
+        private static bool Libre(Vector3 p)
+        {
+            foreach (var c in Physics.OverlapCapsule(p + Vector3.up * .35f, p + Vector3.up * 1.4f, .45f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (c.name.StartsWith("Vitrine_Sol") || c.name.StartsWith("Vitrine_Eau")) continue;
+                if (c.bounds.max.y < p.y + .4f) continue;   // ce qui le porte, ou une pierre à fleur du sol
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// La hauteur d'un repère à (x, z) : le sol (Vitrine_Sol) ; s'il doit monter, le plus haut dessus d'élément
+        /// assez plat, à moins de 1,8 m au-dessus du sol (un saut de Froggy fait 1,5 m) et sans rien au-dessus sur 1,6 m
+        /// (pas sous un toit ni dans un arbre). L'eau ne porte pas un repère : sans dessus, c'est le fond.
+        /// </summary>
+        private static (float y, bool monte) HauteurRepere(Vector3 p, bool monter)
+        {
+            var coups = Physics.RaycastAll(new Vector3(p.x, 40f, p.z), Vector3.down, 80f, ~0, QueryTriggerInteraction.Ignore)
+                .OrderByDescending(h => h.point.y).ToArray();
+            float sol = p.y;
+            foreach (var h in coups) if (h.collider.name.StartsWith("Vitrine_Sol")) { sol = h.point.y; break; }
+            if (!monter) return (sol, false);
+            for (int i = 0; i < coups.Length; i++)
+            {
+                var h = coups[i];
+                if (h.collider.name.StartsWith("Vitrine_Sol") || h.collider.name.StartsWith("Vitrine_Eau")) break;
+                if (h.normal.y < .6f || h.point.y - sol > 1.8f) continue;
+                bool libre = i == 0 || coups[i - 1].point.y - h.point.y > 1.6f;
+                if (libre) return (h.point.y, true);
+            }
+            return (sol, false);
+        }
+
         private static Froggy.Deplacement.ReglagesWow ReglagesWow()
         {
             const string chemin = "Assets/Froggy/Vitrine/ReglagesWow.asset";
@@ -700,13 +867,17 @@ namespace Froggy.Outils
         public static void ToutFaire()
         {
             var args = System.Environment.GetCommandLineArgs();
-            variante = System.Array.IndexOf(args, "-chine") >= 0 ? "_chine" : System.Array.IndexOf(args, "-grande") >= 0 ? "_grande" : "";
+            variante = System.Array.IndexOf(args, "-chine") >= 0 ? "_chine" : System.Array.IndexOf(args, "-grande") >= 0 ? "_grande"
+                : System.Array.IndexOf(args, "-arene") >= 0 ? "_arene" : "";
             try { Etapes(System.Array.IndexOf(args, "-reconstruire") >= 0); }
             finally { variante = ""; }
         }
 
         [MenuItem("Froggy/Vitrine du jardin japonais/Vitrine agrandie (52 × 40 m) : tout construire")]
         public static void ToutFaireGrande() => ToutFaireVariante("_grande");
+
+        [MenuItem("Froggy/Vitrine du jardin japonais/Arène de jeu (76 × 56 m) : tout construire")]
+        public static void ToutFaireArene() => ToutFaireVariante("_arene");
 
         [MenuItem("Froggy/Vitrine du jardin japonais/Vitrine sur talus, muraille de Chine : tout construire")]
         public static void ToutFaireChine() => ToutFaireVariante("_chine");
@@ -737,6 +908,7 @@ namespace Froggy.Outils
             PoserChoixMuraille();
             PoserApparence();
             PoserVoltigeSakura(false);
+            PoserReperes(false);
             ControlerAnimations();
             Capturer();
         }

@@ -14,7 +14,8 @@ namespace Froggy.Objets
     /// « Boîte à objets » (RepereArene, posé avec le Bâtisseur), prise par la Froggy sans objet qui passe à portée. Les
     /// règles sont dans ReglesObjets ; ce composant leur donne les positions, montre les boîtes, tient PorteurObjet à
     /// jour et émet l'événement « objet utilisé » du socle.
-    /// La boîte affichée est provisoire (un cube) tant que « visuel » est vide : P7-06 fournit la vraie.
+    /// Chaque place montre l'objet qui l'attend (FicheObjet.modele, 8 décembre 2026), flottant et tournant
+    /// (ObjetFlottant) ; un objet sans modèle montre la boîte « visuel », ou un cube provisoire si elle est vide.
     /// L'emplacement d'objet à l'écran est provisoire aussi : le HUD est P6-02.
     /// La touche d'utilisation (F, ou le bouton du haut de la manette) est une PROPOSITION, pas une décision.
     /// </summary>
@@ -29,7 +30,8 @@ namespace Froggy.Objets
         private const float DureeAnnonce = 1.5f;
 
         private readonly List<PorteurObjet> porteurs = new List<PorteurObjet>();
-        private readonly List<GameObject> boites = new List<GameObject>();
+        private readonly List<GameObject> boites = new List<GameObject>();   // une place par repère
+        private readonly List<int> montres = new List<int>();                // ce que chaque place montre (ReglesObjets.Etat)
         private readonly List<FicheObjet> fiches = new List<FicheObjet>();
         private readonly List<(int, Vector3)> positions = new List<(int, Vector3)>();
         private readonly List<ReglesObjets.Prise> prises = new List<ReglesObjets.Prise>();
@@ -89,7 +91,7 @@ namespace Froggy.Objets
         /// <summary>(Re)lance la partie avec les repères de boîtes et les Froggy des scènes chargées.</summary>
         public void Demarrer()
         {
-            var reperes = FindObjectsByType<RepereArene>().Where(r => r.sorte == RepereArene.Sorte.Boite);
+            var reperes = RepereArene.Actifs(RepereArene.Sorte.Boite);
             var froggys = FindObjectsByType<DeplacementWow>().Select(f => f.gameObject);
             Demarrer(reperes, froggys);
         }
@@ -115,8 +117,14 @@ namespace Froggy.Objets
                 .OrderBy(p => p.x).ThenBy(p => p.z).ThenBy(p => p.y).ToList();
             int graine = reglages.graine != 0 ? reglages.graine : System.Environment.TickCount | 1;
             Regles = new ReglesObjets(points, fiches.Select(f => f.poids).ToList(), fiches.Select(f => f.recharge).ToList(),
-                reglages.rayonRamassage, reglages.delaiReapparition, graine);
-            foreach (var p in points) boites.Add(Montrer(p));
+                reglages.rayonRamassage, reglages.delaiReapparition, graine, reglages.objetsEnJeu, reglages.ecartJoueurs);
+            montres.Clear();
+            for (int i = 0; i < points.Count; i++)
+            {
+                boites.Add(Place(points[i], i));
+                montres.Add(int.MinValue);
+                MontrerPlace(i, Regles.Etat(i));
+            }
 
             // même ordre que PartieCookies : une Froggy a le même numéro pour les cookies et pour les objets
             var ordre = garderOrdre ? froggys : froggys.OrderBy(f => f.transform.position.x).ThenBy(f => f.transform.position.z);
@@ -157,8 +165,7 @@ namespace Froggy.Objets
                 if (p != null) p.Fixer(Fiche(Regles.Objet(p.Joueur)), Regles.Recharge(p.Joueur));
             foreach (var prise in prises)
                 if (porteurs[prise.Joueur - 1] == local) Annoncer($"{fiches[prise.Objet].nom} !");
-            for (int i = 0; i < boites.Count; i++)
-                if (boites[i] != null && boites[i].activeSelf != Regles.Present(i)) boites[i].SetActive(Regles.Present(i));
+            for (int i = 0; i < boites.Count; i++) MontrerPlace(i, Regles.Etat(i));
         }
 
         /// <summary>
@@ -186,13 +193,47 @@ namespace Froggy.Objets
         /// <summary>Le rang de cette fiche dans les règles, ou ReglesObjets.Aucun.</summary>
         public int Rang(FicheObjet fiche) => fiche != null ? fiches.IndexOf(fiche) : ReglesObjets.Aucun;
 
-        /// <summary>En Miroir : montre les boîtes pleines reçues de l'hôte (dans l'ordre des points).</summary>
-        public void MontrerBoites(IReadOnlyList<bool> pleines)
+        /// <summary>
+        /// En Miroir : montre les places reçues de l'hôte (dans l'ordre des points) : ReglesObjets.Vide, Aucun (une boîte
+        /// sans objet) ou le rang de l'objet qui attend.
+        /// </summary>
+        public void MontrerPlaces(IReadOnlyList<int> etats)
         {
-            for (int i = 0; i < boites.Count; i++)
+            for (int i = 0; i < boites.Count; i++) MontrerPlace(i, i < etats.Count ? etats[i] : ReglesObjets.Vide);
+        }
+
+        /// <summary>Ce que montre une place (ReglesObjets.Etat) : un test le lit.</summary>
+        public int Montre(int point) => point >= 0 && point < montres.Count ? montres[point] : ReglesObjets.Vide;
+
+        /// <summary>La place d'un repère : un objet vide qui flotte et tourne ; son contenu change avec ce qu'elle montre.</summary>
+        private GameObject Place(Vector3 position, int i)
+        {
+            var place = new GameObject("Place à objet");
+            place.transform.SetParent(transform, false);
+            place.transform.position = position;
+            place.AddComponent<ObjetFlottant>().Dephaser(i);
+            return place;
+        }
+
+        private void MontrerPlace(int i, int etat)
+        {
+            if (i >= boites.Count || boites[i] == null || montres[i] == etat) return;
+            montres[i] = etat;
+            var place = boites[i];
+            for (int k = place.transform.childCount - 1; k >= 0; k--) Detruire(place.transform.GetChild(k).gameObject);
+            if (etat == ReglesObjets.Vide) { place.SetActive(false); return; }
+            place.SetActive(true);
+            var fiche = Fiche(etat);
+            if (fiche != null && fiche.modele != null)
             {
-                bool voir = i < pleines.Count && pleines[i];
-                if (boites[i] != null && boites[i].activeSelf != voir) boites[i].SetActive(voir);
+                var modele = Instantiate(fiche.modele, place.transform, false);
+                modele.name = fiche.nom;
+                place.name = $"Place à objet : {fiche.nom}";
+            }
+            else
+            {
+                Montrer(place.transform);
+                place.name = "Boîte mystère";
             }
         }
 
@@ -202,15 +243,15 @@ namespace Froggy.Objets
             finAnnonce = Time.time + DureeAnnonce;
         }
 
-        private GameObject Montrer(Vector3 position)
+        private GameObject Montrer(Transform place)
         {
             GameObject boite;
-            if (visuel != null) boite = Instantiate(visuel, position, Quaternion.identity, transform);
+            if (visuel != null) boite = Instantiate(visuel, place, false);
             else
             {
                 boite = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                boite.transform.SetParent(transform, false);
-                boite.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 45f, 0f));
+                boite.transform.SetParent(place, false);
+                boite.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
                 boite.transform.localScale = Vector3.one * 0.7f;
                 Detruire(boite.GetComponent<Collider>());   // on la traverse : c'est la distance qui prend
                 var couleur = new MaterialPropertyBlock();

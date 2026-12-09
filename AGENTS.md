@@ -36,8 +36,8 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
 - Socle commun (`Assets/Froggy/Scripts/Socle/`) : `Modificateurs` (vitesse et saut de Froggy : chaque poste pose le
   sien, ils se multiplient) et `EvenementsPartie` (cookie ramassé, lâché, objet utilisé, cookie sacré : un poste émet,
   les autres écoutent). Passer par eux plutôt que d'appeler le code d'un autre poste.
-- Scènes de test : une par poste dans `Assets/Froggy/Postes/`, presque vide, qui charge le jardin par-dessus
-  (`DecorDeTest`). À deux sur le même poste : menu **Froggy ▸ Scènes de test ▸ Nouvelle scène perso** (ignorée par
+- Scènes de test : une par poste dans `Assets/Froggy/Postes/`, presque vide, qui charge par-dessus l'arène du jardin
+  (`DecorDeTest`, l'arène choisie par `ChoixArene`). À deux sur le même poste : menu **Froggy ▸ Scènes de test ▸ Nouvelle scène perso** (ignorée par
   Git). Ce qui se partage vit dans un préfabriqué, pas dans une scène.
 - Où ranger un asset : ce qui est à nous vit sous `Assets/Froggy/`, un pack externe sous `Assets/ThirdParty/<pack>/`,
   rien d'autre à la racine d'`Assets/`. La base de la Froggy (`PlayerTemplate`) est dans `Assets/Froggy/Joueur/`
@@ -137,7 +137,10 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   (`GetBindingDisplayString`). Icônes **provisoires, à faire valider** : pack « Input Prompts » 1.5a de Kenney (CC0)
   dans `Interface/Resources/Touches`, importées en sprites par `ImportIconesTouches` ; `IconesTouches.Actives = false`
   remet le texte.
-- Partie complète : `Assets/Froggy/Scenes/Partie_JardinJaponais.unity`, lancée par « Solo » (avec 3 bots). Comme une
+- Partie complète : `Assets/Froggy/Scenes/Partie_JardinJaponais.unity`, lancée par « Solo » (avec 3 bots).
+  Play sur cette scène démarre au menu, comme le jeu (`DemarrerAuMenu`, à décocher dans **Froggy ▸ Partie complète :
+  démarrer au menu**) ; **F5** la joue directement. Le build ne contient que Menu, cette scène et l'arène ; les
+  scènes d'avant (petite vitrine, vitrines agrandies, ancien test réseau) sont dans `Scenes/Archives/`. Comme une
   scène de test, elle charge le jardin par-dessus (`DecorDeTest`) et assemble tous les systèmes avec leurs vrais
   réglages (3 min, météo du jardin). **Un nouveau système de jeu s'y ajoute aussi**, pas seulement dans la scène de test
   de son poste, sans ses outils `Essai…`. Ses repères sont provisoires : à placer au Bâtisseur. En ligne, le salon charge

@@ -1,0 +1,634 @@
+{
+ "pieces": [
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    -36.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -32.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -28.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    -24.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -20.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -16.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -12.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -8.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    -4.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Porte",
+   "pos": [
+    0.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    4.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    8.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    12.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    16.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    20.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    24.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    28.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    32.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    36.0,
+    0.0,
+    -28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -36.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    -32.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -28.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -24.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -20.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    -16.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -12.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -8.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -4.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    0.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    4.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    8.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    12.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    16.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    20.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    24.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    28.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    32.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    36.0,
+    0.0,
+    28.6
+   ],
+   "lacet": 180
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -38.6,
+    0.0,
+    -26.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -38.6,
+    0.0,
+    -22.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    -38.6,
+    0.0,
+    -18.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    -38.6,
+    0.0,
+    -14.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -38.6,
+    0.0,
+    -10.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -38.6,
+    0.0,
+    -6.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -38.6,
+    0.0,
+    -2.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -38.6,
+    0.0,
+    2.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -38.6,
+    0.0,
+    6.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -38.6,
+    0.0,
+    10.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    -38.6,
+    0.0,
+    14.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    -38.6,
+    0.0,
+    18.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    -38.6,
+    0.0,
+    22.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    -38.6,
+    0.0,
+    26.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    38.6,
+    0.0,
+    -26.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    38.6,
+    0.0,
+    -22.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    38.6,
+    0.0,
+    -18.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    38.6,
+    0.0,
+    -14.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    38.6,
+    0.0,
+    -10.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    38.6,
+    0.0,
+    -6.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    38.6,
+    0.0,
+    -2.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    38.6,
+    0.0,
+    2.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_1",
+   "pos": [
+    38.6,
+    0.0,
+    6.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    38.6,
+    0.0,
+    10.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    38.6,
+    0.0,
+    14.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    38.6,
+    0.0,
+    18.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    38.6,
+    0.0,
+    22.0
+   ],
+   "lacet": 270
+  },
+  {
+   "nom": "Muraille_Mur_2",
+   "pos": [
+    38.6,
+    0.0,
+    26.0
+   ],
+   "lacet": 90
+  },
+  {
+   "nom": "Muraille_Angle",
+   "pos": [
+    -38.6,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Angle",
+   "pos": [
+    -38.6,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Angle",
+   "pos": [
+    38.6,
+    0.0,
+    -28.6
+   ],
+   "lacet": 0
+  },
+  {
+   "nom": "Muraille_Angle",
+   "pos": [
+    38.6,
+    0.0,
+    28.6
+   ],
+   "lacet": 0
+  }
+ ]
+}

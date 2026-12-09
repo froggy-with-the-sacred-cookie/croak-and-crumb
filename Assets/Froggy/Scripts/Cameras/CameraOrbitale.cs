@@ -239,6 +239,17 @@ namespace Froggy.Cameras
         }
 
         /// <summary>
+        /// Tourne Froggy et la caméra derrière elle vers ce cap, d'un coup (apparition, réapparition, « Rejouer ») ;
+        /// inclinaison et distance ne changent pas. Sans ça, la caméra garde le cap pris à son réveil et FixedUpdate
+        /// ramène Froggy vers lui (8 décembre 2026 : posée face au centre, elle repartait face à la muraille).
+        /// </summary>
+        public void Orienter(float nouveauCap)
+        {
+            cap = lacet = Mathf.Repeat(nouveauCap, 360f);
+            if (joueur != null) Recaler();
+        }
+
+        /// <summary>
         /// Après un saut net de Froggy (réapparition, téléportation) : le cadre repart de sa position, sans glisser depuis
         /// l'ancienne (skill camera, section 1).
         /// </summary>
