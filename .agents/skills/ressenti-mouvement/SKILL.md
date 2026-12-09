@@ -52,7 +52,23 @@ le plus expressif des jeux de nage (Ori) : son, gerbe d'eau, peut-être un bonus
 nage (skill `camera`), le son d'un filtre en immersion (skill `son-integration`). Pour une vraie grenouille (poussée,
 saut, nage), faire la recherche d'abord (skill `recherche-reference`).
 
-## 5. Avant de dire « c'est fait »
+## 5. Marches et petits rebords (Froggy, 9 décembre 2026)
+
+La boîte à fond plat de `DeplacementWow` butait sur tout rebord de 2 à 5 cm (pierres de gué du jardin). Correctif :
+montée de marche (`ReglagesWow.hauteurMarche`, 20 cm, 0 la coupe), mesurée dans `MarcheTests`. Ce qu'on a appris :
+
+- **Mesurer en scène physique à part avec la vraie Froggy** : son matériau `TemplateNoFriction` (avec la friction par
+  défaut, la boîte restait accrochée au flanc d'une pierre) et la **rotation de la racine du préfabriqué** (90° venus
+  de Blender : l'écraser par `Quaternion.identity` dressait la pierre en mur de 35 cm, et toutes les mesures étaient
+  fausses).
+- Un BoxCast ignore ce qu'il chevauche au départ : pas de détection « au ras des pieds », la pointe d'une pierre de
+  biais est déjà dans la boîte. On lève la boîte, on regarde devant, on redescend.
+- Lever au-dessus de la marge de contact de PhysX (`contactOffset`, 1 cm), remettre la chute à zéro, ne pas monter en
+  retombant ni sur le collider où l'on se tient déjà (sinon le nénuphar perd le poids de Froggy).
+- **Un collider en maillage accroche ses arêtes internes** : la boîte se coinçait sur le dessus de la pierre (22 à 34
+  passages sur 42). Les petits objets sur lesquels on marche ont un collider **convexe** (42 sur 42).
+
+## 6. Avant de dire « c'est fait »
 
 - Un test mesure le saut (hauteur, portée, durée de vol) à **30, 60 et 144 images par seconde** : vert partout. Tout
   comportement nouveau y reçoit sa mesure ; s'il change la durée du vol, la théorie du test change avec lui.

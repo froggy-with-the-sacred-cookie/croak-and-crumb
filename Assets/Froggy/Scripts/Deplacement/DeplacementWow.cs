@@ -52,6 +52,9 @@ namespace Froggy.Deplacement
         [System.NonSerialized] private bool baseVisuelLue;
         // en l'air, le dessin revient à la place du corps à cette vitesse, en m/s (le saut le cache)
         private const float RetourVisuel = 1.5f;
+        // au-delà de cette vitesse de chute, en m/s, Froggy retombe : pas de montée de marche (au sol, la gravité d'un
+        // pas à 30 i/s donne 0,33)
+        private const float ChuteMaxPourMarcher = 1f;
         // le dash en cours (#134) : sa vitesse (dérivée de la distance et de la durée) et le temps qui lui reste
         [System.NonSerialized] private Vector3 vitesseDash;
         [System.NonSerialized] private float resteDash;
@@ -318,6 +321,10 @@ namespace Froggy.Deplacement
             }
             if (v.y <= 0f) montee = false;
 
+            // en marchant seulement, pas en retombant : à 30 i/s, une chute à 5 m/s entre de 15 cm dans un nénuphar et y
+            // est encore au pas suivant ; la marche la remontait et mangeait l'enfoncement du nénuphar (mesuré).
+            // Monter une marche efface la chute : sinon la vitesse accumulée la ramenait sous le rebord au pas suivant.
+            if (AuSol && !saute && v.y > -ChuteMaxPourMarcher && Monter(horizontal, dt)) v.y = Mathf.Max(v.y, 0f);
             corps.linearVelocity = new Vector3(horizontal.x, v.y, horizontal.z);
             if (saute) ImpulsionSaut?.Invoke();
         }
@@ -342,6 +349,57 @@ namespace Froggy.Deplacement
             if (visuel == null || reglagesWow == null) return;
             var voulue = Quaternion.Euler(0f, transform.eulerAngles.y + Orientation(entrees.deplacement, reglagesWow.angleDiagonale), 0f);
             visuel.rotation = Quaternion.RotateTowards(visuel.rotation, voulue, vitesseRotationVisuel * dt);
+        }
+
+        /// <summary>
+        /// La montée de marche (9 décembre 2026, demande de Florent : les pierres de gué arrêtaient Froggy). La boîte à
+        /// fond plat butait sur un rebord dès 2 à 5 cm : le bord arrondi d'une pierre la plaquait au sol au lieu de la
+        /// soulever. La boîte, levée de ReglagesWow.hauteurMarche, regarde devant (un mur, une autre Froggy : rien), puis
+        /// redescend là où le pas la mène : si elle s'arrête plus haut que les pieds, sur un dessus assez plat, Froggy
+        /// est posée dessus. Sur le sol plat elle retombe aux pieds : rien ne change. Pas de lancer au ras des pieds : la
+        /// pointe d'une pierre de biais entre dans la boîte avant de la toucher, et un BoxCast ignore ce qu'il chevauche
+        /// au départ (mesuré). 0 la coupe. Au sol seulement : un saut ne s'allonge jamais. Le dessin rattrape le corps
+        /// (decalageVisuel) au lieu de sauter d'un coup.
+        /// </summary>
+        private bool Monter(Vector3 horizontal, float dt)
+        {
+            float hauteur = reglagesWow != null ? reglagesWow.hauteurMarche : 0f;
+            float vitesse = horizontal.magnitude;
+            if (hauteur <= 0f || vitesse < 0.05f) return false;
+            Vector3 direction = horizontal / vitesse;
+            var physique = gameObject.scene.GetPhysicsScene();
+            Vector3 taille = Vector3.Scale(boite.size, transform.lossyScale);
+            Vector3 centre = transform.TransformPoint(boite.center);
+            Quaternion rotation = transform.rotation;
+            var masque = reglages.groundLayers;
+            const float marge = 0.05f;        // un peu plus loin que le pas ; à 20 cm, Froggy volait trop longtemps et arrivait sous le rebord (mesuré)
+            // le dessus du rebord : moins de 75° de pente. À 45°, une pierre bombée était refusée à 144 i/s : un pas court ne
+            // voit que son bord arrondi. La boîte levée garantit déjà que l'obstacle ne dépasse pas la hauteur de marche.
+            const float dessusPlat = 0.25f;
+            const float plusPetite = 0.005f;  // en dessous, c'est le sol (contact, arrondis) : on laisse faire la physique
+            float portee = vitesse * dt + marge;
+            // un peu plus étroite que le collider : un mur longé n'arrête pas la boîte levée
+            Vector3 demi = new Vector3(taille.x * 0.48f, taille.y * 0.5f, taille.z * 0.48f);
+
+            // 1. la place au-dessus : la boîte levée de la hauteur de marche avance du pas
+            Vector3 haut = centre + Vector3.up * hauteur;
+            if (physique.BoxCast(haut, demi, direction, out _, rotation, portee, masque, QueryTriggerInteraction.Ignore)) return false;
+            // 2. elle redescend : où s'arrête-t-elle ?
+            if (!physique.BoxCast(haut + direction * portee, demi, Vector3.down, out var dessus, rotation, hauteur,
+                    masque, QueryTriggerInteraction.Ignore)) return false;
+            if (dessus.normal.y < dessusPlat) return false;
+            // une marche est un autre objet que le sol sous les pieds : sur celui-ci, c'est la physique qui ressort Froggy
+            // (2 pas après un atterrissage, elle est encore enfoncée de 5 cm dans un nénuphar ; la monter le privait de
+            // son poids et il ne s'enfonçait plus)
+            if (dessus.collider == SolTouche) return false;
+            float marche = hauteur - dessus.distance;
+            if (marche < plusPetite) return false;
+            // au-dessus de la marge de contact de PhysX : posée au ras (+2 mm), la boîte accrochait l'arête du rebord et
+            // restait suspendue devant (mesuré) ; la gravité la pose ensuite sur le dessus
+            float leve = marche + Mathf.Max(0.002f, 1.5f * boite.contactOffset);
+            corps.position += Vector3.up * leve;
+            decalageVisuel += leve;   // le dessin reste en bas et remonte à RetourVisuel
+            return true;
         }
 
         private bool Sol()

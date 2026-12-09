@@ -18,5 +18,10 @@ namespace Froggy.Deplacement
         [Tooltip("Comme WoW : en l'air, on garde l'élan pris au sol (plus de contrôle aérien). COUPÉ par défaut : Notion " +
                  "demande des sauts précis de nénuphar en nénuphar ; à trancher par l'équipe.")]
         public bool elanFigeEnLair;
+
+        [Tooltip("Montée de marche : en marchant, Froggy monte sur un rebord jusqu'à cette hauteur, en m (pierres de gué, " +
+                 "planches, bords de pont). 0 la coupe (comportement d'avant). PROVISOIRE (9 décembre 2026 : sans elle, " +
+                 "la boîte à fond plat de Froggy butait sur tout rebord, même d'1 cm).")]
+        [Range(0f, 0.5f)] public float hauteurMarche = 0.2f;
     }
 }
