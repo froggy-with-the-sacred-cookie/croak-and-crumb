@@ -9,6 +9,11 @@ namespace Froggy.Regles
     /// Du C# pur, pour se tester seul et pour que l'hôte le fasse tourner tel quel en réseau (P2-04) : à entrées égales
     /// (positions des joueurs, pas de temps), le résultat est le même partout. Un client n'annonce jamais « j'ai pris le
     /// cookie » : c'est Pas() qui le décide.
+    /// Tirage (8 décembre 2026, Florent : « de vraies apparitions de cookies, un peu difficiles à récupérer, aléatoires ») :
+    /// avec « enJeu » plus petit que le nombre de points, seuls enJeu points portent un cookie à la fois, tirés au
+    /// hasard ; un cookie ramassé en fait apparaître un autre, après le délai, à un point libre tiré au hasard (pas
+    /// celui qu'on vient de vider, et loin des joueurs s'il y en a un). Le tirage a son propre générateur (graine) : à
+    /// entrées égales, la même suite partout. Sans enJeu, un cookie à chaque point, comme avant.
     /// </summary>
     public class ReglesCookies
     {
@@ -30,9 +35,12 @@ namespace Froggy.Regles
         private readonly float[] attente;
         private readonly SortedDictionary<int, int> portes = new SortedDictionary<int, int>();
         private readonly List<AuSol> auSol = new List<AuSol>();
-        private readonly float rayon, delai, delaiReprise;
-        private readonly int max;
-        private int prochainNumero;
+        private readonly float rayon, delai, delaiReprise, ecart;
+        private readonly int max, enJeu;
+        private readonly List<float> aVenir = new List<float>();   // tirage : les cookies qui attendent d'apparaître
+        private readonly List<int> libres = new List<int>(), loin = new List<int>();
+        private int prochainNumero, dernierVide = -1;
+        private uint hasard;
         private const int Personne = int.MinValue;
 
         /// <param name="points">Où sont les cookies (leur centre). Un cookie par point au départ.</param>
@@ -40,8 +48,11 @@ namespace Froggy.Regles
         /// <param name="delaiReapparition">Temps avant qu'un point redonne un cookie, en s. 0 : jamais.</param>
         /// <param name="maxPortes">Cookies portés au plus par joueur. 0 : pas de limite.</param>
         /// <param name="delaiRepriseLacheur">Temps pendant lequel celui qui a lâché un cookie ne peut pas le reprendre, en s.</param>
+        /// <param name="enJeu">Tirage : nombre de cookies en jeu à la fois. 0, ou au moins le nombre de points : un par point.</param>
+        /// <param name="graine">Graine du tirage (0 : une graine fixe).</param>
+        /// <param name="ecartJoueurs">Tirage : un cookie apparaît de préférence à plus de cette distance de chaque joueur, en m.</param>
         public ReglesCookies(IReadOnlyList<Vector3> points, float rayonRamassage, float delaiReapparition, int maxPortes,
-            float delaiRepriseLacheur = 0f)
+            float delaiRepriseLacheur = 0f, int enJeu = 0, int graine = 0, float ecartJoueurs = 0f)
         {
             delaiReprise = Mathf.Max(0f, delaiRepriseLacheur);
             this.points = new Vector3[points.Count];
@@ -51,7 +62,21 @@ namespace Froggy.Regles
             rayon = Mathf.Max(0f, rayonRamassage);
             delai = Mathf.Max(0f, delaiReapparition);
             max = Mathf.Max(0, maxPortes);
+            this.enJeu = enJeu > 0 && enJeu < points.Count ? enJeu : 0;
+            ecart = Mathf.Max(0f, ecartJoueurs);
+            hasard = graine != 0 ? (uint)graine : 0x2545F491u;   // un xorshift ne sort jamais de 0
+            if (EnTirage)
+            {
+                for (int i = 0; i < present.Length; i++) present[i] = false;
+                for (int k = 0; k < this.enJeu; k++) Apparaitre(null);
+            }
         }
+
+        /// <summary>Vrai : seuls quelques points portent un cookie à la fois, tirés au hasard.</summary>
+        public bool EnTirage => enJeu > 0;
+
+        /// <summary>Le nombre de cookies en jeu à la fois en tirage (0 : un par point).</summary>
+        public int EnJeu => enJeu;
 
         public int NombrePoints => points.Length;
         public Vector3 Point(int i) => points[i];
@@ -89,7 +114,17 @@ namespace Froggy.Regles
         /// </summary>
         public void Pas(float dt, IReadOnlyList<(int joueur, Vector3 position)> joueurs, List<Prise> prises)
         {
-            if (delai > 0f)
+            if (EnTirage)
+            {
+                for (int k = 0; k < aVenir.Count; k++)
+                {
+                    aVenir[k] -= dt;
+                    if (aVenir[k] > 0f) continue;
+                    aVenir.RemoveAt(k--);
+                    Apparaitre(joueurs);
+                }
+            }
+            else if (delai > 0f)
                 for (int i = 0; i < points.Length; i++)
                 {
                     if (present[i]) continue;
@@ -102,6 +137,11 @@ namespace Froggy.Regles
                 if (!present[i] || !PlusProche(points[i], joueurs, Personne, out int gagnant)) continue;
                 present[i] = false;
                 attente[i] = delai;
+                if (EnTirage)
+                {
+                    dernierVide = i;
+                    if (delai > 0f) aVenir.Add(delai);   // un autre apparaîtra ailleurs
+                }
                 portes[gagnant] = Portes(gagnant) + 1;
                 prises?.Add(new Prise(i, gagnant));
             }
@@ -121,6 +161,40 @@ namespace Froggy.Regles
                 portes[gagnant] = Portes(gagnant) + 1;
                 prises?.Add(new Prise(-1, gagnant, cookie.numero));
             }
+        }
+
+        /// <summary>
+        /// Tirage : un cookie apparaît à un point libre au hasard, pas celui qu'on vient de vider (s'il y a le choix), et
+        /// de préférence loin de chaque joueur (à plus de ecartJoueurs).
+        /// </summary>
+        private void Apparaitre(IReadOnlyList<(int joueur, Vector3 position)> joueurs)
+        {
+            libres.Clear();
+            loin.Clear();
+            for (int i = 0; i < points.Length; i++)
+                if (!present[i] && i != dernierVide) libres.Add(i);
+            if (libres.Count == 0 && dernierVide >= 0 && !present[dernierVide]) libres.Add(dernierVide);
+            if (libres.Count == 0) return;
+            float ecart2 = ecart * ecart;
+            foreach (int i in libres)
+            {
+                bool assezLoin = true;
+                if (joueurs != null && ecart > 0f)
+                    foreach (var (_, position) in joueurs)
+                        if ((position - points[i]).sqrMagnitude < ecart2) { assezLoin = false; break; }
+                if (assezLoin) loin.Add(i);
+            }
+            var choix = loin.Count > 0 ? loin : libres;
+            present[choix[Tirer(choix.Count)]] = true;
+        }
+
+        // xorshift32 : la même suite sur toutes les machines ; un rang dans [0, n[
+        private int Tirer(int n)
+        {
+            hasard ^= hasard << 13;
+            hasard ^= hasard >> 17;
+            hasard ^= hasard << 5;
+            return (int)((hasard >> 8) % (uint)n);
         }
 
         /// <summary>Le joueur à portée le plus proche du cookie (à égalité, le plus petit numéro), hors « exclu » et hors ceux qui sont pleins.</summary>
