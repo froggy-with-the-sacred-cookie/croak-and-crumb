@@ -5,21 +5,27 @@ using UnityEngine;
 
 namespace Froggy.Audio
 {
-    /// <summary>Lit les contacts du contrôleur et les appuis du modèle humain animé.</summary>
+    /// <summary>
+    /// Lit les contacts du contrôleur et les appuis du modèle humain animé ; dans l'eau, le plouf d'entrée et les brasses
+    /// (#157). EquipeurSons le pose en jeu sur chaque Froggy qui n'en a pas.
+    /// </summary>
     [DefaultExecutionOrder(100)]
     [RequireComponent(typeof(DeplacementWow), typeof(Rigidbody))]
     public sealed class SonsMouvement : MonoBehaviour
     {
         private const float IntervallePas = .20f;
         private const float DistanceParPas = .82f;
+        /// <summary>Une brasse par tant de mètres nagés. PROPOSITION, à régler à l'oreille.</summary>
+        private const float DistanceParBrasse = 1.5f;
 
         private DeplacementWow mouvement;
         private Rigidbody corps;
         private FroggyApparence apparence;
+        private NageFroggy nage;
         private Animator animateur;
         private Transform piedGauche, piedDroit;
         private Appui appuiGauche, appuiDroit;
-        private float chute, distancePas, prochainPas;
+        private float chute, distancePas, distanceBrasse, prochainPas;
 
         private struct Appui
         {
@@ -49,12 +55,37 @@ namespace Froggy.Audio
         {
             mouvement.ImpulsionSaut += Sauter;
             mouvement.Atterrissage += Atterrir;
+            if (nage == null) nage = GetComponent<NageFroggy>();   // DeplacementWow l'ajoute dans son Awake
+            if (nage != null)
+            {
+                nage.Entree += EntrerDansLEau;
+                nage.Sortie += SortirDeLEau;
+            }
         }
 
         private void OnDisable()
         {
             mouvement.ImpulsionSaut -= Sauter;
             mouvement.Atterrissage -= Atterrir;
+            if (nage != null)
+            {
+                nage.Entree -= EntrerDansLEau;
+                nage.Sortie -= SortirDeLEau;
+            }
+        }
+
+        private void EntrerDansLEau()
+        {
+            SonsPartie.Actif?.Jouer(IdSon.Plouf, transform.position, Mathf.Lerp(.45f, 1f, Mathf.InverseLerp(.5f, 7f, chute)));
+            chute = 0f;
+            distanceBrasse = DistanceParBrasse * .5f;   // la première brasse vient vite
+            prochainPas = Time.time + IntervallePas;
+        }
+
+        private void SortirDeLEau()
+        {
+            chute = 0f;   // une plongée ne compte pas comme une chute à l'atterrissage suivant
+            SonsPartie.Actif?.Jouer(IdSon.Plouf, transform.position, .35f);
         }
 
         private void Sauter()
@@ -90,6 +121,18 @@ namespace Froggy.Audio
 
             var vitesse = corps.linearVelocity;
             float allure = new Vector2(vitesse.x, vitesse.z).magnitude;
+            if (nage != null && nage.DansLEau)
+            {
+                appuiGauche = appuiDroit = default;
+                distancePas = 0f;
+                if (!mouvement.isActiveAndEnabled || allure < .3f) return;
+                distanceBrasse += allure * Time.deltaTime;
+                if (distanceBrasse < DistanceParBrasse || Time.time < prochainPas) return;
+                distanceBrasse = 0f;
+                prochainPas = Time.time + IntervallePas;
+                SonsPartie.Actif?.Jouer(IdSon.Nage, transform.position, Mathf.Clamp(allure / 4f, .5f, 1f));
+                return;
+            }
             if (!mouvement.isActiveAndEnabled || !mouvement.AuSol || allure < .45f)
             {
                 appuiGauche = appuiDroit = default;

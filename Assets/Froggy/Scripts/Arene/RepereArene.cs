@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -35,8 +36,31 @@ namespace Froggy.Arene
         [Tooltip("Les parties où ce repère sert : une arène à 4 se joue aussi à 2 et à 3")]
         public Parties parties = Parties.Deux | Parties.Trois | Parties.Quatre;
 
+        [Tooltip("Repère apporté par l'arène elle-même (posé avec son décor) : pour sa sorte, il passe avant les repères " +
+                 "provisoires d'une scène de partie ou de test chargée par-dessus.")]
+        public bool deLArene;
+
         /// <summary>Le repère sert-il dans une partie à nbJoueurs (2 à 4) ?</summary>
         public bool SertA(int nbJoueurs) => nbJoueurs >= 2 && nbJoueurs <= 4 && (parties & (Parties)(1 << (nbJoueurs - 2))) != 0;
+
+        /// <summary>
+        /// Les repères qui servent, sorte par sorte (8 décembre 2026, arène agrandie) : si l'arène chargée apporte des
+        /// repères d'une sorte (deLArene), seuls ceux-là comptent ; sinon tous ceux des scènes chargées. Ainsi la partie
+        /// complète garde ses repères provisoires pour un décor qui n'en a pas, et prend ceux de l'arène quand elle en a.
+        /// </summary>
+        public static List<RepereArene> Actifs()
+        {
+            var tous = FindObjectsByType<RepereArene>(FindObjectsSortMode.None);
+            var sortesDeLArene = new HashSet<Sorte>();
+            foreach (var r in tous) if (r.deLArene) sortesDeLArene.Add(r.sorte);
+            var actifs = new List<RepereArene>();
+            foreach (var r in tous)
+                if (r.deLArene || !sortesDeLArene.Contains(r.sorte)) actifs.Add(r);
+            return actifs;
+        }
+
+        /// <summary>Les repères qui servent, pour une sorte (voir Actifs()).</summary>
+        public static List<RepereArene> Actifs(Sorte sorte) => Actifs().FindAll(r => r.sorte == sorte);
 
         /// <summary>Les couleurs des joueurs (palette d'Okabe et Ito, distinguable par les daltoniens).</summary>
         public static readonly Color[] CouleursJoueurs =

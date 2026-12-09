@@ -38,6 +38,8 @@ namespace Froggy.Interface
         // cookie sacré (PartieCookieSacre, ou le porteur reçu de l'hôte)
         public EtatCookieSacre Sacre = EtatCookieSacre.Absent;
         public int PorteurSacre = ReglesPartie.Personne;
+        /// <summary>Ce que vaut le cookie sacré à la fin (ReglesPartie.ValeurSacre) : 0, il fait gagner d'office.</summary>
+        public int ValeurSacre;
 
         // objet du joueur local (PartieObjets)
         public bool ObjetsConnus;
@@ -117,9 +119,16 @@ namespace Froggy.Interface
         {
             var scores = new List<(int, int)>(e.Joueurs.Count);
             foreach (var j in e.Joueurs) scores.Add((j.Joueur, j.Cookies));
-            int meneur = ReglesPartie.EnTete(scores, PorteurSacreConnu(e), out bool egalite);
+            int meneur = ReglesPartie.EnTete(scores, PorteurSacreConnu(e), e.ValeurSacre, out bool egalite);
             return egalite ? ReglesPartie.Personne : meneur;
         }
+
+        /// <summary>
+        /// Le score à afficher pour un joueur : ses cookies, plus ce que vaut le cookie sacré s'il le porte et que la
+        /// règle lui donne une valeur (ReglesPartie.Points). Avec la règle V1, ses cookies seulement.
+        /// </summary>
+        public static int Points(EtatHud e, int joueur) =>
+            ReglesPartie.Points(e.CookiesDe(joueur), joueur == PorteurSacreConnu(e), e.ValeurSacre);
 
         private static int PorteurSacreConnu(EtatHud e) =>
             e.Sacre == EtatCookieSacre.Porte ? e.PorteurSacre : ReglesPartie.Personne;
@@ -142,7 +151,8 @@ namespace Froggy.Interface
 
         /// <summary>
         /// La bannière du cookie sacré, ou vide quand il n'est pas là. Il gagne s'il est porté à la fin (Notion, V1) :
-        /// le « temps de garde » est donc le temps de jeu qui reste.
+        /// le « temps de garde » est donc le temps de jeu qui reste. S'il vaut des cookies (proposition d'équilibrage),
+        /// la bannière le dit : « (+5) ».
         /// </summary>
         public static string CookieSacre(EtatHud e)
         {
@@ -155,9 +165,10 @@ namespace Froggy.Interface
                     return "Le cookie sacré est tombé : ramassez-le !";
                 case EtatCookieSacre.Porte:
                     string garde = e.Phase == Phase.EnJeu ? $" : encore {DeroulementPartie.Temps(e.Reste)} à le garder" : "";
+                    string vaut = e.ValeurSacre > 0 ? $" (+{e.ValeurSacre})" : "";
                     return e.PorteurSacre == e.Local
-                        ? "Tu portes le cookie sacré" + garde
-                        : $"Joueur {e.PorteurSacre} porte le cookie sacré" + garde;
+                        ? "Tu portes le cookie sacré" + vaut + garde
+                        : $"Joueur {e.PorteurSacre} porte le cookie sacré" + vaut + garde;
                 default:
                     return "";
             }
@@ -220,11 +231,24 @@ namespace Froggy.Interface
             string titre = e.Gagnant == e.Local ? "Tu as gagné !" : $"Joueur {e.Gagnant} gagne";
 
             int sesCookies = e.CookiesDe(e.Gagnant);
-            bool seulEnTete = true;
+            if (!GagneParLeSacre(e)) return (titre, "avec " + Cookies(sesCookies));
+            return (titre, e.ValeurSacre > 0
+                ? $"avec {Cookies(sesCookies)} et le cookie sacré (+{e.ValeurSacre})"
+                : "avec le cookie sacré");
+        }
+
+        /// <summary>
+        /// Le gagnant a-t-il eu besoin du cookie sacré ? Oui s'il le portait, ou s'il n'avait pas seul le plus de cookies
+        /// (chez un joueur qui n'est pas l'hôte, le porteur peut ne pas être connu : on le déduit).
+        /// </summary>
+        public static bool GagneParLeSacre(EtatHud e)
+        {
+            if (e.Phase != Phase.Finie || e.Gagnant == ReglesPartie.Personne) return false;
+            if (e.PorteurSacre == e.Gagnant) return true;
+            int sesCookies = e.CookiesDe(e.Gagnant);
             foreach (var j in e.Joueurs)
-                if (j.Joueur != e.Gagnant && j.Cookies >= sesCookies) seulEnTete = false;
-            bool parLeSacre = e.PorteurSacre == e.Gagnant || !seulEnTete;
-            return (titre, parLeSacre ? "avec le cookie sacré" : "avec " + Cookies(sesCookies));
+                if (j.Joueur != e.Gagnant && j.Cookies >= sesCookies) return true;
+            return false;
         }
 
         /// <summary>

@@ -146,7 +146,9 @@ namespace Froggy.Regles
             direction.y = 0f;
             if (direction.sqrMagnitude < 1e-4f) direction = t.forward;
             direction.Normalize();
-            bool lache = partie.FaireLacher(cible, direction);
+            // proposition B (Docs/Equilibrage) : le cookie tombe vers le frappeur ; le recul, lui, part toujours à l'opposé
+            bool versFrappeur = reglages != null && reglages.lacherVersFrappeur;
+            bool lache = partie.FaireLacher(cible, versFrappeur ? -direction : direction);
             Reculer(cible, direction);
             dernier = lache ? $"Joueur {cible.Joueur} touché : il lâche un cookie." : $"Joueur {cible.Joueur} touché (il n'a pas de cookie).";
             return cible;

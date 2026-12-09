@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sons de Froggy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday : une feuille d'écoute d'équipe, claire et vivante
+   IDEA la feuille de repérage d'un bruiteur, posée sur l'étang du jardin : chaque prise est une pastille-nénuphar
+   PICTURE les prises elles-mêmes, chacune avec sa forme d'onde dessinée, que l'on joue et que l'on garde
+   COLOUR fond blanc, bandeau vert nénuphar plein cadre, or de cookie pour ce qui est gardé, encre vert très sombre
+   TYPE Baloo 2 (titres ronds, ton de jeu) + Nunito
+   LAYOUT bandeau titre + équipe, barre des sons qui défile, une carte par son en colonne, récapitulatif en bas */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1813);--ink:light-dark(#13231a,#e6efe8);--mute:light-dark(#566a5d,#9fb3a6);--band:light-dark(#2f7a45,#1d4d2d);--pad:light-dark(#eef5ec,#16261d);--edge:light-dark(#cfe0cb,#2a4233);--gold:#e3a21a;--gold-soft:light-dark(#fff3d6,#3a2e12);--leaf:light-dark(#3f8f53,#5fb874)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+header{background:var(--band);color:#fff;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 40px;align-items:end}
+header h1{font-size:clamp(32px,4.4vw,50px);font-weight:800}
+header p{margin:10px 0 0;max-width:62ch;color:#e3f1e5}
+.equipe{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-size:14px;white-space:nowrap}
+.chip b{font-weight:700}
+.chip.moi{background:var(--gold);border-color:var(--gold);color:#23200f}
+#etat{font-size:14px;color:#e3f1e5;min-height:1.5em}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--edge)}
+nav .scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:thin}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:6px 12px;border-radius:999px;background:var(--pad);border:1px solid var(--edge);white-space:nowrap}
+nav a .n{color:var(--mute);margin-left:4px}
+nav a.complet{background:var(--gold-soft);border-color:var(--gold)}
+main{padding:20px max(5vw,16px) 40px;max-width:1240px}
+.son{border:1px solid var(--edge);border-radius:14px;padding:18px 20px;margin:0 0 18px;background:var(--bg)}
+.tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.tete h2{font-size:clamp(24px,2.6vw,30px);font-weight:800}
+.ev{color:var(--mute);font-size:14px}
+.compte{margin-left:auto;font-size:14px;white-space:nowrap;padding:3px 10px;border-radius:999px;background:var(--pad)}
+.compte.ok{background:var(--gold-soft);outline:1px solid var(--gold)}
+.prompt{color:var(--mute);font-style:italic;font-size:14px;margin:6px 0 10px;max-width:90ch}
+.rangee{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 14px;padding:10px 0;border-top:1px dashed var(--edge)}
+.rangee .titre{font-size:14px;color:var(--mute);padding-top:12px}
+.rangee .ancien{grid-column:2;font-size:13px;color:var(--mute);font-style:italic;margin:-2px 0 0}
+.prises{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.prise{display:flex;flex-direction:column;align-items:center;gap:3px;width:78px}
+.jouer{width:78px;height:58px;border-radius:29px;border:1px solid var(--edge);background:var(--pad);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:6px 8px 4px;font:inherit}
+.jouer:hover{border-color:var(--leaf)}
+.jouer:focus-visible,.garde:focus-within,nav a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.jouer svg{width:56px;height:20px;fill:var(--leaf)}
+.jouer .n{font-size:13px;font-weight:700;line-height:1.1}
+.jouer .d{font-size:11px;color:var(--mute);line-height:1}
+.jouer.joue{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.jouer.joue svg{fill:#fff}.jouer.joue .d{color:#e8f5ea}
+.prise.garde-moi .jouer{border:2px solid var(--gold);background:var(--gold-soft)}
+.garde{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mute);cursor:pointer;min-height:28px;user-select:none}
+.garde input{width:16px;height:16px;accent-color:var(--gold);margin:0}
+.votes{font-size:12px;color:var(--ink);min-height:16px;text-align:center;line-height:1.2}
+.votes span{display:inline-block;background:var(--gold);color:#23200f;border-radius:999px;padding:0 6px;font-weight:700}
+.outils{display:flex;flex-wrap:wrap;gap:8px;align-self:center}
+.bouton{font:inherit;font-size:14px;border:1px dashed var(--edge);background:transparent;color:var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer;min-height:40px}
+.bouton:hover{border-color:var(--leaf)}
+.notes{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 14px;padding-top:10px;border-top:1px dashed var(--edge)}
+.notes label{font-size:14px;color:var(--mute);padding-top:8px}
+.notes textarea{font:inherit;font-size:16px;width:100%;min-height:44px;border:1px solid var(--edge);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical}
+.autres{grid-column:2;font-size:14px;margin:0;padding:0;list-style:none}
+.autres li{margin:2px 0}
+.recap h2{font-size:30px;font-weight:800;margin-bottom:6px}
+h2.partie{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin:34px 0 4px}
+.recap p{color:var(--mute);margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-weight:700;white-space:nowrap}
+td.ids{font-variant-numeric:tabular-nums}
+.primaire{font:inherit;font-weight:700;background:var(--gold);color:#23200f;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;min-height:44px;margin-top:14px}
+#copie-ok{margin-left:10px;color:var(--mute);font-size:14px}
+@media(max-width:720px){header{grid-template-columns:minmax(0,1fr)}.rangee,.notes{grid-template-columns:minmax(0,1fr)}.rangee .titre,.notes label{padding-top:0}.rangee .ancien,.autres{grid-column:1}.compte{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.jouer{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1>Sons de Froggy à choisir</h1>
+    <p>Les 19 effets et les 5 musiques du jeu refaits avec ElevenLabs, en « cartoon organique » un peu plus cartoon. Écoute chaque prise
+    à côté du son actuel, coche « garder » sous celles qui te plaisent et laisse une remarque si tu veux : tes choix
+    s'enregistrent à ton nom, et chacun voit ceux des autres.</p>
+  </div>
+  <div class="equipe">
+    <div class="chips" id="chips"></div>
+    <div id="etat">Chargement des choix de l'équipe…</div>
+  </div>
+</header>
+<nav><div class="scroll" id="nav"></div></nav>
+<main>
+  <div id="sons"></div>
+  <section class="recap son" id="recap">
+    <h2>Récapitulatif</h2>
+    <p>Les prises gardées par chacun, son par son. Le nombre visé est de 5 variantes pour les pas, 4 pour un geste
+    fréquent, 3 pour un son plus rare, et une prise par musique.</p>
+    <div class="scroll"><table id="table"></table></div>
+    <button class="primaire" id="copier" type="button">Copier le récapitulatif</button><span id="copie-ok"></span>
+  </section>
+</main>
+<script type="application/json" id="donnees">/*DONNEES*/[]</script>
+<script>
+{
+const SONS = JSON.parse(document.getElementById('donnees').textContent);
+const IDS = new Set(SONS.flatMap(s => s.rangees.filter(r => r.choix).flatMap(r => r.prises.map(p => p.id))));
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const CLE = 'froggy-sons-equipe';
+const moi = {garde: new Set(), notes: {}};
+let autres = [], noms = {}, mode = 'local', monDoc = null, monId = null, monChemin = null, user = null, charge = false;
+
+// ---- dessin, une fois ---------------------------------------------------------------------------------------
+const onde = w => `<svg viewBox="0 0 48 20" aria-hidden="true">${w.map((v, i) => { const h = Math.max(1.2, v / 9 * 18); return `<rect x="${i * 2}" y="${(10 - h / 2).toFixed(1)}" width="1.4" height="${h.toFixed(1)}" rx=".6"/>`; }).join('')}</svg>`;
+const pastille = (p, choix) => `<div class="prise" data-id="${esc(p.id)}">
+  <button class="jouer" type="button" data-src="${esc(p.src)}" aria-label="Écouter ${esc(p.n)}">${onde(p.w)}<span class="n">${esc(p.n)}</span><span class="d">${p.d.toFixed(2).replace('.', ',')} s</span></button>
+  ${choix ? `<label class="garde"><input type="checkbox" id="g-${esc(p.id)}" data-id="${esc(p.id)}"> garder</label><span class="votes" data-votes="${esc(p.id)}"></span>` : ''}</div>`;
+const ancre = nom => 's-' + nom.replace(/_/g, '-');
+document.getElementById('sons').innerHTML = SONS.map((s, i) => `${s.musique && !(SONS[i - 1] || {}).musique ? '<h2 class="partie" id="musiques">Musiques</h2><p class="prompt">Chaque prise se joue en entier ; un second clic l’arrête. Le plan envoyé à ElevenLabs est sous chaque titre.</p>' : ''}<section class="son${s.musique ? ' musique' : ''}" id="${ancre(s.nom)}">
+  <div class="tete"><h2>${esc(s.label)}</h2><span class="ev">${esc(s.ev)}</span><span class="compte" data-compte="${esc(s.nom)}"></span></div>
+  <p class="prompt">${esc(s.texte)}</p>
+  ${s.rangees.map(r => `<div class="rangee"><span class="titre">${esc(r.titre)}</span>
+    <div class="prises">${r.prises.length ? r.prises.map(p => pastille(p, r.choix)).join('') : '<span class="ev">aucun</span>'}
+      <div class="outils"><button class="bouton tout" type="button">Tout écouter</button>${r.marche ? '<button class="bouton marche" type="button">En marche</button>' : ''}</div></div>
+    ${r.ancien ? `<p class="ancien">Prompt de cet essai : ${esc(r.ancien)}</p>` : ''}</div>`).join('')}
+  <div class="notes"><label for="n-${esc(s.nom)}">Ta remarque</label>
+    <textarea id="n-${esc(s.nom)}" data-note="${esc(s.nom)}" placeholder="Trop long, plus aigu, parfait…"></textarea>
+    <ul class="autres" data-autres="${esc(s.nom)}"></ul></div>
+</section>`).join('');
+document.getElementById('nav').innerHTML = SONS.map(s => `<a href="#${ancre(s.nom)}" data-nav="${esc(s.nom)}">${esc(s.label)}<span class="n"></span></a>`).join('');
+
+// ---- écoute -------------------------------------------------------------------------------------------------
+let courant = null, minuteries = [];
+function stop() { minuteries.forEach(clearTimeout); minuteries = []; if (courant) courant.pause(); document.querySelectorAll('.joue').forEach(b => b.classList.remove('joue')); }
+function joue(b) { const a = new Audio(b.dataset.src); b.classList.add('joue'); a.onended = () => b.classList.remove('joue'); a.play().catch(() => b.classList.remove('joue')); courant = a; return a; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.jouer');
+  if (b) { const enCours = b.classList.contains('joue'); stop(); if (!enCours) joue(b); return; }
+  const t = e.target.closest('.tout');
+  if (t) { stop(); const bs = [...t.closest('.prises').querySelectorAll('.jouer')]; let i = 0;
+    const suivant = () => { if (i >= bs.length) return; const a = joue(bs[i++]); a.onended = () => { bs[i - 1].classList.remove('joue'); minuteries.push(setTimeout(suivant, 350)); }; };
+    suivant(); return; }
+  const m = e.target.closest('.marche');
+  if (m) { stop(); const bs = [...m.closest('.prises').querySelectorAll('.jouer')]; let dernier = -1;
+    for (let k = 0; k < 14; k++) minuteries.push(setTimeout(() => { let i; do { i = Math.floor(Math.random() * bs.length); } while (bs.length > 1 && i === dernier); dernier = i;
+      const a = new Audio(bs[i].dataset.src); a.playbackRate = .97 + Math.random() * .06; a.play().catch(() => {}); }, k * 300)); }
+});
+
+// ---- état et affichage --------------------------------------------------------------------------------------
+const etat = t => { document.getElementById('etat').textContent = t; };
+function nomDe(doc) { if (doc.qui && noms[doc.qui]) return noms[doc.qui]; return doc.id === 'proprietaire' ? 'Propriétaire' : 'Quelqu’un'; }
+function maj() {
+  document.querySelectorAll('input[data-id]').forEach(c => { c.checked = moi.garde.has(c.dataset.id); c.closest('.prise').classList.toggle('garde-moi', c.checked); });
+  document.querySelectorAll('[data-votes]').forEach(v => {
+    const qui = autres.filter(a => a.garde.has(v.dataset.votes)).map(nomDe);
+    v.innerHTML = qui.length ? `<span title="${esc(qui.join(', '))}">${qui.length}</span>` : '';
+    v.title = qui.join(', ');
+  });
+  for (const s of SONS) {
+    const ids = s.rangees.filter(r => r.choix).flatMap(r => r.prises.map(p => p.id));
+    const n = ids.filter(id => moi.garde.has(id)).length;
+    const c = document.querySelector(`[data-compte="${s.nom}"]`);
+    c.textContent = `toi : ${n} sur ${s.cible}`; c.classList.toggle('ok', n >= s.cible);
+    const a = document.querySelector(`[data-nav="${s.nom}"]`);
+    a.querySelector('.n').textContent = n ? `${n}/${s.cible}` : ''; a.classList.toggle('complet', n >= s.cible);
+    const t = document.getElementById('n-' + s.nom);
+    if (document.activeElement !== t) t.value = moi.notes[s.nom] || '';
+    document.querySelector(`[data-autres="${s.nom}"]`).innerHTML = autres.filter(x => x.notes[s.nom]).map(x => `<li><b>${esc(nomDe(x))}</b> : ${esc(x.notes[s.nom])}</li>`).join('');
+  }
+  const gens = [{id: 'moi', nom: 'Toi', garde: moi.garde, moi: true}, ...autres.map(x => ({id: x.id, nom: nomDe(x), garde: x.garde}))];
+  document.getElementById('chips').innerHTML = gens.map(g => `<span class="chip${g.moi ? ' moi' : ''}"><b>${esc(g.nom)}</b> · ${g.garde.size} prise${g.garde.size > 1 ? 's' : ''}</span>`).join('');
+  document.getElementById('table').innerHTML = `<thead><tr><th>Son</th>${gens.map(g => `<th>${esc(g.nom)}</th>`).join('')}</tr></thead><tbody>${SONS.map(s => {
+    const ids = s.rangees.filter(r => r.choix).flatMap(r => r.prises);
+    return `<tr><td>${esc(s.label)}</td>${gens.map(g => `<td class="ids">${esc(ids.filter(p => g.garde.has(p.id)).map(p => p.n).join(', '))}</td>`).join('')}</tr>`; }).join('')}</tbody>`;
+}
+function texteRecap() {
+  const gens = [{nom: 'Moi', garde: moi.garde, notes: moi.notes}, ...autres.map(x => ({nom: nomDe(x), garde: x.garde, notes: x.notes}))];
+  return gens.map(g => `${g.nom} :\n` + SONS.map(s => { const ids = s.rangees.filter(r => r.choix).flatMap(r => r.prises).filter(p => g.garde.has(p.id)).map(p => p.id.replace(s.nom + '_', ''));
+    const note = g.notes[s.nom] ? ` (${g.notes[s.nom]})` : ''; return ids.length || note ? `- ${s.nom} : ${ids.join(', ') || '—'}${note}` : ''; }).filter(Boolean).join('\n')).join('\n\n');
+}
+document.getElementById('copier').onclick = () => navigator.clipboard.writeText(texteRecap()).then(() => { document.getElementById('copie-ok').textContent = 'copié'; setTimeout(() => document.getElementById('copie-ok').textContent = '', 1800); }, () => { document.getElementById('copie-ok').textContent = 'copie refusée par le navigateur'; });
+
+// ---- enregistrement -----------------------------------------------------------------------------------------
+function local() { try { localStorage.setItem(CLE, JSON.stringify({garde: [...moi.garde], notes: moi.notes})); } catch (e) {} }
+try { const l = JSON.parse(localStorage.getItem(CLE) || 'null'); if (l) { (l.garde || []).filter(id => IDS.has(id)).forEach(id => moi.garde.add(id)); moi.notes = l.notes || {}; } } catch (e) {}
+let enCours = false, encore = false;
+async function sauver() {
+  local();
+  if (mode !== 'partage') return;
+  if (enCours) { encore = true; return; }
+  enCours = true;
+  try { await monDoc.set({qui: monId, garde: [...moi.garde], notes: moi.notes, maj: Date.now()}); etat('Enregistré à ton nom. ' + resume()); }
+  catch (e) {
+    if (e && e.code === 'invalid_argument') { mode = 'lecture'; etat('Tu peux écouter, mais pas enregistrer ici (accès en lecture seule) : tes choix restent dans ce navigateur, envoie-les avec « Copier le récapitulatif ».'); }
+    else etat('Pas enregistré, réessaie dans un instant (tes choix restent dans ce navigateur).');
+  }
+  enCours = false;
+  if (encore) { encore = false; sauver(); }
+}
+const resume = () => autres.length ? `${autres.length + 1} personnes ont choisi.` : 'Personne d’autre n’a encore choisi.';
+document.addEventListener('change', e => {
+  const c = e.target.closest('input[data-id]');
+  if (c) { c.checked ? moi.garde.add(c.dataset.id) : moi.garde.delete(c.dataset.id); maj(); sauver(); return; }
+  const t = e.target.closest('textarea[data-note]');
+  if (t) { const v = t.value.trim().slice(0, 500); if (v) moi.notes[t.dataset.note] = v; else delete moi.notes[t.dataset.note]; maj(); sauver(); }
+});
+maj();
+etat('Tes choix restent dans ce navigateur.');
+
+// ---- partage avec l'équipe ----------------------------------------------------------------------------------
+(async () => {
+  const c = window.claude;
+  if (!c || !c.use) return;
+  const [db, u] = await Promise.all([c.use('db'), c.use('user')]);
+  user = u;
+  if (!db) { etat('Tes choix restent dans ce navigateur : envoie-les avec « Copier le récapitulatif ».'); return; }
+  monId = user ? await user.id() : null;
+  const proprio = user ? ((await user.isOwner()) ?? false) : false;
+  monChemin = proprio ? 'proprietaire' : monId;
+  if (!monChemin) { etat('Connecte-toi pour enregistrer tes choix ; en attendant, ils restent dans ce navigateur.'); return; }
+  monDoc = db.doc('choix/' + monChemin);
+  mode = 'partage';
+  let attente = setTimeout(() => etat('Les choix de l’équipe ne répondent pas encore ; les tiens restent dans ce navigateur.'), 10000);
+  db.collection('choix').onSnapshot(async snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(attente); attente = null; }
+    const lus = [];
+    let mien = null;
+    for (const d of snap.docs) {
+      const x = d.data() || {};
+      const doc = {id: d.id, qui: typeof x.qui === 'string' ? x.qui : null, garde: new Set((Array.isArray(x.garde) ? x.garde : []).filter(id => typeof id === 'string' && IDS.has(id))),
+        notes: Object.fromEntries(Object.entries(x.notes && typeof x.notes === 'object' ? x.notes : {}).filter(([k, v]) => typeof v === 'string').map(([k, v]) => [k, v.slice(0, 500)]))};
+      if (d.id === monChemin) mien = doc; else lus.push(doc);
+    }
+    autres = lus;
+    if (!charge && !snap.metadata.fromCache) {
+      charge = true;
+      if (mien) { mien.garde.forEach(id => moi.garde.add(id)); moi.notes = Object.assign({}, mien.notes, moi.notes); }
+      // Une seule écriture au chargement, et seulement si quelque chose change : des choix faits hors ligne à
+      // reporter, ou la sélection de départ du propriétaire qui reçoit son identifiant (pour afficher son nom).
+      const ajouts = mien ? moi.garde.size !== mien.garde.size : moi.garde.size > 0 || Object.keys(moi.notes).length > 0;
+      if (ajouts || (mien && !mien.qui)) sauver();
+    }
+    const ids = [...new Set(autres.map(a => a.qui).filter(Boolean))];
+    if (user && ids.length) { try { const ps = await user.profiles(ids); for (const id of ids) noms[id] = (ps[id] && ps[id].name) || ''; } catch (e) {} }
+    maj();
+    if (!attente) etat('Tes choix s’enregistrent à ton nom. ' + resume());
+  }, () => { mode = 'local'; etat('Les choix de l’équipe sont indisponibles : les tiens restent dans ce navigateur.'); });
+})();
+}
+</script>
+</body>
+</html>

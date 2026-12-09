@@ -74,7 +74,7 @@ namespace Froggy.Regles
         /// <summary>(Re)lance la partie avec les repères de cookies et les Froggy des scènes chargées.</summary>
         public void Demarrer()
         {
-            var reperes = FindObjectsByType<RepereArene>().Where(r => r.sorte == RepereArene.Sorte.Cookie);
+            var reperes = RepereArene.Actifs(RepereArene.Sorte.Cookie);
             // les Froggy, et tout ce qui porte déjà un PorteurCookies (un mannequin de test, plus tard un bot)
             var froggys = FindObjectsByType<DeplacementWow>().Select(f => f.gameObject)
                 .Concat(FindObjectsByType<PorteurCookies>().Select(p => p.gameObject)).Distinct();
@@ -133,9 +133,15 @@ namespace Froggy.Regles
             // un ordre qui ne dépend pas de la machine : les numéros de points et de joueurs sont les mêmes partout
             var points = reperes.Select(r => r.transform.position + Vector3.up * reglages.hauteur)
                 .OrderBy(p => p.x).ThenBy(p => p.z).ThenBy(p => p.y).ToList();
+            int graine = reglages.graine != 0 ? reglages.graine : System.Environment.TickCount | 1;
             Regles = new ReglesCookies(points, reglages.rayonRamassage, reglages.delaiReapparition, reglages.maxPortes,
-                reglages.delaiRepriseLacheur);
-            foreach (var p in points) cookies.Add(Montrer(p));
+                reglages.delaiRepriseLacheur, reglages.cookiesEnJeu, graine, reglages.ecartJoueurs);
+            for (int i = 0; i < points.Count; i++)
+            {
+                var cookie = Montrer(points[i]);
+                cookie.SetActive(Regles.Present(i));   // en tirage, seuls quelques points portent un cookie
+                cookies.Add(cookie);
+            }
         }
 
         /// <summary>Le joueur de ce numéro, ou null.</summary>

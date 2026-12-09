@@ -5,7 +5,10 @@ using UnityEngine;
 
 namespace Froggy.Outils.Tests
 {
-    /// <summary>La musique (P6-08) : quel morceau joue selon la partie, les fondus, et les fichiers eux-mêmes.</summary>
+    /// <summary>
+    /// La musique (P6-08) : quel morceau joue selon la partie, les fondus, et les fichiers eux-mêmes, dans les deux
+    /// versions (en couches, Sound Forge ; en morceaux, ElevenLabs, décembre 2026).
+    /// </summary>
     public sealed class MusiqueTests
     {
         private const float Seuil = 60f, Marge = 5f;
@@ -188,7 +191,8 @@ namespace Froggy.Outils.Tests
         {
             var r = Resources.Load<ReglagesMusique>(ReglagesMusique.Chemin);
             Assert.That(r, Is.Not.Null, "Resources/" + ReglagesMusique.Chemin);
-            foreach (Couche c in System.Enum.GetValues(typeof(Couche)))
+            Assert.That(r.EnMorceaux, Is.False, "la version d'avant reste en couches");
+            foreach (var c in new[] { Couche.Menu, Couche.Ambiance, Couche.Melodie, Couche.Rythme, Couche.Tension })
                 Assert.That(r.Clip(c), Is.Not.Null, c.ToString());
             Assert.That(r.victoire, Is.Not.Null);
             Assert.That(r.defaite, Is.Not.Null);
@@ -217,6 +221,89 @@ namespace Froggy.Outils.Tests
             double mesures = duree / r.DureeMesure;
             Assert.That(mesures, Is.EqualTo(System.Math.Round(mesures)).Within(1e-3), $"{mesures} mesures : le tempo ne colle pas");
             Assert.That(System.Math.Round(mesures), Is.EqualTo(32d));
+        }
+
+        // ---------------------------------------------------------------- en morceaux (ElevenLabs)
+
+        [Test]
+        public void EnMorceauxLaDerniereMinuteRemplaceLaPartie()
+        {
+            Dosage depart = ReglesMusique.DosageDe(EtatMusique.Depart, enMorceaux: true);
+            Dosage partie = ReglesMusique.DosageDe(EtatMusique.Partie, enMorceaux: true);
+            Dosage fin = ReglesMusique.DosageDe(EtatMusique.DerniereMinute, enMorceaux: true);
+            Assert.That(depart.MorceauPartie, Is.EqualTo(1f), "le départ commence le morceau de la partie");
+            Assert.That(partie.MorceauPartie, Is.EqualTo(1f));
+            Assert.That(partie.MorceauDerniereMinute, Is.Zero);
+            Assert.That(fin.MorceauDerniereMinute, Is.EqualTo(1f));
+            Assert.That(fin.MorceauPartie, Is.Zero, "un seul morceau du jardin à la fois");
+            foreach (var c in new[] { Couche.Ambiance, Couche.Melodie, Couche.Rythme, Couche.Tension })
+                Assert.That(partie[c] + fin[c], Is.Zero, $"{c} : pas de couche en morceaux");
+            Assert.That(ReglesMusique.DosageDe(EtatMusique.Menu, enMorceaux: true).Menu, Is.EqualTo(1f));
+            foreach (var e in new[] { EtatMusique.Victoire, EtatMusique.Defaite, EtatMusique.Silence })
+                Assert.That(ReglesMusique.DosageDe(e, enMorceaux: true).Jardin, Is.False, e.ToString());
+        }
+
+        [Test]
+        public void UnMorceauQuiEntreSurLaBarreSonnePleinementEtLAutreSEfface()
+        {
+            var m = new MelangeurMusique();
+            m.Viser(ReglesMusique.DosageDe(EtatMusique.Partie, true), 0d, 0d, 0f, 0f);
+            m.Avancer(0d, 0f);
+            // la dernière minute est décidée à 4 s ; la barre de la partie tombe à 5 s
+            m.Forcer(Couche.MorceauDerniereMinute, 1f);
+            m.Viser(ReglesMusique.DosageDe(EtatMusique.DerniereMinute, true), aPartirDe: 5d, maintenant: 4d, montee: 0f, descente: .3f);
+            m.Avancer(4.5d, .5f);
+            Assert.That(m.Volume(Couche.MorceauPartie), Is.EqualTo(1f), "la partie joue jusqu'à la barre");
+            Assert.That(m.Volume(Couche.MorceauDerniereMinute), Is.EqualTo(1f), "prête, à plein, pour sa première barre");
+            m.Avancer(5d, .15f);
+            Assert.That(m.Volume(Couche.MorceauPartie), Is.EqualTo(.5f).Within(1e-5), "elle s'efface dès la barre");
+            Assert.That(m.Muette(Couche.MorceauPartie), Is.False);
+            m.Avancer(5.2d, .15f);
+            Assert.That(m.Muette(Couche.MorceauPartie), Is.True, "effacée : on peut l'arrêter");
+            Assert.That(m.Muette(Couche.MorceauDerniereMinute), Is.False);
+        }
+
+        [Test]
+        public void ChargerRendLaVersionDemandee()
+        {
+            Assert.That(ReglagesMusique.Charger(avant: false).name, Is.EqualTo(ReglagesMusique.CheminElevenLabs));
+            Assert.That(ReglagesMusique.Charger(avant: true).name, Is.EqualTo(ReglagesMusique.Chemin));
+        }
+
+        [Test]
+        public void LesReglagesElevenLabsSontChargesEtCompletes()
+        {
+            var r = Resources.Load<ReglagesMusique>(ReglagesMusique.CheminElevenLabs);
+            Assert.That(r, Is.Not.Null, "Resources/" + ReglagesMusique.CheminElevenLabs);
+            Assert.That(r.EnMorceaux, Is.True);
+            foreach (var c in new[] { Couche.Menu, Couche.MorceauPartie, Couche.MorceauDerniereMinute })
+            {
+                ReglagesMusique.Morceau m = r.MorceauDe(c);
+                Assert.That(m.intro, Is.Not.Null, c + " : intro");
+                Assert.That(m.boucle, Is.Not.Null, c + " : boucle");
+                // l'intro et la boucle partent à l'échantillon (PlayScheduled) : pas de lecture en flux
+                Assert.That(m.intro.loadType, Is.EqualTo(AudioClipLoadType.CompressedInMemory), m.intro.name);
+                Assert.That(m.boucle.loadType, Is.EqualTo(AudioClipLoadType.CompressedInMemory), m.boucle.name);
+                Assert.That(m.intro.frequency, Is.EqualTo(m.boucle.frequency), c.ToString());
+            }
+            Assert.That(r.victoire, Is.Not.Null);
+            Assert.That(r.defaite, Is.Not.Null);
+        }
+
+        [Test]
+        public void LesMorceauxFontDesMesuresEntieres()
+        {
+            var r = Resources.Load<ReglagesMusique>(ReglagesMusique.CheminElevenLabs);
+            foreach (var c in new[] { Couche.Menu, Couche.MorceauPartie, Couche.MorceauDerniereMinute })
+            {
+                ReglagesMusique.Morceau m = r.MorceauDe(c);
+                double boucle = (double)m.boucle.samples / m.boucle.frequency / m.DureeMesure;
+                double intro = ((double)m.intro.samples / m.intro.frequency - m.premiereMesure) / m.DureeMesure;
+                // un échantillon d'écart par coupe au plus : 1e-3 mesure, c'est 2 ms
+                Assert.That(boucle, Is.EqualTo(System.Math.Round(boucle)).Within(1e-3), $"{c} : boucle de {boucle} mesures");
+                Assert.That(intro, Is.EqualTo(System.Math.Round(intro)).Within(1e-3), $"{c} : intro de {intro} mesures");
+                Assert.That(System.Math.Round(boucle), Is.GreaterThanOrEqualTo(8d), $"{c} : boucle trop courte, elle lasserait");
+            }
         }
 
         [Test]

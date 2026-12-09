@@ -1,0 +1,91 @@
+using System.Collections.Generic;
+
+namespace Froggy.Equilibrage
+{
+    /// <summary>
+    /// Les séries de variantes à comparer, par nom : le menu Froggy ▸ Équilibrage et le programme
+    /// Tools/equilibrage les lisent ici. Une série commence en général par le jeu actuel, pour comparer.
+    /// Pour essayer une idée : ajouter une série (ou une ligne), relancer, lire le tableau.
+    /// </summary>
+    public static class SeriesEquilibrage
+    {
+        public static readonly string[] Noms = { "diagnostic", "sacre", "leviers", "combos" };
+
+        public static string Description(string nom)
+        {
+            switch (nom)
+            {
+                case "diagnostic": return "Le jeu actuel : à 4, sans gobelin, à 3, à 2";
+                case "sacre": return "Ce que vaut le cookie sacré : gagne d'office, 3, 5, 8 cookies, pas de gobelin";
+                case "leviers": return "Un levier à la fois, à partir du cookie sacré à 5 cookies";
+                case "combos": return "Les combinaisons retenues le 8 décembre 2026";
+                default: return "";
+            }
+        }
+
+        private static VarianteEquilibrage Avec(VarianteEquilibrage b, string nom, System.Action<VarianteEquilibrage> changer)
+        {
+            var v = b.Copier(nom);
+            changer(v);
+            return v;
+        }
+
+        public static List<VarianteEquilibrage> Serie(string nom)
+        {
+            var jeu = new VarianteEquilibrage();
+            var l = new List<VarianteEquilibrage>();
+            switch (nom)
+            {
+                case "diagnostic":
+                    l.Add(jeu);
+                    l.Add(Avec(jeu, "Sans gobelin", v => v.sacre = RegleSacre.Aucun));
+                    l.Add(Avec(jeu, "À 3", v => v.joueurs = 3));
+                    l.Add(Avec(jeu, "À 2", v => v.joueurs = 2));
+                    break;
+                case "sacre":
+                    l.Add(jeu);
+                    l.Add(Avec(jeu, "Sacré = 3", v => { v.sacre = RegleSacre.Bonus; v.valeurSacre = 3; }));
+                    l.Add(Avec(jeu, "Sacré = 5", v => { v.sacre = RegleSacre.Bonus; v.valeurSacre = 5; }));
+                    l.Add(Avec(jeu, "Sacré = 8", v => { v.sacre = RegleSacre.Bonus; v.valeurSacre = 8; }));
+                    l.Add(Avec(jeu, "Sans gobelin", v => v.sacre = RegleSacre.Aucun));
+                    break;
+                case "leviers":
+                {
+                    var b = Avec(jeu, "Sacré = 5", v => { v.sacre = RegleSacre.Bonus; v.valeurSacre = 5; });
+                    l.Add(b);
+                    l.Add(Avec(b, "+ porteur −5 %/cookie", v => v.ralentissementParCookie = 0.05f));
+                    l.Add(Avec(b, "+ lâcher vers le frappeur", v => v.lacherVersFrappeur = true));
+                    l.Add(Avec(b, "+ lâcher 2", v => v.lacherParCoup = 2));
+                    l.Add(Avec(b, "+ torgnole 8 s", v => v.torgnoleRecharge = 8f));
+                    l.Add(Avec(b, "+ torgnole 3 s", v => v.torgnoleRecharge = 3f));
+                    l.Add(Avec(b, "+ 10 cookies en jeu", v => v.cookiesEnJeu = 10));
+                    l.Add(Avec(b, "+ cookies au centre (25 m)", v => v.rayonCookies = 25f));
+                    l.Add(Avec(b, "+ nage à 60 %", v => v.facteurEau = 0.6f));
+                    l.Add(Avec(b, "+ sans dash", v => v.dash = false));
+                    l.Add(Avec(b, "+ sans objets", v => v.objets = false));
+                    l.Add(Avec(b, "+ porteur du sacré à 85 %", v => v.facteurPorteurSacre = 0.85f));
+                    break;
+                }
+                case "combos":
+                {
+                    l.Add(jeu);
+                    var b = Avec(jeu, "S5 + 10 cookies + vers frappeur", v =>
+                    {
+                        v.sacre = RegleSacre.Bonus; v.valeurSacre = 5; v.cookiesEnJeu = 10; v.lacherVersFrappeur = true;
+                    });
+                    l.Add(b);
+                    l.Add(Avec(b, "idem, sacré = 4", v => v.valeurSacre = 4));
+                    l.Add(Avec(b, "idem, sacré = 6", v => v.valeurSacre = 6));
+                    l.Add(Avec(b, "idem + porteur −4 %", v => v.ralentissementParCookie = 0.04f));
+                    l.Add(Avec(b, "idem + 12 cookies", v => v.cookiesEnJeu = 12));
+                    l.Add(Avec(b, "idem + gobelin à 45 s", v => v.sacreMoment = 45f));
+                    break;
+                }
+                default:
+                    l.Add(jeu);
+                    break;
+            }
+            return l;
+        }
+    }
+}

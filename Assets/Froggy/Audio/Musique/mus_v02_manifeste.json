@@ -1,0 +1,183 @@
+{
+ "source": "ElevenLabs Music, prises choisies par Florent le 08/12/2026",
+ "morceaux": {
+  "mus_menu": {
+   "bpm": 99.998,
+   "premier_son_s": 0.0251,
+   "premier_temps_fort_s": 0.0116,
+   "decalage_temps_fort": 0,
+   "indices_temps_fort": [
+    0.833,
+    0.46,
+    0.202,
+    0.192
+   ],
+   "origine_s": -0.0004,
+   "fin_utile_s": 63.013,
+   "mesures_utiles": 26,
+   "candidats": [
+    {
+     "score": 0.1388,
+     "depart_mesure": 6,
+     "fin_mesure": 22,
+     "intro_s": 14.4,
+     "boucle_s": 38.401
+    },
+    {
+     "score": 0.1866,
+     "depart_mesure": 7,
+     "fin_mesure": 23,
+     "intro_s": 16.8,
+     "boucle_s": 38.401
+    },
+    {
+     "score": 0.4553,
+     "depart_mesure": 8,
+     "fin_mesure": 24,
+     "intro_s": 19.2,
+     "boucle_s": 38.401
+    }
+   ],
+   "prise": "mus_menu_02.mp3",
+   "choisi": {
+    "depart_mesure": 6,
+    "fin_mesure": 22
+   },
+   "intro": {
+    "fichier": "mus_menu_v02_intro.ogg",
+    "echantillons": 635053
+   },
+   "boucle": {
+    "fichier": "mus_menu_v02_boucle.ogg",
+    "echantillons": 1693474
+   },
+   "premiere_mesure_dans_intro_s": 0.0,
+   "sonie_cible_lufs": -14.7,
+   "gain_db": -1.7
+  },
+  "mus_jardin_partie": {
+   "bpm": 111.996,
+   "premier_son_s": 0.2673,
+   "premier_temps_fort_s": 0.2786,
+   "decalage_temps_fort": 0,
+   "indices_temps_fort": [
+    0.628,
+    0.155,
+    0.463,
+    0.343
+   ],
+   "origine_s": 0.2666,
+   "fin_utile_s": 81.174,
+   "mesures_utiles": 37,
+   "candidats": [
+    {
+     "score": 0.1135,
+     "depart_mesure": 10,
+     "fin_mesure": 34,
+     "intro_s": 21.429,
+     "boucle_s": 51.43
+    },
+    {
+     "score": 0.1601,
+     "depart_mesure": 11,
+     "fin_mesure": 35,
+     "intro_s": 23.572,
+     "boucle_s": 51.43
+    },
+    {
+     "score": 0.1769,
+     "depart_mesure": 12,
+     "fin_mesure": 36,
+     "intro_s": 25.715,
+     "boucle_s": 51.43
+    }
+   ],
+   "prise": "mus_jardin_partie_01.mp3",
+   "choisi": {
+    "depart_mesure": 10,
+    "fin_mesure": 34
+   },
+   "intro": {
+    "fichier": "mus_jardin_v02_partie_intro.ogg",
+    "echantillons": 945444
+   },
+   "boucle": {
+    "fichier": "mus_jardin_v02_partie_boucle.ogg",
+    "echantillons": 2268081
+   },
+   "premiere_mesure_dans_intro_s": 0.0093,
+   "sonie_cible_lufs": -13.5,
+   "gain_db": -2.1
+  },
+  "mus_jardin_derniere_minute": {
+   "bpm": 132.006,
+   "premier_son_s": 0.4533,
+   "premier_temps_fort_s": 0.9236,
+   "decalage_temps_fort": 1,
+   "indices_temps_fort": [
+    0.177,
+    0.55,
+    0.474,
+    0.08
+   ],
+   "origine_s": 0.9116,
+   "fin_utile_s": 53.648,
+   "mesures_utiles": 29,
+   "candidats": [
+    {
+     "score": 0.0792,
+     "depart_mesure": 6,
+     "fin_mesure": 26,
+     "intro_s": 10.909,
+     "boucle_s": 36.362
+    },
+    {
+     "score": 0.0832,
+     "depart_mesure": 10,
+     "fin_mesure": 26,
+     "intro_s": 18.181,
+     "boucle_s": 29.09
+    },
+    {
+     "score": 0.0873,
+     "depart_mesure": 9,
+     "fin_mesure": 25,
+     "intro_s": 16.363,
+     "boucle_s": 29.09
+    }
+   ],
+   "prise": "mus_jardin_derniere_minute_02.mp3",
+   "choisi": {
+    "depart_mesure": 6,
+    "fin_mesure": 26
+   },
+   "intro": {
+    "fichier": "mus_jardin_v02_derniere_minute_intro.ogg",
+    "echantillons": 501721
+   },
+   "boucle": {
+    "fichier": "mus_jardin_v02_derniere_minute_boucle.ogg",
+    "echantillons": 1603564
+   },
+   "premiere_mesure_dans_intro_s": 0.4683,
+   "sonie_cible_lufs": -13.3,
+   "gain_db": -2.1
+  }
+ },
+ "jingles": {
+  "mus_victoire": {
+   "prise": "mus_victoire_01.mp3",
+   "fichier": "mus_victoire_v02.ogg",
+   "echantillons": 144468,
+   "sonie_cible_lufs": -10.2,
+   "gain_db": -0.3
+  },
+  "mus_defaite": {
+   "prise": "mus_defaite_02.mp3",
+   "fichier": "mus_defaite_v02.ogg",
+   "echantillons": 176737,
+   "sonie_cible_lufs": -15.9,
+   "gain_db": -1.3
+  }
+ }
+}

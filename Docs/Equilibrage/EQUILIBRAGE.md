@@ -1,0 +1,144 @@
+# Équilibrage simulé
+
+On fait jouer des milliers de parties de bots, sans affichage, pour voir ce qu'une règle change avant de la coder ou
+de la tester à plusieurs. La simulation montre où regarder. Ce qui est amusant, en revanche, se juge en jouant
+entre humains.
+
+## Lancer une simulation
+
+**Dans Unity** : menu **Froggy ▸ Équilibrage ▸ Simuler : …**. Quatre séries sont prêtes : le diagnostic du jeu
+actuel, la valeur du cookie sacré, un levier à la fois, et les combinaisons. Chacune joue 400 parties par colonne,
+en une dizaine de secondes. Le tableau s'affiche dans la console, et le rapport est écrit dans `Captures/equilibrage/`
+(ignoré par Git).
+
+**Sans Unity** (plus rapide, et possible pendant qu'un humain joue) : depuis `Tools/equilibrage/`,
+
+```
+dotnet run -c Release -- diagnostic 1000                 # une série, 1 000 parties par colonne
+dotnet run -c Release -- combos 1000 arene_jardin.json ../../Docs/Equilibrage/rapports/combos.md
+dotnet run -c Release -- journal 1000                    # une partie, l'état des 4 joueurs toutes les 5 s
+```
+
+Il faut le SDK .NET 10. Le programme compile les vraies règles du jeu (`Assets/Froggy/Scripts`) contre la DLL de
+Unity 6000.6.7f1. Si Unity est installé ailleurs : `-p:UnityManaged="<Unity>/Editor/Data/Managed/UnityEngine"`.
+La carte de l'arène (`arene_jardin.json`) se refait après chaque changement de l'arène, par
+**Froggy ▸ Équilibrage ▸ Exporter la carte de l'arène**.
+
+**Essayer une idée** : ajouter une ligne dans `Assets/Froggy/Editor/Equilibrage/SeriesEquilibrage.cs`. Tous les
+réglages sont dans `VarianteEquilibrage.cs`, avec la valeur actuelle du jeu par défaut. Certains leviers n'existent
+pas encore dans le jeu (cookie sacré qui vaut des points, cookie lâché vers le frappeur, nage dans les mares) : la
+simulation les essaie avant qu'on les code.
+
+## Ce que fait la simulation
+
+- **Les vraies règles** : `ReglesPartie`, `ReglesCookies`, `ReglesTorgnole`, `ReglesDash`, `ReglesObjets`, le gel,
+  le croassement, le camouflage, la météo, le cookie sacré. Leurs chiffres sont ceux des fiches des postes.
+- **Le vrai cerveau des bots** (`ReglesBot.Decider`), appelé comme le fait `CerveauBot` : 0,3 s de réaction, tous
+  voient tout, et le bot « adroit » réagit en 0,2 s sans jamais rater.
+- **La vraie arène**, réduite à une grille de 1 m tirée de la physique de la scène. Le sol est le plus haut point
+  sous 0,6 m (on passe sous les branches). Un obstacle est ce qui dépasse 0,45 m. Les mares et les nénuphars sont
+  repérés. On ne garde que la zone d'un seul tenant.
+
+**Ce qu'elle simplifie** (et qui se vérifie donc en jeu) :
+- les Froggy se déplacent à plat : ni saut, ni chute ;
+- leurs corps se repoussent, mais rien de plus ;
+- un recul est une glissade qui s'amortit (hypothèse : environ v/8 mètres) ;
+- le gobelin fuit comme `FuiteGobelin`, avec un bruit maison à la place de PerlinNoise ;
+- le camouflage ne trompe pas les bots, puisque dans le jeu non plus.
+
+**Surtout : ce sont des bots.** Ils foncent sur le leader, ne bluffent pas, et ne s'adaptent pas à une règle
+nouvelle (avec un cookie sacré qui vaut des points, ils le poursuivent toujours en priorité). La simulation n'a pas
+encore été comparée à des parties réelles de bots dans Unity (voir « La suite »).
+
+## Les mesures, et des cibles proposées
+
+Les cibles ci-dessous sont des **propositions** pour une partie de 3 minutes à 4 joueurs. Elles ne sont pas des
+décisions : l'équipe les corrige.
+
+| Mesure | Ce qu'elle dit | Cible proposée |
+|---|---|---|
+| Le meneur à 2:00 gagne | Le début de partie compte-t-il ? (25 % : pas plus que le hasard) | 55 à 70 % |
+| Parties décidées dans les 30 dernières secondes | Y a-t-il un temps fort à la fin ? | 40 à 60 % |
+| Changements de tête par partie | Des retournements, sans loterie | 4 à 7 |
+| Victoires d'un bot adroit | L'adresse paie-t-elle ? (25 % : non) | au-dessus de 30 % |
+| Joueurs finissant à 0 cookie | Personne ne doit rester à vide | moins de 5 % |
+| Victoires par place de départ | Équité des apparitions | 25 % ± 3 |
+
+## Ce qu'on a trouvé (8 décembre 2026)
+
+Les tableaux complets (1 000 parties par colonne) sont dans `rapports/`. En bref, pour le jeu actuel à 4 :
+
+1. **Le cookie sacré décide 98 % des parties.** Dans deux tiers d'entre elles, son porteur n'avait pas le plus de
+   cookies. Le meneur à 2:00 ne gagne que 26 % du temps, autant qu'au hasard. **Les deux premières minutes ne
+   comptent pas.** La page Notion « V1 » le craignait déjà (« si le début de partie paraît inutile, il faudra revoir
+   la règle »).
+2. **On se bat beaucoup.** Les bots donnent environ 4 torgnoles par minute chacun, et 83 % touchent. Les cookies
+   changent sans cesse de main (13 lâchés par minute pour 22 ramassés). Ma première impression, « on ne se croise
+   pas assez », est fausse avec ces bots. Elle reste à vérifier entre humains, qui chassent moins le leader.
+3. **Les objets ne pèsent rien.** Les retirer ne change aucun chiffre. Les bots en utilisent un toutes les
+   2 minutes et demie : ils ne vont à une boîte que si elle est à moins de 8 m et qu'aucun cookie n'est en vue.
+4. **Le dash fait l'intensité.** Sans lui, il faut 38 s au lieu de 8 pour attraper le gobelin, et il y a deux fois
+   moins de rencontres.
+5. **La place 2 (en haut à droite) est un peu désavantagée** quand le gobelin ne décide plus tout : 18 à 22 % de
+   victoires. C'est la plus loin des cookies (2 repères à moins de 20 m, contre 3 ou 4 pour les autres).
+6. **L'adresse paie peu** : le bot adroit gagne 30 à 33 % des parties (au lieu de 25 %), quelle que soit la règle.
+   L'écart entre les deux bots est petit, donc cette mesure est peu sensible.
+
+## Propositions (à décider par l'équipe)
+
+Elles **changent une règle écrite dans Notion** (V1 : « le froggy qui a le cookie sacré à la fin gagne »). C'est
+donc à l'équipe de trancher, après un test à plusieurs.
+
+| | Jeu actuel | A. Le cookie sacré vaut 5 cookies | B. A + 10 cookies en jeu + cookie lâché vers le frappeur, sacré = 6 |
+|---|---:|---:|---:|
+| Le meneur à 2:00 gagne | 26 % | 60 % | 71 % |
+| Décidées dans les 30 dernières secondes | 95 % | 75 % | 64 % |
+| Changements de tête | 11,7 | 9,2 | 6,6 |
+| Joueurs à 0 cookie | 6 % | 6 % | 3 % |
+| Cookies du gagnant | 7,8 | 11,0 | 15,2 |
+
+- **A** ne change qu'une règle : le cookie sacré reste le grand moment de la fin, mais il ne remplace plus la partie.
+- **B** donne aussi plus à ramasser, et frapper rapporte enfin au frappeur (92 % des cookies lâchés lui reviennent,
+  contre 57 % aujourd'hui). La tête change moins, la partie se lit mieux.
+- **Level design** : ajouter un ou deux repères de cookie près de la place 2 (au Bâtisseur), puis relancer la série.
+- À éviter d'après la simulation : lâcher 2 cookies par coup (plus de joueurs à zéro, plus de loterie), et le porteur
+  du cookie sacré ralenti (le cookie change encore plus de mains).
+
+### Les essayer en jeu
+
+Menu **Froggy ▸ Équilibrage ▸ Règles en jeu** : « jeu actuel (Notion V1) », « proposition A », « proposition B ».
+La coche montre la version en place. Le choix s'écrit dans les trois réglages que lisent la partie complète (Solo) et
+la partie en ligne (`PartieReseau`) :
+
+| Réglage | Champ | Jeu actuel | A | B |
+|---|---|---:|---:|---:|
+| `Postes/3_ReglesBots/ReglagesPartie` | `valeurCookieSacre` (0 : gagne d'office) | 0 | 5 | 6 |
+| `Postes/3_ReglesBots/ReglagesCookies` | `cookiesEnJeu` | 6 | 6 | 10 |
+| `Postes/4_ObjetsCapacites/ReglagesTorgnole` | `lacherVersFrappeur` | non | non | oui |
+
+- Avec un cookie sacré qui vaut des cookies, le HUD les compte : le score de son porteur inclut le bonus, la couronne
+  « en tête » suit les points, la bannière dit « (+5) », et l'écran de fin dit « avec 3 cookies et le cookie sacré (+5) ».
+- En ligne, l'hôte décide avec **ses** réglages. Les autres ne font que les afficher : ils doivent donc jouer le même
+  build ou le même projet.
+- Le dépôt reste sur « jeu actuel » : un test (`ReglesEnJeuTests`) échoue sinon. Avant un commit, remettre « jeu
+  actuel », sauf si l'équipe a tranché.
+- Pas encore suivi : l'astuce de l'écran de chargement « Qui porte le cookie sacré à la fin gagne la partie » reste
+  écrite. Cet écran passe avant le chargement des réglages de la partie.
+- La simulation tranche avec le même code que le jeu (`ReglesPartie`, valeur du cookie sacré comprise). Les rapports du
+  8 décembre se refont à l'identique.
+
+## Trouvé en passant (deux défauts du jeu, pas de la simulation)
+
+- **Les mares de l'arène n'ont pas de zone de nage** (`ZoneEau`). Froggy marche au fond de l'eau, à pleine vitesse.
+- **La carte des chemins des bots est fausse sur cette arène.** Le sol est un modèle importé sans « Read/Write » :
+  `BotsPartie.ConstruireCarte` le remplace par sa boîte, un plateau de 76 × 56 m dont le dessus est à 1,1 m. Les
+  mares disparaissent, et chaque arbre devient un bloc qui bouche le sol sous ses branches. Les bots du jeu ne se
+  déplacent donc pas comme ceux de la simulation.
+
+## La suite
+
+1. **Tester A et B entre humains** (4 joueurs, 3 parties par règle) et noter : qui menait à 2:00, qui a gagné,
+   et l'avis de chacun (« le début comptait-il ? »).
+2. **Comparer la simulation à des parties de bots dans Unity**, une fois leur carte des chemins réparée.
+3. **Les objets** : les rendre utiles (boîtes sur les chemins, bots qui vont les chercher), puis remesurer.
+4. Des séries à 2 et à 3 joueurs pour chaque proposition, puisque l'arène sert aux trois.

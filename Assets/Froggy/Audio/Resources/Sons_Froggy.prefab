@@ -44,6 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 068a0f32cf3bf4fb49404dc3b547c63a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Froggy.Audio.SonsPartie
-  catalogue: {fileID: 11400000, guid: 4b027e2cd7b634793a154fd47077535e, type: 2}
+  catalogue: {fileID: 11400000, guid: 3f105aeba5e949e8bd88a4cc569903ec, type: 2}
+  catalogueAvant: {fileID: 11400000, guid: 4b027e2cd7b634793a154fd47077535e, type: 2}
   sortie: {fileID: 24300002, guid: 506dbabe4264843fe887f5eda16116f0, type: 2}
   volume: 1

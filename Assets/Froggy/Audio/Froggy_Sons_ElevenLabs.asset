@@ -1,0 +1,208 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7bb47fe028294cc3a86da26a9a288d9, type: 3}
+  m_Name: Froggy_Sons_ElevenLabs
+  m_EditorClassIdentifier: Assembly-CSharp::Froggy.Audio.CatalogueSons
+  evenements:
+  - id: 0
+    variantes:
+    - {fileID: 8300000, guid: 3b82da3fcf6b4967a592aecd523a545c, type: 3}
+    - {fileID: 8300000, guid: 3c6b631744654efc8c36045c6657bd60, type: 3}
+    - {fileID: 8300000, guid: 204e63c2009c4133ae4cf6a1c6e05363, type: 3}
+    - {fileID: 8300000, guid: 453950bf04f9467c903ad9466c4bff08, type: 3}
+    - {fileID: 8300000, guid: 723fa29006fa45f7999ef2b654a0cc07, type: 3}
+    volume: 0.85
+    variationHauteur: 0.045
+    spatialisation: 1
+    priorite: 158
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 1
+    variantes:
+    - {fileID: 8300000, guid: c598cff8560e4f8e96342b687401b1b2, type: 3}
+    - {fileID: 8300000, guid: ae07a6be80934abea59aed14a26c46a8, type: 3}
+    - {fileID: 8300000, guid: d2bf921ca6f848bb8f7fb1eef2360a7f, type: 3}
+    - {fileID: 8300000, guid: 441b5bee640e4a83865a78b0291df18d, type: 3}
+    - {fileID: 8300000, guid: 7922cfa07afe403487c63ca00387d659, type: 3}
+    volume: 0.85
+    variationHauteur: 0.045
+    spatialisation: 1
+    priorite: 158
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 2
+    variantes:
+    - {fileID: 8300000, guid: a7a94e11c25b47ceb7a25ccf911237b3, type: 3}
+    - {fileID: 8300000, guid: 98632b401f1e4541b812040f79d03eec, type: 3}
+    - {fileID: 8300000, guid: 17bc723003054b9c9520e2251aa7be26, type: 3}
+    - {fileID: 8300000, guid: beb65f6805bd46eab116699fe490b976, type: 3}
+    - {fileID: 8300000, guid: bcd98fa2c4fd4e9c923d269b8e997ecd, type: 3}
+    volume: 0.79
+    variationHauteur: 0.042
+    spatialisation: 1
+    priorite: 158
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 3
+    variantes:
+    - {fileID: 8300000, guid: 523d0528ac53436fae4ff9df596863ad, type: 3}
+    - {fileID: 8300000, guid: 7c27e7a9cf1e45caafbd2c4cb4240914, type: 3}
+    - {fileID: 8300000, guid: dbfec2dcb080480b9fe78d2523d46309, type: 3}
+    - {fileID: 8300000, guid: 7e813b8413004ffb9d9df948aec347c5, type: 3}
+    - {fileID: 8300000, guid: 1a5600ab6eae4f4185e4591104633c54, type: 3}
+    volume: 0.84
+    variationHauteur: 0.042
+    spatialisation: 1
+    priorite: 158
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 4
+    variantes:
+    - {fileID: 8300000, guid: 7c14c1424721443fa8cad76830f12da8, type: 3}
+    - {fileID: 8300000, guid: c4a1cf0d73524187bebf9ad0dc3f2149, type: 3}
+    - {fileID: 8300000, guid: 95d05c02d0ef4028aec7e9799bb4fe9b, type: 3}
+    - {fileID: 8300000, guid: 26fd04b5f3bc464fb81126bbf5c0365e, type: 3}
+    - {fileID: 8300000, guid: 38d48741d3b84faea926234ced70ae5d, type: 3}
+    volume: 0.88
+    variationHauteur: 0.043
+    spatialisation: 1
+    priorite: 158
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 5
+    variantes:
+    - {fileID: 8300000, guid: 2edf1a59f197493997905075408506c1, type: 3}
+    volume: 0.89
+    variationHauteur: 0.038
+    spatialisation: 0.8
+    priorite: 116
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 6
+    variantes:
+    - {fileID: 8300000, guid: b105f904cc624c108d71cea2038dbff2, type: 3}
+    volume: 0.95
+    variationHauteur: 0.037
+    spatialisation: 0.85
+    priorite: 105
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 7
+    variantes:
+    - {fileID: 8300000, guid: 30adbb14d0864e729fa0c904547ee083, type: 3}
+    volume: 0.9
+    variationHauteur: 0.03
+    spatialisation: 0.92
+    priorite: 91
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 8
+    variantes:
+    - {fileID: 8300000, guid: efa4f91c161845d18a3c075dfea4a503, type: 3}
+    volume: 0.85
+    variationHauteur: 0.042
+    spatialisation: 1
+    priorite: 155
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 9
+    variantes:
+    - {fileID: 8300000, guid: 138088c9062e4b779aa80e82b461d9e1, type: 3}
+    volume: 0.79
+    variationHauteur: 0.05
+    spatialisation: 0.95
+    priorite: 94
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 10
+    variantes:
+    - {fileID: 8300000, guid: bfe719e274de45ff9be0b0b420b39845, type: 3}
+    - {fileID: 8300000, guid: dbb63b43eba34d60b782a1eb491adc6c, type: 3}
+    - {fileID: 8300000, guid: 4129d92f47984c8c83be7df2b5101cbc, type: 3}
+    volume: 0.88
+    variationHauteur: 0.031
+    spatialisation: 0.83
+    priorite: 56
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 11
+    variantes:
+    - {fileID: 8300000, guid: 828bcde42935452aa22ec1ba3479d7c9, type: 3}
+    volume: 0.91
+    variationHauteur: 0.026
+    spatialisation: 0.78
+    priorite: 92
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 12
+    variantes:
+    - {fileID: 8300000, guid: c9b7a7d72df4497fb858fdfdc6646ec0, type: 3}
+    volume: 0.88
+    variationHauteur: 0.03
+    spatialisation: 0.9
+    priorite: 97
+    intervalleMinimal: 0
+    maxVoix: 4
+  - id: 13
+    variantes:
+    - {fileID: 8300000, guid: 12deb9458d62421c8fa52e027abfe497, type: 3}
+    volume: 0.91
+    variationHauteur: 0.03
+    spatialisation: 0.83
+    priorite: 92
+    intervalleMinimal: 0
+    maxVoix: 3
+  - id: 14
+    variantes:
+    - {fileID: 8300000, guid: 88ee3781d59c4301992f077f08baa134, type: 3}
+    volume: 0.91
+    variationHauteur: 0.025
+    spatialisation: 0.84
+    priorite: 51
+    intervalleMinimal: 0
+    maxVoix: 3
+  - id: 15
+    variantes:
+    - {fileID: 8300000, guid: c9e324f6742a4e689b79d0bd5e8d9531, type: 3}
+    volume: 0.89
+    variationHauteur: 0.026
+    spatialisation: 0.78
+    priorite: 49
+    intervalleMinimal: 0
+    maxVoix: 3
+  - id: 16
+    variantes:
+    - {fileID: 8300000, guid: d32fb5637ead4c00a53a9fd064330feb, type: 3}
+    volume: 0.89
+    variationHauteur: 0.025
+    spatialisation: 0.86
+    priorite: 56
+    intervalleMinimal: 0
+    maxVoix: 3
+  - id: 17
+    variantes:
+    - {fileID: 8300000, guid: d5cd628edcc3400fa68cdefae8e259b4, type: 3}
+    volume: 0.87
+    variationHauteur: 0.012
+    spatialisation: 0.4
+    priorite: 24
+    intervalleMinimal: 0.25
+    maxVoix: 1
+  - id: 18
+    variantes:
+    - {fileID: 8300000, guid: 72a2a2df10924efda4316ea79b2d86ba, type: 3}
+    volume: 0.9
+    variationHauteur: 0.015
+    spatialisation: 0.51
+    priorite: 22
+    intervalleMinimal: 0
+    maxVoix: 2

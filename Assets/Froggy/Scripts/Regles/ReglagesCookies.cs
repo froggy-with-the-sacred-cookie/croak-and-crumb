@@ -17,6 +17,17 @@ namespace Froggy.Regles
         [Tooltip("Hauteur du cookie au-dessus de son repère, en m. PROVISOIRE.")]
         public float hauteur = 0.6f;
 
+        [Header("Apparition au hasard (8 décembre 2026)")]
+        [Tooltip("Cookies en jeu à la fois, à des repères tirés au hasard ; un cookie ramassé en fait apparaître un autre " +
+                 "ailleurs après le délai. 0 (ou plus que de repères) : un cookie à chaque repère, comme avant. PROPOSITION.")]
+        [Min(0)] public int cookiesEnJeu = 6;
+
+        [Tooltip("Un nouveau cookie apparaît de préférence à plus de cette distance de chaque joueur, en m. PROVISOIRE.")]
+        [Min(0f)] public float ecartJoueurs = 10f;
+
+        [Tooltip("Graine du tirage. 0 : un tirage différent à chaque partie. Autre : toujours le même (test, rejeu).")]
+        public int graine;
+
         [Header("Ramassage")]
         [Tooltip("Froggy ramasse un cookie en passant à cette distance, en m, sans touche. À terme, la portée de la langue. PROVISOIRE.")]
         [Min(0f)] public float rayonRamassage = 1.2f;

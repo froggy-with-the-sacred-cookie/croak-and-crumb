@@ -64,7 +64,7 @@ namespace Froggy.Regles
         {
             if (reglages == null) reglages = ScriptableObject.CreateInstance<ReglagesPartie>();
             Liberer();
-            Regles = new ReglesPartie(reglages.decompte, reglages.duree);
+            Regles = new ReglesPartie(reglages.decompte, reglages.duree, reglages.valeurCookieSacre);
             Gagnant = null;
             if (cookies != null) cookies.EnPause = true;
         }
