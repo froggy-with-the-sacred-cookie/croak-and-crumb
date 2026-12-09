@@ -17,18 +17,31 @@ muraille), autour du même jardin, qui ne bouge pas. Elle ajoute le quatrième l
 avant) : un marais aux iris traversé par un yatsuhashi à l'ouest, un plateau et son azumaya à l'est, la porte au sud
 (muraille_jardin.py), des karikomi le long des murs, des lanternes kasuga près de la porte (on en pose près des portes
 des sanctuaires) et au bout des sentiers. Elle écrit Vitrine_Sol_Grande.fbx, Vitrine_Eau_Grande.fbx et
-disposition_jardin_grande.json : la vitrine d'origine reste telle quelle, pour comparer."""
+disposition_jardin_grande.json : la vitrine d'origine reste telle quelle, pour comparer.
+VITRINE=arene (8 décembre 2026, demande de Florent : « la carte est bien trop petite ») : l'arène de jeu, 76 × 56 m
+(19 × 14 modules de muraille, environ 4 fois la vitrine d'origine). C'est la vitrine agrandie dont le plan est étiré
+de K = 1,4 : les étangs, le marais, la butte et les sentiers grandissent, les éléments du kit gardent leur taille (le
+pont, les planches et les nénuphars restent à l'échelle de Froggy). Plus de nénuphars (la surface d'eau double), et la
+disposition ajoute « reperes » : les apparitions des joueurs, le départ du gobelin, le centre, des places de boîtes
+à objets le long des sentiers et des places de cookies, dont beaucoup un peu dures à atteindre (sur les nénuphars, le
+pont, les planches, l'îlot, derrière les clôtures, dans les coins). Unity les pose au sommet de ce qui est là. Fichiers
+en _arene / _Arene. Disposition proposée par script : à reprendre au Bâtisseur par l'équipe."""
 import os, json, ast
 exec(open(os.environ["FROGGY_ROOT"] + "/Tools/blender/blender_lib.py").read())
 from mathutils import Matrix
 
 CHINE = os.environ.get("VITRINE") == "chine"
-GRANDE = os.environ.get("VITRINE") == "grande" or CHINE
-NOM_V = "chine" if CHINE else "grande" if GRANDE else ""
+ARENE = os.environ.get("VITRINE") == "arene"
+GRANDE = os.environ.get("VITRINE") == "grande" or CHINE or ARENE
+NOM_V = "chine" if CHINE else "arene" if ARENE else "grande" if GRANDE else ""
+K = 1.4 if ARENE else 1.0                  # l'arène : le plan de la vitrine agrandie étiré, les éléments à leur taille
+
+
+def k(x, y): return x * K, y * K
 DOSSIER = os.path.join(MODELES, "JardinJaponais")
 DISPO = os.path.join(RACINE, "Assets", "Froggy", "Vitrine", f"disposition_jardin{'_' + NOM_V if NOM_V else ''}.json")
 APERCUS = os.path.join(RENDUS, f"vitrine_{NOM_V}" if NOM_V else "vitrine")
-X0, X1, Y0, Y1 = (-26.0, 26.0, -20.0, 20.0) if GRANDE else (-18.0, 18.0, -14.0, 14.0)
+X0, X1, Y0, Y1 = (-38.0, 38.0, -28.0, 28.0) if ARENE else (-26.0, 26.0, -20.0, 20.0) if GRANDE else (-18.0, 18.0, -14.0, 14.0)
 PAS = .4
 MARGE = 9.0                                # vitrine chine : le sol au-delà des bornes, sous la muraille et dehors
 NX_M, NY_M = round((X1 - X0) / 4), round((Y1 - Y0) / 4)     # modules de muraille par côté
@@ -46,15 +59,15 @@ def crete_cible(i):
 
 
 CRETE = [round(crete_cible(i) / .6) * .6 for i in range(N_M)]
-for k in TOURS_C + [PORTE_C]: CRETE[(k + 1) % N_M] = CRETE[k]          # plat sous les tours et la porte
+for t_ in TOURS_C + [PORTE_C]: CRETE[(t_ + 1) % N_M] = CRETE[t_]          # plat sous les tours et la porte
 assert all(abs(CRETE[(i + 1) % N_M] - CRETE[i]) <= 1.2 + 1e-6 for i in range(N_M)), "crête trop raide pour les modules"
-M = (-21.8, .5, 2.9, 7.6)          # le marais aux iris (vitrine agrandie) : centre x, y, demi-axes
+M = (-21.8 * K, .5 * K, 2.9 * K, 7.6 * K)          # le marais aux iris (vitrine agrandie) : centre x, y, demi-axes
 MARAIS_FOND = -.42                 # 0 à 30 cm d'eau : les iris y ont pied
-PLATEAU = (22.0, -3.0, 3.0, 5.0, .45)   # centre x, y, rayon du plat, rayon du pied, hauteur
+PLATEAU = (22.0 * K, -3.0 * K, 3.0, 5.0, .45)   # centre x, y, rayon du plat, rayon du pied, hauteur
 FOND, EAU = -.6, -.12
-A = (-4.5, 1.0, 6.2, 4.6)          # bassin ouest : centre x, y, demi-axes
-B = [4.0, -1.8, 4.2, 3.4]          # bassin est : son x se règle pour que le pont enjambe l'étranglement
-BUTTE = (-11.0, -8.5, 4.2, 1.1)    # centre x, y, rayon, hauteur
+A = (-4.5 * K, 1.0 * K, 6.2 * K, 4.6 * K)          # bassin ouest : centre x, y, demi-axes
+B = [4.0 * K, -1.8 * K, 4.2 * K, 3.4 * K]          # bassin est : son x se règle pour que le pont enjambe l'étranglement
+BUTTE = (-11.0 * K, -8.5 * K, 4.2 * K, 1.1)    # centre x, y, rayon, hauteur
 PONT = 4.4                          # portée du taiko-bashi
 RAYONS = {"Nenuphar_Grand": 1.3, "Nenuphar_Moyen": .9, "Nenuphar_Petit": .6}
 HERBE = ((140, 184, 96), (104, 150, 78), (64, 108, 64))         # assez sourd : sous le soleil de Unity, il sortait fluo
@@ -147,8 +160,9 @@ def etranglement():
 
 
 # le bassin est s'éloigne jusqu'à ce que l'étranglement laisse au pont 0,45 m de terre ferme à chaque bout
-for i in range(60):
-    B[0] = 4.0 + .05 * i; e = etranglement()
+B0 = B[0]
+for i in range(160):
+    B[0] = B0 + .05 * i; e = etranglement()
     if e and e[1][1] - e[1][0] <= PONT - .9: break
 XP, (ybas, yhaut) = e; YP = (ybas + yhaut) / 2
 print(f"pont : x={XP:.2f}, étang de {ybas:.2f} à {yhaut:.2f} ({yhaut - ybas:.2f} m), bouts au sol à "
@@ -177,11 +191,11 @@ def poser(nom, x, y, rot=None, ech=1.0, z=None):
     elements.append(dict(nom=nom, x=x, y=y, z=sol(x, y) if z is None else z, rot=rnd.uniform(0, 360) if rot is None else rot, ech=ech))
 
 
-depart = Vector((XP, -12.0, 0))
+depart = Vector((XP, -12.0 * K, 0))
 bout_sud, bout_nord = Vector((XP, YP - PONT / 2 - .4, 0)), Vector((XP, YP + PONT / 2 + .4, 0))
-T = Vector((-4.0, 8.6, 0))
+T = Vector((-4.0 * K, 8.6 * K, 0))
 while etang(T.x, T.y) < 1.2: T.y += .2
-G = Vector((10.0, 8.6, 0))
+G = Vector((10.0 * K, 8.6 * K, 0))
 sentiers = [bezier(depart, Vector((XP - 3, (depart.y + bout_sud.y) / 2, 0)), bout_sud),
             bezier(bout_nord, Vector((XP - 1, T.y - 1.2, 0)), T + Vector((0, -1.2, 0))),
             bezier(bout_nord, Vector((XP + 3, bout_nord.y + 1.5, 0)), Vector((G.x - 3.7, G.y, 0)))]
@@ -204,12 +218,12 @@ for e_, angs in ((B, (205, 235, 265, 300)), (A, (195, 215, 250))):
         x, y = bord(e_, ang, .15)
         if loin_du_sentier(x, y, 1.0) and abs(x - XP) > 1.2: poser("Iris", x, y, ech=rnd.uniform(.95, 1.25))
 poser("Pin_Niwaki", *bord(A, 180, .9), 0)          # le nuage le plus long (+x) au-dessus de l'eau
-poser("Pin_Niwaki", 14.6, 2.0, 200)
-poser("Erable_Momiji", 12.8, -6.5); poser("Erable_Momiji", -1.2, 11.0)
-for nom, x, y, ech in (("Cerisier_1", BUTTE[0], BUTTE[1], 1.0), ("Cerisier_2", 4.8, -8.8, 1.0), ("Cerisier_1", -15.2, -2.0, .85)):
+poser("Pin_Niwaki", *k(14.6, 2.0), 200)
+poser("Erable_Momiji", *k(12.8, -6.5)); poser("Erable_Momiji", *k(-1.2, 11.0))
+for nom, x, y, ech in (("Cerisier_1", BUTTE[0], BUTTE[1], 1.0), ("Cerisier_2", *k(4.8, -8.8), 1.0), ("Cerisier_1", *k(-15.2, -2.0), .85)):
     poser(nom, x, y, ech=ech); poser("Petales_Sol", x + .3, y - .4, ech=ech)
-for x, y in ((-15.6, 12.4), (-11.2, 12.7), (-6.6, 12.9), (15.8, 12.3), (16.3, 7.2)): poser("Bambous", x, y)
-for k in range(7): poser("Cloture_Bambou", -15.0 + 2.4 * k, 11.3, 0)
+for x, y in ((-15.6, 12.4), (-11.2, 12.7), (-6.6, 12.9), (15.8, 12.3), (16.3, 7.2)): poser("Bambous", *k(x, y))
+for j in range(7): poser("Cloture_Bambou", -15.0 * K + 2.4 * j, 11.3 * K, 0)
 poser("Gravier_Ratisse", G.x, G.y, 0)
 centres = ast.literal_eval(bpy.data.objects["Gravier_Ratisse"]["centres"])
 for (cx, cy, r) in centres: poser("Rocher_Dresse", G.x + cx, G.y + cy, ech=r * .95, z=0)
@@ -217,7 +231,7 @@ for (cx, cy, r) in centres: poser("Rocher_Dresse", G.x + cx, G.y + cy, ech=r * .
 # les nénuphars : beaucoup, de trois tailles, jamais sur le chemin du pont ni sur l'îlot
 nenuphars = []
 for essai in range(6000):
-    if len(nenuphars) >= 24: break
+    if len(nenuphars) >= round(24 * K * K): break
     nom = rnd.choices(list(RAYONS), (2, 4, 4))[0]; r = RAYONS[nom]
     x, y = rnd.uniform(A[0] - A[2], B[0] + B[2]), rnd.uniform(B[1] - B[3], A[1] + A[3])
     if etang(x, y) > -(r * .8 + .2): continue
@@ -230,7 +244,7 @@ for x, y, r in rnd.sample(nenuphars, len(nenuphars)):
     a = rnd.uniform(0, 2 * math.pi); fx, fy = x + math.cos(a) * (r + .3), y + math.sin(a) * (r + .3)
     if etang(fx, fy) < -.4 and all(math.hypot(fx - n[0], fy - n[1]) > n[2] + .2 for n in nenuphars):
         poser("Fleur_Nenuphar", fx, fy, z=EAU); fleurs += 1
-    if fleurs >= 7: break
+    if fleurs >= round(7 * K * K): break
 
 def gue(chemins):
     """Des pierres de gué le long des chemins, en quinconce."""
@@ -241,7 +255,8 @@ def gue(chemins):
             if dist < .8: continue
             dist = 0.0; cote = -cote; d = (q - p).normalized(); n = Vector((-d.y, d.x, 0))
             x, y = (q + n * .18 * cote).x, (q + n * .18 * cote).y
-            if eau(x, y) > .4: poser(f"PierreGue_{rnd.randint(1, 3)}", x, y, z=sol(x, y))
+            # enfoncées de 10 cm (5 visibles sur 15) : posées sur le sol, elles arrêtaient Froggy (9 décembre 2026)
+            if eau(x, y) > .4: poser(f"PierreGue_{rnd.randint(1, 3)}", x, y, z=sol(x, y) - .10)
 
 
 gue(sentiers[:2])   # le troisième reste en terre battue
@@ -253,16 +268,16 @@ if GRANDE:
     # chaque nouveau sentier part d'un sentier existant : de la porte au départ d'origine, puis vers l'azumaya par le
     # sud de l'étang (en passant au large de l'érable)
     nouveaux = [bezier(PORTE, Vector((PORTE.x + 1.5, (PORTE.y + depart.y) / 2, 0)), depart)]
-    nouveaux.append(bezier(sentiers[0][len(sentiers[0]) // 3], Vector((11.5, -11.0, 0)), P + Vector((-2.2, -1.2, 0))))
-    # le yatsuhashi : huit planches en zigzag le long du marais, du sud au nord
-    pas_y, ecart, n_pl = 2.0, .6, 8
+    nouveaux.append(bezier(sentiers[0][len(sentiers[0]) // 3], Vector(k(11.5, -11.0) + (0,)), P + Vector((-2.2, -1.2, 0))))
+    # le yatsuhashi : huit planches en zigzag le long du marais, du sud au nord (dix dans l'arène, au marais plus long)
+    pas_y, ecart, n_pl = 2.0, .6, round(2 * M[3] / 2.0)
     y0 = M[1] - pas_y * n_pl / 2
     zig = [Vector((M[0] + (ecart if k % 2 else -ecart), y0 + pas_y * k, 0)) for k in range(n_pl + 1)]
     for a, b in zip(zig, zig[1:]):
         c = (a + b) / 2; poser("Yatsuhashi_Planche", c.x, c.y, math.degrees(math.atan2(b.y - a.y, b.x - a.x)), z=EAU)
     pont_marais = [a + (b - a) * t / 6 for a, b in zip(zig, zig[1:]) for t in range(7)]
     nouveaux += [bezier(zig[0], Vector((zig[0].x + 2.5, zig[0].y - 4.5, 0)), nouveaux[0][len(nouveaux[0]) // 2]),
-                 bezier(zig[-1], Vector((-14.0, 10.2, 0)), T + Vector((-1.4, -.4, 0)))]
+                 bezier(zig[-1], Vector(k(-14.0, 10.2) + (0,)), T + Vector((-1.4, -.4, 0)))]
     points_sentier += [p for s in nouveaux for p in s] + pont_marais
 
     def libre(x, y, d=.9): return loin_du_sentier(x, y, d) and math.hypot(x - P.x, y - P.y) > 3.4
@@ -270,7 +285,7 @@ if GRANDE:
     # iris : au bord du marais, dans 0 à 15 cm d'eau, et quelques touffes sur la berge
     n_iris = 0
     for essai in range(3000):
-        if n_iris >= 22: break
+        if n_iris >= round(22 * K): break
         x, y = rnd.uniform(M[0] - M[2], M[0] + M[2]), rnd.uniform(M[1] - M[3], M[1] + M[3])
         if not (-.55 < marais(x, y) < .2) or not loin_du_sentier(x, y, .8): continue
         poser("Iris", x, y, ech=rnd.uniform(.9, 1.3)); n_iris += 1
@@ -297,8 +312,9 @@ if GRANDE:
             ("Pin_Niwaki", -21.0, -15.6, 30), ("Pin_Niwaki", 21.2, 15.4, 150), ("Erable_Momiji", -23.0, 14.0, None),
             ("Bambous", -24.2, 17.9, None), ("Bambous", -21.6, 18.5, None), ("Bambous", 24.3, -17.9, None),
             ("Rocher_Mousse", 18.6, 1.4, None), ("Rocher_Mousse", -12.0, 16.4, None)):
+        x, y = k(x, y)
         if libre(x, y, .6) or nom in ("O_Karikomi",): poser(nom, x, y, rot)
-    poser("Cerisier_2", 8.0, 16.0); poser("Petales_Sol", 8.3, 15.6)
+    poser("Cerisier_2", *k(8.0, 16.0)); poser("Petales_Sol", *k(8.3, 15.6))
 
     # cinquième lot (jardin_japonais_lot5.py) : un pont de dalles naturelles (5,2 m) sur la pointe ouest de l'étang,
     # assez loin du pin pour passer sous son nuage le plus long ; agrandi s'il le faut pour garder 0,45 m de berge
@@ -314,23 +330,101 @@ if GRANDE:
     points_sentier += [p for s in lot5 for p in s] + pont_pierre
     nouveaux += lot5
     # pierres : la tour au bord du marais, vue depuis le yatsuhashi ; le gorintō dans le coin des bambous
-    poser("Sekito", -17.3, 5.4, 15); poser("Gorinto", -19.6, 16.4, 20)
+    SEKITO = k(-17.3, 5.4)
+    poser("Sekito", *SEKITO, 15); poser("Gorinto", *k(-19.6, 16.4), 20)
     # kenninji-gaki : deux rangs de trois modules au sud, des caches à hauteur de grenouille (1,8 m)
-    for x0, y in ((-16.6, -15.8), (12.0, -14.0)):
-        for k in range(3): poser("Kenninji_Gaki", x0 + 1.2 + 2.4 * k, y, 0)
+    KENNINJI = [k(-16.6, -15.8), k(12.0, -14.0)]
+    for x0, y in KENNINJI:
+        for j in range(3): poser("Kenninji_Gaki", x0 + 1.2 + 2.4 * j, y, 0)
     # sode-gaki : contre l'azumaya (coin nord-ouest, vers l'ouest) et contre le tsukubai
     poser("Sode_Gaki", P.x - 1.25, P.y + 1.25, 180); poser("Sode_Gaki", T.x + .9, T.y + .35, 90)
     # plantes d'ombre : au pied des arbres, des lanternes, des pierres et des clôtures
-    ombres = [(-23.0, 14.0), (-19.6, 16.4), (-17.3, 5.4), (12.8, -6.5), (-1.2, 11.0), (21.2, 15.4), (-21.0, -15.6),
-              (T.x, T.y), (P.x - 1.6, P.y + 1.8), (lx, ly), (14.6, 2.0), (-15.0, -14.8), (15.6, -13.0)]
+    ombres = [k(*c) for c in ((-23.0, 14.0), (-19.6, 16.4), (-17.3, 5.4), (12.8, -6.5), (-1.2, 11.0), (21.2, 15.4), (-21.0, -15.6))]
+    ombres += [(T.x, T.y), (P.x - 1.6, P.y + 1.8), (lx, ly), k(14.6, 2.0), k(-15.0, -14.8), k(15.6, -13.0)]
     for cx, cy in ombres:
-        for k in range(3):
+        for j in range(3):
             a_ = rnd.uniform(0, 2 * math.pi); d = rnd.uniform(.9, 1.7); x, y = cx + math.cos(a_) * d, cy + math.sin(a_) * d
             if eau(x, y) > .3 and libre(x, y, .7):
                 poser(rnd.choice(("Hosta", "Fougere", "Fougere", "Mousse_Plaque")), x, y, ech=rnd.uniform(.85, 1.2))
     gue(nouveaux)
     sentiers += nouveaux
     print(f"vitrine agrandie : {len(elements)} éléments en tout, {n_iris} iris dans le marais")
+
+# ---------- l'arène : des éléments de plus dans les vides, et les repères de jeu ----------
+reperes = []
+if ARENE:
+    rnd_a = random.Random(53)                        # un tirage à part : la vitrine agrandie ne change pas
+    PORTEE = {"Cerisier_1": 3.0, "Cerisier_2": 3.0, "Erable_Momiji": 2.5, "Pin_Niwaki": 2.5, "O_Karikomi": 2.2,
+              "Azumaya": 4.0, "Gravier_Ratisse": 4.5, "Bambous": 1.5, "Kenninji_Gaki": 1.5}
+
+    def degage(x, y, d):
+        """Assez loin de chaque élément déjà posé (sa portée comprise) et des sentiers."""
+        return all(math.hypot(el["x"] - x, el["y"] - y) > d + PORTEE.get(el["nom"], .6) for el in elements
+                   if not el["nom"].startswith(("Nenuphar", "Fleur", "PierreGue", "Petales", "Hosta", "Fougere", "Mousse", "Iris")))
+
+    def terre(x, y, marge=2.5):
+        return X0 + marge < x < X1 - marge and Y0 + marge < y < Y1 - marge and eau(x, y) > 1.5
+
+    # des bosquets dans les vides que l'étirement a laissés (les sentiers et les étangs gardent leur place)
+    fond = ("Cerisier_1", "Cerisier_2", "Erable_Momiji", "Pin_Niwaki", "O_Karikomi", "Karikomi_Moyen", "Karikomi_Fleuri",
+            "Rocher_Mousse", "Rocher_Mousse", "Lanterne_Kasuga", "Bambous")
+    ajoutes = 0
+    for essai in range(4000):
+        if ajoutes >= 18: break
+        x, y = rnd_a.uniform(X0 + 3, X1 - 3), rnd_a.uniform(Y0 + 3, Y1 - 3)
+        if not terre(x, y, 3.0) or not loin_du_sentier(x, y, 2.0) or not degage(x, y, 4.0): continue
+        if math.hypot(x - PLATEAU[0], y - PLATEAU[1]) < 7: continue
+        nom = rnd_a.choice(fond); poser(nom, x, y, rnd_a.uniform(0, 360))
+        if nom.startswith("Cerisier"): poser("Petales_Sol", x + .3, y - .4)
+        ajoutes += 1
+    print(f"arène : {ajoutes} éléments ajoutés dans les vides")
+
+    def place_libre(x, y, d=1.6, pas=.5):
+        """La place de terre libre la plus proche de (x, y), en spirale."""
+        for r in range(0, 40):
+            for a in range(0, 360, 20 if r else 360):
+                px, py = x + math.cos(math.radians(a)) * r * pas, y + math.sin(math.radians(a)) * r * pas
+                if terre(px, py) and loin_du_sentier(px, py, .6) and degage(px, py, d): return px, py
+        return x, y
+
+    def repere(sorte, x, y, monte=True, joueur=0, note=""):
+        reperes.append(dict(sorte=sorte, joueur=joueur, pos=(x, y, sol(x, y)), monte=monte, note=note))
+
+    # joueurs : un par coin, le 1 face au 2 (une partie à deux se joue en diagonale). Ce tirage ne regarde pas le dos de
+    # la Froggy : Unity fait glisser l'apparition dont la caméra de départ a un arbre dans le dos (VueDApparition, 8 déc.)
+    for j, (fx, fy) in enumerate(((-.62, -.6), (.62, .6), (.62, -.6), (-.62, .6)), start=1):
+        repere("Joueur", *place_libre(fx * X1, fy * Y1), monte=False, joueur=j, note="coin")
+    repere("Centre", 0.0, 0.0, monte=False)
+    repere("Gobelin", *place_libre(0.0, .55 * Y1), monte=False, note="nord du jardin")
+
+    # boîtes à objets : le long des sentiers, au moins 9 m les unes des autres
+    boites = []
+    for pt in sorted(points_sentier, key=lambda q: (round(q.x / 6), round(q.y / 6))):
+        if eau(pt.x, pt.y) < .8 or not (X0 + 2 < pt.x < X1 - 2 and Y0 + 2 < pt.y < Y1 - 2): continue
+        if all(math.hypot(pt.x - b[0], pt.y - b[1]) > 9.0 for b in boites): boites.append((pt.x, pt.y))
+    for bx, by in boites: repere("Boite", bx, by, monte=False, note="sentier")
+
+    # cookies : des places un peu dures (eau, hauteur, recoins), quelques-unes faciles au bord des sentiers
+    cookies = []
+    def cookie(x, y, note, monte=True, ecart=3.5):
+        if all(math.hypot(x - c[0], y - c[1]) > ecart for c in cookies): cookies.append((x, y)); repere("Cookie", x, y, monte, note=note)
+    for x, y, r in sorted(nenuphars, key=lambda n: -n[2]):
+        if r >= .9: cookie(x, y, "nénuphar", ecart=5.0)
+    cookie(XP, YP, "sommet du pont")
+    cookie(xi, yi, "pont de pierre")
+    cookie(ILOT.x, ILOT.y, "îlot")
+    for k_ in (len(zig) // 3, 2 * len(zig) // 3):        # au milieu d'une planche, pas sur une jointure
+        m_ = (zig[k_] + zig[k_ + 1]) / 2; cookie(m_.x, m_.y, "planches du marais")
+    for el in elements:
+        if el["nom"].startswith("Nenuphar") and marais(el["x"], el["y"]) < 0: cookie(el["x"], el["y"], "nénuphar du marais")
+    for x0, y in KENNINJI: cookie(*place_libre(x0 + 3.6, y + 1.4, 1.0, .3), "derrière la clôture")
+    for sx_, sy_ in ((-1, -1), (1, -1), (1, 1), (-1, 1)): cookie(*place_libre(sx_ * (X1 - 3.5), sy_ * (Y1 - 3.5), 1.0), "coin")
+    cookie(*place_libre(BUTTE[0] + 2.2, BUTTE[1] + 1.0, .8, .3), "sommet de la butte")
+    cookie(*place_libre(PLATEAU[0] - 3.4, PLATEAU[1] - 2.0, .8, .3), "plateau de l'azumaya")
+    cookie(*place_libre(SEKITO[0] + 1.6, SEKITO[1], .8, .3), "au pied de la tour de pierre")
+    cookie(G.x, G.y - 2.2, "jardin de gravier")
+    print(f"repères : {len(boites)} boîtes, {len(cookies)} cookies")
+
 
 # ---------- le sol et l'eau ----------
 m_ = MARGE if CHINE else 0.0                      # vitrine chine : le sol continue sous la muraille et au-delà
@@ -363,9 +457,9 @@ for x0, x1, y0, y1 in rectangles:
     e.faces.new([e.verts.new((x, y, EAU)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))])
 peindre(e, lambda f: EAU_COUL)
 col_eau = collection("Vitrine_Eau"); objet("Vitrine_Eau", e, col_eau)
-SUFFIXE = "_Chine" if CHINE else "_Grande" if GRANDE else ""      # les objets gardent leur nom : seul le fichier change
+SUFFIXE = "_Chine" if CHINE else "_Arene" if ARENE else "_Grande" if GRANDE else ""      # les objets gardent leur nom : seul le fichier change
 for c in (col_sol, col_eau): bpy.context.view_layer.layer_collection.children[c.name].exclude = False   # rangées au passage d'avant
-if not os.environ.get("JARDIN_SANS_EXPORT"):
+if not os.environ.get("JARDIN_SANS_EXPORT") or ARENE:   # l'arène écrit toujours ses propres fichiers (_Arene)
     exporter(col_sol, os.path.join(DOSSIER, f"Vitrine_Sol{SUFFIXE}.fbx")); exporter(col_eau, os.path.join(DOSSIER, f"Vitrine_Eau{SUFFIXE}.fbx"))
 print(f"sol : {poids(col_sol)} faces")
 
@@ -384,9 +478,10 @@ dispo = dict(
     sol="Vitrine_Sol" + SUFFIXE, eau="Vitrine_Eau" + SUFFIXE,
     **(dict(crete=[round(c, 3) for c in CRETE], tours=TOURS_C, porte=PORTE_C) if CHINE else {}),
     bornes=[X0, X1, Y0, Y1],
+    **(dict(reperes=[dict(r, pos=unity(*r["pos"])) for r in reperes]) if reperes else {}),
     controle=unity(A[0], A[1], FOND) + unity(BUTTE[0], BUTTE[1], BUTTE[3]),   # deux points où le sol doit être à cette hauteur
     vues=[vue("troisieme_personne", (arrivee.x, arrivee.y - 4.5 + (2.4 if GRANDE else 0), 2.4), (arrivee.x, arrivee.y + 6, .5)),
-          vue("ensemble", (-2, -40, 31) if GRANDE else (-2, -27, 21), (0, 0, -1)),
+          vue("ensemble", (-2, -40 * K, 31 * K) if GRANDE else (-2, -27, 21), (0, 0, -1)),
           vue("pont", (XP + 6.5, YP - 6, 2.2), (XP, YP, .6)),
           vue("nenuphars", (A[0] - 1.5, A[1] - 7.5, 2.2), (A[0], A[1] + 1, -.3)),
           vue("gravier", (G.x - 5, G.y - 6.5, 3.2), (G.x, G.y, 0)),

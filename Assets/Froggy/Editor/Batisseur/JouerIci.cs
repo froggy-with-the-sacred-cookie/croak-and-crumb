@@ -49,7 +49,7 @@ namespace Froggy.Outils
         public static void LancerAuCentre()
         {
             var sv = SceneView.lastActiveSceneView;
-            if (sv == null) { EditorApplication.isPlaying = true; return; }
+            if (sv == null) { DemarrerAuMenu.Suspendre(); EditorApplication.isPlaying = true; return; }
             var ray = new Ray(sv.camera.transform.position, sv.camera.transform.forward);
             if (!Point(ray, out var p)) p = BatisseurArene.SolSous(sv.pivot, 20, (System.Collections.Generic.HashSet<Collider>)null, out var sol) ? sol.point : sv.pivot;
             Lancer(p, sv.rotation.eulerAngles.y);
@@ -71,6 +71,7 @@ namespace Froggy.Outils
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             var ci = CultureInfo.InvariantCulture;
             SessionState.SetString(SsPoint, string.Join("|", p.x.ToString(ci), p.y.ToString(ci), p.z.ToString(ci), cap.ToString(ci)));
+            DemarrerAuMenu.Suspendre();   // jouer ici, c'est jouer cette scène, même la partie complète
             EditorApplication.isPlaying = true;
         }
 

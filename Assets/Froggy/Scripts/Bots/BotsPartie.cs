@@ -69,7 +69,7 @@ namespace Froggy.Bots
             var humain = Humain();
             if (humain == null) return;   // le décor n'est pas encore là
 
-            var reperes = FindObjectsByType<RepereArene>().Where(r => r.sorte == RepereArene.Sorte.Joueur)
+            var reperes = RepereArene.Actifs(RepereArene.Sorte.Joueur)
                 .OrderBy(r => r.joueur).Select(r => r.transform.position).ToList();
             while (bots.Count < nombreDeBots)
             {

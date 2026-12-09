@@ -66,6 +66,24 @@ namespace Froggy.Outils
                     l.Add(new Constat { texte = "Le joueur n'a pas de sol sous lui", objet = joueur.gameObject, grave = true });
             }
 
+            // les apparitions : la caméra de départ, dans le dos de la Froggy, doit la voir (8 décembre 2026 : un pin
+            // bouchait la vue du joueur 2 ; la caméra traverse le petit décor, elle ne s'arrête pas devant)
+            var reperes = tous.Select(g => g.GetComponent<Froggy.Arene.RepereArene>()).Where(r => r != null).ToList();
+            var apparitions = reperes.Where(r => r.sorte == Froggy.Arene.RepereArene.Sorte.Joueur).ToList();
+            if (apparitions.Count > 0)
+            {
+                var repereCentre = reperes.FirstOrDefault(r => r.sorte == Froggy.Arene.RepereArene.Sorte.Centre);
+                var centre = repereCentre != null ? repereCentre.transform.position
+                    : apparitions.Aggregate(Vector3.zero, (s, r) => s + r.transform.position) / apparitions.Count;   // comme ApparitionJoueurs
+                var decor = tous.Select(g => g.GetComponent<Renderer>()).Where(r => r != null).ToList();
+                foreach (var a in apparitions)
+                {
+                    var gene = Froggy.Arene.VueDApparition.Obstacle(a.transform.position, centre, decor);
+                    if (gene != null)
+                        l.Add(new Constat { texte = $"Joueur {a.joueur} : au départ, {gene.name} bouche la vue de la caméra (déplacer l'apparition)", objet = a.gameObject });
+                }
+            }
+
             var rendus = tous.Select(g => g.GetComponent<Renderer>()).Where(r => r != null && r.enabled && r.gameObject.activeInHierarchy).ToList();
             long triangles = 0;
             foreach (var r in rendus)

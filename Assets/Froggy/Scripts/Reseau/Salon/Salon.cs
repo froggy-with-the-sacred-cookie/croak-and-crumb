@@ -44,7 +44,11 @@ namespace Froggy.Reseau
 
         [Tooltip("Décor chargé juste avant la partie, et déchargé avec elle (vide : aucun). La partie complète le charge " +
                  "elle-même hors ligne (DecorDeTest) ; en ligne, il doit être là avant les Froggy, qui en copient le joueur.")]
-        [SerializeField] private string sceneDecor = "Vitrine_JardinJaponais";
+        [SerializeField] private string sceneDecor = "Vitrine_JardinJaponais_Arene";
+
+        [Tooltip("Coché : le décor est l'arène choisie (Froggy.Socle.ChoixArene : l'arène de 76 × 56 m, ou la petite " +
+                 "vitrine d'avant par le menu Froggy ▸ Arène), et « sceneDecor » ne sert plus.")]
+        [SerializeField] private bool areneDeLaPartie = true;
 
         [Tooltip("Personnage provisoire de chaque joueur (NetworkObject).")]
         [SerializeField] private NetworkObject prefabJoueur;
@@ -503,18 +507,19 @@ namespace Froggy.Reseau
 
         /// <summary>Les scènes d'une partie, dans l'ordre de chargement : le décor (s'il y en a un), puis la partie.</summary>
         public string[] ScenesDePartie() =>
-            string.IsNullOrEmpty(sceneDecor) ? new[] { scenePartie } : new[] { sceneDecor, scenePartie };
+            areneDeLaPartie ? new[] { Froggy.Socle.ChoixArene.NomScene, scenePartie }
+            : string.IsNullOrEmpty(sceneDecor) ? new[] { scenePartie } : new[] { sceneDecor, scenePartie };
 
         /// <summary>
-        /// Le repère « Apparition d'un joueur » de ce numéro dans la scène de partie (placé au Bâtisseur), ou null : la
-        /// vraie arène apporte ses points d'apparition, ceux du préfabriqué ne servent qu'en secours.
+        /// Le repère « Apparition d'un joueur » de ce numéro, ou null : celui de l'arène (le décor chargé juste avant)
+        /// s'il en apporte, sinon celui de la scène de partie (placé au Bâtisseur) ; ceux du préfabriqué ne servent qu'en
+        /// secours.
         /// </summary>
         private static Transform RepereJoueur(UnityEngine.SceneManagement.Scene scene, int numero)
         {
             if (!scene.IsValid() || !scene.isLoaded) return null;
-            foreach (GameObject racine in scene.GetRootGameObjects())
-                foreach (var r in racine.GetComponentsInChildren<Froggy.Arene.RepereArene>(true))
-                    if (r.sorte == Froggy.Arene.RepereArene.Sorte.Joueur && r.joueur == numero) return r.transform;
+            foreach (var r in Froggy.Arene.RepereArene.Actifs(Froggy.Arene.RepereArene.Sorte.Joueur))
+                if (r.joueur == numero) return r.transform;
             return null;
         }
 

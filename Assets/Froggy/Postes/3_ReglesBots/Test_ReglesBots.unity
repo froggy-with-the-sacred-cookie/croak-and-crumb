@@ -234,7 +234,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6f9fd41fc8a6cf4caa60d6751f00e95, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Froggy.Socle.DecorDeTest
-  decor: Assets/Froggy/Scenes/Vitrine_JardinJaponais.unity
+  decor: Assets/Froggy/Scenes/Vitrine_JardinJaponais_Arene.unity
+  areneDeLaPartie: 1
 --- !u!4 &251523345
 Transform:
   m_ObjectHideFlags: 0

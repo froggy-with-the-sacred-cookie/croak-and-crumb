@@ -30,12 +30,12 @@ namespace Froggy.Reseau
     [RequireComponent(typeof(PartieObjets))]
     public class ObjetsReseau : NetworkBehaviour
     {
-        private readonly SyncList<bool> boites = new();
+        private readonly SyncList<int> boites = new();   // par place : ReglesObjets.Etat (vide, boîte, objet qui attend)
         private readonly SyncList<ObjetTenuReseau> tenus = new();
 
         private PartieObjets objets;
         private bool aRefleter;
-        private readonly List<bool> lues = new();
+        private readonly List<int> lues = new();
 
         private void Awake()
         {
@@ -85,7 +85,7 @@ namespace Froggy.Reseau
         // les Froggy des joueurs, dans l'ordre du salon : le même numéro d'objet sur toutes les machines
         private void Demarrer()
         {
-            var reperes = FindObjectsByType<RepereArene>(FindObjectsSortMode.None).Where(r => r.sorte == RepereArene.Sorte.Boite);
+            var reperes = RepereArene.Actifs(RepereArene.Sorte.Boite);
             var froggys = FindObjectsByType<PorteurCookies>(FindObjectsSortMode.None)
                 .Where(p => p.Joueur > 0 && p.GetComponent<DeplacementWow>() != null)
                 .OrderBy(p => p.Joueur).Select(p => p.gameObject).ToList();
@@ -134,8 +134,8 @@ namespace Froggy.Reseau
             if (r == null) return;
             for (int i = 0; i < r.NombrePoints; i++)
             {
-                if (i >= boites.Count) boites.Add(r.Present(i));
-                else if (boites[i] != r.Present(i)) boites[i] = r.Present(i);
+                if (i >= boites.Count) boites.Add(r.Etat(i));
+                else if (boites[i] != r.Etat(i)) boites[i] = r.Etat(i);
             }
             while (boites.Count > r.NombrePoints) boites.RemoveAt(boites.Count - 1);
 
@@ -156,8 +156,8 @@ namespace Froggy.Reseau
         {
             aRefleter = false;
             lues.Clear();
-            foreach (bool b in boites) lues.Add(b);
-            objets.MontrerBoites(lues);
+            foreach (int b in boites) lues.Add(b);
+            objets.MontrerPlaces(lues);
             foreach (var t in tenus)
             {
                 var porteur = Porteur(t.Joueur);

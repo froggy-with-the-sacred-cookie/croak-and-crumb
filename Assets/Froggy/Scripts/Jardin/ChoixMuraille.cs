@@ -17,8 +17,8 @@ namespace Froggy.Jardin
         public static readonly string[] Noms =
             { "Temple japonais (muraille artisanale)", "Temple japonais (muraille simple)", "Bambous et roseaux", "Muraille de Chine (autre scène)" };
 
-        [SerializeField] private string sceneTemple = "Assets/Froggy/Scenes/Vitrine_JardinJaponais_Grande.unity";
-        [SerializeField] private string sceneChine = "Assets/Froggy/Scenes/Vitrine_JardinJaponais_Chine.unity";
+        [SerializeField] private string sceneTemple = "Assets/Froggy/Scenes/Archives/Vitrine_JardinJaponais_Grande.unity";
+        [SerializeField] private string sceneChine = "Assets/Froggy/Scenes/Archives/Vitrine_JardinJaponais_Chine.unity";
         [SerializeField] private bool estChine;
         [SerializeField] private GameObject artisanale, simple, bambous;
 

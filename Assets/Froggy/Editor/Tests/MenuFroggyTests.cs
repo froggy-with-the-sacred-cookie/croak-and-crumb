@@ -12,9 +12,9 @@ namespace Froggy.Outils.Tests
     /// </summary>
     public class MenuFroggyTests
     {
-        [TestCase("Assets/Froggy/Scenes/Vitrine_JardinJaponais.unity")]
-        [TestCase("Assets/Froggy/Scenes/Vitrine_JardinJaponais_Grande.unity")]
-        [TestCase("Assets/Froggy/Scenes/Vitrine_JardinJaponais_Chine.unity")]
+        [TestCase("Assets/Froggy/Scenes/Archives/Vitrine_JardinJaponais.unity")]
+        [TestCase("Assets/Froggy/Scenes/Archives/Vitrine_JardinJaponais_Grande.unity")]
+        [TestCase("Assets/Froggy/Scenes/Archives/Vitrine_JardinJaponais_Chine.unity")]
         public void LaVitrineProposeTousLesFroggy(string scene)
         {
             string guid = AssetDatabase.AssetPathToGUID("Assets/Froggy/Scripts/Personnages/FroggyApparence.cs");

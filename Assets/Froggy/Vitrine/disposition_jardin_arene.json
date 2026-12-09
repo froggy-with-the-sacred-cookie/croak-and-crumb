@@ -1,0 +1,4633 @@
+{
+ "elements": [
+  {
+   "nom": "Pont_Taiko_Rouge",
+   "pos": [
+    2.4,
+    0,
+    -2.125
+   ],
+   "lacet": -90,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Lanterne_Yukimi",
+   "pos": [
+    -11.93,
+    -0.1,
+    6.124
+   ],
+   "lacet": -4.42,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Tsukubai",
+   "pos": [
+    -5.6,
+    0.0,
+    12.04
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "ShishiOdoshi",
+   "pos": [
+    14.53,
+    0.0,
+    -2.52
+   ],
+   "lacet": -90,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Rocher_Mousse",
+   "pos": [
+    -2.745,
+    0.0,
+    7.557
+   ],
+   "lacet": -40.46,
+   "echelle": 0.9
+  },
+  {
+   "nom": "Rocher_Mousse",
+   "pos": [
+    -10.499,
+    0.0,
+    -4.596
+   ],
+   "lacet": -141.42,
+   "echelle": 1.1
+  },
+  {
+   "nom": "Rocher_Mousse",
+   "pos": [
+    6.425,
+    0.0,
+    2.357
+   ],
+   "lacet": -246.19,
+   "echelle": 0.7
+  },
+  {
+   "nom": "Rocher_Mousse",
+   "pos": [
+    -8.1,
+    -0.55,
+    2.4
+   ],
+   "lacet": -49.93,
+   "echelle": 1.25
+  },
+  {
+   "nom": "Galets",
+   "pos": [
+    -4.592,
+    0.0,
+    -4.975
+   ],
+   "lacet": -40.48,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Galets",
+   "pos": [
+    -2.256,
+    0.0,
+    -4.375
+   ],
+   "lacet": -83.45,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Galets",
+   "pos": [
+    6.517,
+    0.0,
+    -7.143
+   ],
+   "lacet": -272.73,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    5.206,
+    0.0,
+    -6.796
+   ],
+   "lacet": -266.64,
+   "echelle": 0.994
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    7.771,
+    0.0,
+    -7.421
+   ],
+   "lacet": -49.17,
+   "echelle": 1.149
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    10.78,
+    0.0,
+    -6.989
+   ],
+   "lacet": -161.19,
+   "echelle": 1.111
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -14.675,
+    0.0,
+    -0.844
+   ],
+   "lacet": -358.68,
+   "echelle": 1.074
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -12.763,
+    0.0,
+    -3.126
+   ],
+   "lacet": -7.33,
+   "echelle": 0.978
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -8.619,
+    0.0,
+    -4.971
+   ],
+   "lacet": -145.06,
+   "echelle": 1.232
+  },
+  {
+   "nom": "Pin_Niwaki",
+   "pos": [
+    -16.2,
+    0.0,
+    1.4
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Pin_Niwaki",
+   "pos": [
+    20.44,
+    0.0,
+    2.8
+   ],
+   "lacet": -200,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Erable_Momiji",
+   "pos": [
+    17.92,
+    0.0,
+    -9.1
+   ],
+   "lacet": -71.46,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Erable_Momiji",
+   "pos": [
+    -1.68,
+    0.0,
+    15.4
+   ],
+   "lacet": -118.91,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cerisier_1",
+   "pos": [
+    -15.4,
+    1.1,
+    -11.9
+   ],
+   "lacet": -131.36,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Petales_Sol",
+   "pos": [
+    -15.1,
+    1.084,
+    -12.3
+   ],
+   "lacet": -343.84,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cerisier_2",
+   "pos": [
+    6.72,
+    0.0,
+    -12.32
+   ],
+   "lacet": -75.72,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Petales_Sol",
+   "pos": [
+    7.02,
+    0.0,
+    -12.72
+   ],
+   "lacet": -78.09,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cerisier_1",
+   "pos": [
+    -21.28,
+    0.0,
+    -2.8
+   ],
+   "lacet": -210.56,
+   "echelle": 0.85
+  },
+  {
+   "nom": "Petales_Sol",
+   "pos": [
+    -20.98,
+    0.0,
+    -3.2
+   ],
+   "lacet": -197.06,
+   "echelle": 0.85
+  },
+  {
+   "nom": "Bambous",
+   "pos": [
+    -21.84,
+    0.0,
+    17.36
+   ],
+   "lacet": -343.35,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Bambous",
+   "pos": [
+    -15.68,
+    0.0,
+    17.78
+   ],
+   "lacet": -301.93,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Bambous",
+   "pos": [
+    -9.24,
+    0.0,
+    18.06
+   ],
+   "lacet": -127.98,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Bambous",
+   "pos": [
+    22.12,
+    0.0,
+    17.22
+   ],
+   "lacet": -73.39,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Bambous",
+   "pos": [
+    22.82,
+    0.0,
+    10.08
+   ],
+   "lacet": -301.11,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cloture_Bambou",
+   "pos": [
+    -21.0,
+    0.0,
+    15.82
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cloture_Bambou",
+   "pos": [
+    -18.6,
+    0.0,
+    15.82
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cloture_Bambou",
+   "pos": [
+    -16.2,
+    0.0,
+    15.82
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cloture_Bambou",
+   "pos": [
+    -13.8,
+    0.0,
+    15.82
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cloture_Bambou",
+   "pos": [
+    -11.4,
+    0.0,
+    15.82
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cloture_Bambou",
+   "pos": [
+    -9.0,
+    0.0,
+    15.82
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cloture_Bambou",
+   "pos": [
+    -6.6,
+    0.0,
+    15.82
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Gravier_Ratisse",
+   "pos": [
+    14.0,
+    0.0,
+    12.04
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Rocher_Dresse",
+   "pos": [
+    12.2,
+    0,
+    12.54
+   ],
+   "lacet": -356.03,
+   "echelle": 1.092
+  },
+  {
+   "nom": "Rocher_Dresse",
+   "pos": [
+    15.1,
+    0,
+    11.24
+   ],
+   "lacet": -10.93,
+   "echelle": 0.902
+  },
+  {
+   "nom": "Rocher_Dresse",
+   "pos": [
+    16.4,
+    0,
+    13.24
+   ],
+   "lacet": -264.62,
+   "echelle": 0.712
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    6.229,
+    -0.135,
+    -4.35
+   ],
+   "lacet": -230.72,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    -3.467,
+    -0.135,
+    2.499
+   ],
+   "lacet": -301.02,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    0.881,
+    -0.135,
+    2.919
+   ],
+   "lacet": -33.67,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -12.201,
+    -0.135,
+    -1.245
+   ],
+   "lacet": -327.63,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    8.284,
+    -0.135,
+    -0.556
+   ],
+   "lacet": -284.01,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    -0.504,
+    -0.135,
+    4.641
+   ],
+   "lacet": -100.08,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    5.859,
+    -0.135,
+    -0.302
+   ],
+   "lacet": -258.12,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Grand",
+   "pos": [
+    -3.917,
+    -0.135,
+    -2.635
+   ],
+   "lacet": -153.19,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    -9.105,
+    -0.135,
+    5.026
+   ],
+   "lacet": -131.0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Grand",
+   "pos": [
+    -8.75,
+    -0.135,
+    -2.054
+   ],
+   "lacet": -251.23,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    7.427,
+    -0.135,
+    -6.283
+   ],
+   "lacet": -89.65,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -1.045,
+    -0.135,
+    0.278
+   ],
+   "lacet": -336.75,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    -6.345,
+    -0.135,
+    -0.116
+   ],
+   "lacet": -2.01,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    9.62,
+    -0.135,
+    0.899
+   ],
+   "lacet": -115.1,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -13.327,
+    -0.135,
+    1.327
+   ],
+   "lacet": -327.51,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    -10.991,
+    -0.135,
+    1.572
+   ],
+   "lacet": -313.64,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    4.482,
+    -0.135,
+    -2.101
+   ],
+   "lacet": -67.06,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    -7.426,
+    -0.135,
+    6.422
+   ],
+   "lacet": -61.0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -11.836,
+    -0.135,
+    4.603
+   ],
+   "lacet": -95.75,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -10.844,
+    -0.135,
+    -0.425
+   ],
+   "lacet": -64.95,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    -3.669,
+    -0.135,
+    6.29
+   ],
+   "lacet": -296.42,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -0.722,
+    -0.135,
+    -2.078
+   ],
+   "lacet": -57.78,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    12.432,
+    -0.135,
+    -3.019
+   ],
+   "lacet": -349.99,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -1.398,
+    -0.135,
+    2.964
+   ],
+   "lacet": -278.22,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    9.149,
+    -0.135,
+    -2.91
+   ],
+   "lacet": -44.02,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    9.689,
+    -0.135,
+    -5.243
+   ],
+   "lacet": -67.47,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -13.651,
+    -0.135,
+    3.25
+   ],
+   "lacet": -86.59,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    11.833,
+    -0.135,
+    -0.894
+   ],
+   "lacet": -269.05,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    4.767,
+    -0.135,
+    -4.938
+   ],
+   "lacet": -95.42,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -11.646,
+    -0.135,
+    -2.731
+   ],
+   "lacet": -263.15,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -5.995,
+    -0.135,
+    2.981
+   ],
+   "lacet": -227.19,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    -4.734,
+    -0.135,
+    4.423
+   ],
+   "lacet": -323.54,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -0.126,
+    -0.135,
+    1.531
+   ],
+   "lacet": -183.09,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    6.806,
+    -0.135,
+    -2.412
+   ],
+   "lacet": -89.34,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -6.222,
+    -0.135,
+    -1.922
+   ],
+   "lacet": -317.13,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    10.764,
+    -0.135,
+    -3.715
+   ],
+   "lacet": -26.16,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -1.745,
+    -0.135,
+    -3.253
+   ],
+   "lacet": -133.63,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -2.725,
+    -0.135,
+    4.164
+   ],
+   "lacet": -135.26,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -4.115,
+    -0.135,
+    -0.288
+   ],
+   "lacet": -91.83,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -6.205,
+    -0.135,
+    -4.359
+   ],
+   "lacet": -151.0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    11.225,
+    -0.135,
+    -5.516
+   ],
+   "lacet": -148.58,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -6.56,
+    -0.135,
+    4.383
+   ],
+   "lacet": -236.06,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -2.323,
+    -0.135,
+    -0.575
+   ],
+   "lacet": -191.8,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -10.738,
+    -0.135,
+    5.946
+   ],
+   "lacet": -231.67,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    7.964,
+    -0.135,
+    -4.396
+   ],
+   "lacet": -245.91,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -8.88,
+    -0.135,
+    0.395
+   ],
+   "lacet": -26.19,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -4.881,
+    -0.135,
+    1.002
+   ],
+   "lacet": -258.93,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    -7.122,
+    -0.12,
+    -1.901
+   ],
+   "lacet": -255.69,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    -10.236,
+    -0.12,
+    -1.088
+   ],
+   "lacet": -16.88,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    -5.73,
+    -0.12,
+    2.121
+   ],
+   "lacet": -187.27,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    -1.872,
+    -0.12,
+    2.2
+   ],
+   "lacet": -183.17,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    9.226,
+    -0.12,
+    0.089
+   ],
+   "lacet": -190.64,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    -2.357,
+    -0.12,
+    -2.277
+   ],
+   "lacet": -144.61,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    4.138,
+    -0.12,
+    -4.294
+   ],
+   "lacet": -284.65,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    -10.75,
+    -0.12,
+    -2.641
+   ],
+   "lacet": -141.7,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    7.15,
+    -0.12,
+    -0.95
+   ],
+   "lacet": -176.27,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    10.549,
+    -0.12,
+    -4.978
+   ],
+   "lacet": -176.92,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    4.722,
+    -0.12,
+    0.083
+   ],
+   "lacet": -226.4,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    0.472,
+    -0.12,
+    3.72
+   ],
+   "lacet": -17.53,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    -12.52,
+    -0.12,
+    5.187
+   ],
+   "lacet": -200.44,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Fleur_Nenuphar",
+   "pos": [
+    11.565,
+    -0.12,
+    -4.682
+   ],
+   "lacet": -232.49,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    2.147,
+    0.0,
+    -15.817
+   ],
+   "lacet": -130.17,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    1.461,
+    0.0,
+    -15.038
+   ],
+   "lacet": -326.57,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    1.522,
+    0.0,
+    -14.017
+   ],
+   "lacet": -190.86,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    0.959,
+    0.0,
+    -13.191
+   ],
+   "lacet": -34.84,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    1.169,
+    0.0,
+    -12.22
+   ],
+   "lacet": -173.83,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    0.734,
+    0.0,
+    -11.342
+   ],
+   "lacet": -187.5,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    1.085,
+    0.0,
+    -10.424
+   ],
+   "lacet": -85.99,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    0.785,
+    0.0,
+    -9.493
+   ],
+   "lacet": -100.44,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    1.27,
+    0.0,
+    -8.628
+   ],
+   "lacet": -146.56,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    1.114,
+    0.0,
+    -7.644
+   ],
+   "lacet": -258.04,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    1.726,
+    0.0,
+    -6.83
+   ],
+   "lacet": -344.85,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    1.72,
+    0.0,
+    -5.798
+   ],
+   "lacet": -321.52,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    2.452,
+    0.0,
+    -5.029
+   ],
+   "lacet": -302.23,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    1.715,
+    0.0,
+    5.006
+   ],
+   "lacet": -342.04,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    1.067,
+    0.0,
+    5.76
+   ],
+   "lacet": -193.79,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    1.051,
+    0.0,
+    6.702
+   ],
+   "lacet": -223.12,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    0.343,
+    0.0,
+    7.267
+   ],
+   "lacet": -8.77,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    0.103,
+    0.0,
+    8.28
+   ],
+   "lacet": -331.37,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -0.778,
+    0.0,
+    8.757
+   ],
+   "lacet": -5.99,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -1.203,
+    0.0,
+    9.62
+   ],
+   "lacet": -337.82,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -2.138,
+    0.0,
+    9.814
+   ],
+   "lacet": -310.42,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -2.772,
+    0.0,
+    10.517
+   ],
+   "lacet": -142.56,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -3.742,
+    0.0,
+    10.448
+   ],
+   "lacet": -21.08,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -4.594,
+    0.0,
+    10.964
+   ],
+   "lacet": -71.22,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -5.602,
+    0.0,
+    10.66
+   ],
+   "lacet": -78.49,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Yatsuhashi_Planche",
+   "pos": [
+    -30.52,
+    -0.12,
+    -9.3
+   ],
+   "lacet": -59.04,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Yatsuhashi_Planche",
+   "pos": [
+    -30.52,
+    -0.12,
+    -7.3
+   ],
+   "lacet": -120.96,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Yatsuhashi_Planche",
+   "pos": [
+    -30.52,
+    -0.12,
+    -5.3
+   ],
+   "lacet": -59.04,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Yatsuhashi_Planche",
+   "pos": [
+    -30.52,
+    -0.12,
+    -3.3
+   ],
+   "lacet": -120.96,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Yatsuhashi_Planche",
+   "pos": [
+    -30.52,
+    -0.12,
+    -1.3
+   ],
+   "lacet": -59.04,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Yatsuhashi_Planche",
+   "pos": [
+    -30.52,
+    -0.12,
+    0.7
+   ],
+   "lacet": -120.96,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Yatsuhashi_Planche",
+   "pos": [
+    -30.52,
+    -0.12,
+    2.7
+   ],
+   "lacet": -59.04,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Yatsuhashi_Planche",
+   "pos": [
+    -30.52,
+    -0.12,
+    4.7
+   ],
+   "lacet": -120.96,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Yatsuhashi_Planche",
+   "pos": [
+    -30.52,
+    -0.12,
+    6.7
+   ],
+   "lacet": -59.04,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Yatsuhashi_Planche",
+   "pos": [
+    -30.52,
+    -0.12,
+    8.7
+   ],
+   "lacet": -120.96,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Yatsuhashi_Planche",
+   "pos": [
+    -30.52,
+    -0.12,
+    10.7
+   ],
+   "lacet": -59.04,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -27.009,
+    0.0,
+    -4.951
+   ],
+   "lacet": -343.17,
+   "echelle": 0.932
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -33.105,
+    -0.19,
+    -6.558
+   ],
+   "lacet": -10.56,
+   "echelle": 1.079
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -33.93,
+    -0.324,
+    3.7
+   ],
+   "lacet": -37.52,
+   "echelle": 1.208
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -26.956,
+    -0.298,
+    -1.175
+   ],
+   "lacet": -192.31,
+   "echelle": 1.127
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -32.68,
+    -0.063,
+    9.428
+   ],
+   "lacet": -178.34,
+   "echelle": 1.195
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -27.917,
+    0.0,
+    -7.544
+   ],
+   "lacet": -202.89,
+   "echelle": 1.195
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -26.91,
+    -0.151,
+    -2.768
+   ],
+   "lacet": -311.01,
+   "echelle": 1.107
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -26.958,
+    -0.159,
+    4.41
+   ],
+   "lacet": -244.52,
+   "echelle": 1.215
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -34.084,
+    -0.344,
+    0.234
+   ],
+   "lacet": -272.04,
+   "echelle": 1.027
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -34.404,
+    -0.123,
+    0.706
+   ],
+   "lacet": -120.74,
+   "echelle": 1.015
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -34.161,
+    -0.237,
+    -1.31
+   ],
+   "lacet": -349.01,
+   "echelle": 1.014
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -31.827,
+    0.0,
+    -9.845
+   ],
+   "lacet": -72.12,
+   "echelle": 1.218
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -28.132,
+    -0.248,
+    8.128
+   ],
+   "lacet": -67.65,
+   "echelle": 1.228
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -33.641,
+    0.0,
+    -6.365
+   ],
+   "lacet": -34.76,
+   "echelle": 1.261
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -27.482,
+    0.0,
+    7.995
+   ],
+   "lacet": -267.25,
+   "echelle": 1.082
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -32.279,
+    -0.21,
+    -8.01
+   ],
+   "lacet": -254.87,
+   "echelle": 1.198
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -33.95,
+    -0.36,
+    -1.658
+   ],
+   "lacet": -302.6,
+   "echelle": 1.185
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -34.35,
+    -0.013,
+    4.083
+   ],
+   "lacet": -22.46,
+   "echelle": 1.111
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -34.087,
+    -0.341,
+    0.203
+   ],
+   "lacet": -267.4,
+   "echelle": 1.082
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -32.901,
+    -0.083,
+    8.93
+   ],
+   "lacet": -181.27,
+   "echelle": 1.17
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -26.666,
+    0.0,
+    4.425
+   ],
+   "lacet": -228.19,
+   "echelle": 1.235
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -26.786,
+    0.0,
+    5.807
+   ],
+   "lacet": -130.33,
+   "echelle": 1.076
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -28.122,
+    0.0,
+    -8.228
+   ],
+   "lacet": -103.95,
+   "echelle": 1.207
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -32.733,
+    0.0,
+    9.843
+   ],
+   "lacet": -263.87,
+   "echelle": 1.231
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -28.543,
+    0.0,
+    -9.079
+   ],
+   "lacet": -163.93,
+   "echelle": 1.253
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -27.119,
+    0.0,
+    -5.891
+   ],
+   "lacet": -121.24,
+   "echelle": 1.073
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -27.125,
+    -0.256,
+    4.514
+   ],
+   "lacet": -50.22,
+   "echelle": 0.904
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -33.583,
+    -0.043,
+    7.433
+   ],
+   "lacet": -250.79,
+   "echelle": 1.103
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -29.467,
+    -0.072,
+    -9.295
+   ],
+   "lacet": -244.68,
+   "echelle": 0.957
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -26.628,
+    0.0,
+    3.918
+   ],
+   "lacet": -180.05,
+   "echelle": 0.933
+  },
+  {
+   "nom": "Iris",
+   "pos": [
+    -33.587,
+    -0.013,
+    7.598
+   ],
+   "lacet": -104.5,
+   "echelle": 1.169
+  },
+  {
+   "nom": "Rocher_Mousse",
+   "pos": [
+    -26.179,
+    0.0,
+    2.28
+   ],
+   "lacet": -33.4,
+   "echelle": 0.8
+  },
+  {
+   "nom": "Rocher_Mousse",
+   "pos": [
+    -34.89,
+    0.0,
+    -0.89
+   ],
+   "lacet": -39.26,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Galets",
+   "pos": [
+    -34.608,
+    0.0,
+    2.188
+   ],
+   "lacet": -236.87,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Galets",
+   "pos": [
+    -26.432,
+    0.0,
+    -0.788
+   ],
+   "lacet": -169.24,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -28.831,
+    -0.135,
+    1.358
+   ],
+   "lacet": -205.02,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Moyen",
+   "pos": [
+    -32.209,
+    -0.135,
+    0.042
+   ],
+   "lacet": -344.2,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Nenuphar_Petit",
+   "pos": [
+    -32.209,
+    -0.135,
+    1.358
+   ],
+   "lacet": -41.56,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Azumaya",
+   "pos": [
+    30.8,
+    0.45,
+    -4.2
+   ],
+   "lacet": -270,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Lanterne_Kasuga",
+   "pos": [
+    -1.9,
+    0.0,
+    -25.8
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Lanterne_Kasuga",
+   "pos": [
+    1.9,
+    0.0,
+    -25.8
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Lanterne_Kasuga",
+   "pos": [
+    -29.52,
+    0.0,
+    -10.9
+   ],
+   "lacet": -90,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Lanterne_Kasuga",
+   "pos": [
+    -28.22,
+    0.0,
+    12.1
+   ],
+   "lacet": -90,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Lanterne_Kasuga",
+   "pos": [
+    27.8,
+    0.298,
+    -1.9
+   ],
+   "lacet": -90,
+   "echelle": 1.0
+  },
+  {
+   "nom": "O_Karikomi",
+   "pos": [
+    33.6,
+    0.0,
+    4.48
+   ],
+   "lacet": -80,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Fleuri",
+   "pos": [
+    33.88,
+    0.0,
+    -10.36
+   ],
+   "lacet": -291.91,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Moyen",
+   "pos": [
+    28.0,
+    0.0,
+    -10.64
+   ],
+   "lacet": -29.47,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Petit",
+   "pos": [
+    29.96,
+    0.0,
+    -12.04
+   ],
+   "lacet": -70.52,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Petit",
+   "pos": [
+    35.0,
+    0.0,
+    -7.84
+   ],
+   "lacet": -91.2,
+   "echelle": 1.0
+  },
+  {
+   "nom": "O_Karikomi",
+   "pos": [
+    -10.64,
+    0.0,
+    -25.2
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "O_Karikomi",
+   "pos": [
+    10.92,
+    0.0,
+    -24.92
+   ],
+   "lacet": -180,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Fleuri",
+   "pos": [
+    -6.02,
+    0.0,
+    -25.62
+   ],
+   "lacet": -250.67,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Fleuri",
+   "pos": [
+    6.3,
+    0.0,
+    -25.48
+   ],
+   "lacet": -5.73,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Petit",
+   "pos": [
+    -4.34,
+    0.0,
+    -23.8
+   ],
+   "lacet": -166.4,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Petit",
+   "pos": [
+    4.62,
+    0.0,
+    -23.66
+   ],
+   "lacet": -64.16,
+   "echelle": 1.0
+  },
+  {
+   "nom": "O_Karikomi",
+   "pos": [
+    -7.0,
+    0.0,
+    24.78
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Moyen",
+   "pos": [
+    -12.18,
+    0.0,
+    24.36
+   ],
+   "lacet": -313.17,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Petit",
+   "pos": [
+    -3.08,
+    0.0,
+    23.66
+   ],
+   "lacet": -142.08,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Fleuri",
+   "pos": [
+    17.5,
+    0.0,
+    24.64
+   ],
+   "lacet": -110.61,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Moyen",
+   "pos": [
+    20.58,
+    0.0,
+    25.2
+   ],
+   "lacet": -108.16,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Moyen",
+   "pos": [
+    -24.36,
+    0.0,
+    -13.44
+   ],
+   "lacet": -214.93,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Karikomi_Petit",
+   "pos": [
+    -25.76,
+    0.0,
+    -14.98
+   ],
+   "lacet": -359.94,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Pin_Niwaki",
+   "pos": [
+    -29.4,
+    0.0,
+    -21.84
+   ],
+   "lacet": -30,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Pin_Niwaki",
+   "pos": [
+    29.68,
+    0.0,
+    21.56
+   ],
+   "lacet": -150,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Erable_Momiji",
+   "pos": [
+    -32.2,
+    0.0,
+    19.6
+   ],
+   "lacet": -0.44,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Bambous",
+   "pos": [
+    -33.88,
+    0.0,
+    25.06
+   ],
+   "lacet": -245.7,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Bambous",
+   "pos": [
+    -30.24,
+    0.0,
+    25.9
+   ],
+   "lacet": -26.72,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Bambous",
+   "pos": [
+    34.02,
+    0.0,
+    -25.06
+   ],
+   "lacet": -131.79,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Rocher_Mousse",
+   "pos": [
+    26.04,
+    0.0,
+    1.96
+   ],
+   "lacet": -31.9,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Rocher_Mousse",
+   "pos": [
+    -16.8,
+    0.0,
+    22.96
+   ],
+   "lacet": -115.21,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cerisier_2",
+   "pos": [
+    11.2,
+    0.0,
+    22.4
+   ],
+   "lacet": -167.48,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Petales_Sol",
+   "pos": [
+    11.62,
+    0.0,
+    21.84
+   ],
+   "lacet": -265.77,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Ishibashi_Naturel",
+   "pos": [
+    -14.0,
+    0,
+    1.4
+   ],
+   "lacet": -90,
+   "echelle": 1.308
+  },
+  {
+   "nom": "Sekito",
+   "pos": [
+    -24.22,
+    0.0,
+    7.56
+   ],
+   "lacet": -15,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Gorinto",
+   "pos": [
+    -27.44,
+    0.0,
+    22.96
+   ],
+   "lacet": -20,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Kenninji_Gaki",
+   "pos": [
+    -22.04,
+    0.0,
+    -22.12
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Kenninji_Gaki",
+   "pos": [
+    -19.64,
+    0.0,
+    -22.12
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Kenninji_Gaki",
+   "pos": [
+    -17.24,
+    0.0,
+    -22.12
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Kenninji_Gaki",
+   "pos": [
+    18.0,
+    0.0,
+    -19.6
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Kenninji_Gaki",
+   "pos": [
+    20.4,
+    0.0,
+    -19.6
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Kenninji_Gaki",
+   "pos": [
+    22.8,
+    0.0,
+    -19.6
+   ],
+   "lacet": 0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Sode_Gaki",
+   "pos": [
+    29.55,
+    0.45,
+    -2.95
+   ],
+   "lacet": -180,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Sode_Gaki",
+   "pos": [
+    -4.7,
+    0.0,
+    12.39
+   ],
+   "lacet": -90,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Hosta",
+   "pos": [
+    -31.576,
+    0.0,
+    18.611
+   ],
+   "lacet": -309.0,
+   "echelle": 0.915
+  },
+  {
+   "nom": "Mousse_Plaque",
+   "pos": [
+    -31.811,
+    0.0,
+    18.764
+   ],
+   "lacet": -199.49,
+   "echelle": 0.931
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    -32.037,
+    0.0,
+    20.738
+   ],
+   "lacet": -179.2,
+   "echelle": 0.958
+  },
+  {
+   "nom": "Mousse_Plaque",
+   "pos": [
+    -28.409,
+    0.0,
+    22.161
+   ],
+   "lacet": -240.36,
+   "echelle": 1.155
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    -27.453,
+    0.0,
+    24.627
+   ],
+   "lacet": -262.25,
+   "echelle": 0.935
+  },
+  {
+   "nom": "Hosta",
+   "pos": [
+    -28.563,
+    0.0,
+    22.326
+   ],
+   "lacet": -192.2,
+   "echelle": 1.121
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    -25.699,
+    0.0,
+    7.371
+   ],
+   "lacet": -154.03,
+   "echelle": 1.03
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    -22.993,
+    0.0,
+    8.592
+   ],
+   "lacet": -126.34,
+   "echelle": 1.014
+  },
+  {
+   "nom": "Mousse_Plaque",
+   "pos": [
+    -22.861,
+    0.0,
+    8.138
+   ],
+   "lacet": -26.74,
+   "echelle": 1.132
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    19.553,
+    0.0,
+    -8.678
+   ],
+   "lacet": -30.56,
+   "echelle": 1.172
+  },
+  {
+   "nom": "Mousse_Plaque",
+   "pos": [
+    18.1,
+    0.0,
+    -7.418
+   ],
+   "lacet": -176.65,
+   "echelle": 0.998
+  },
+  {
+   "nom": "Hosta",
+   "pos": [
+    16.882,
+    0.0,
+    -8.862
+   ],
+   "lacet": -88.31,
+   "echelle": 0.944
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    -1.799,
+    0.0,
+    16.988
+   ],
+   "lacet": -129.24,
+   "echelle": 0.936
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    -1.018,
+    0.0,
+    14.068
+   ],
+   "lacet": -182.84,
+   "echelle": 1.134
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    -2.324,
+    0.0,
+    14.582
+   ],
+   "lacet": -33.26,
+   "echelle": 0.919
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    29.636,
+    0.0,
+    19.886
+   ],
+   "lacet": -89.94,
+   "echelle": 0.89
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    30.204,
+    0.0,
+    22.582
+   ],
+   "lacet": -122.49,
+   "echelle": 1.013
+  },
+  {
+   "nom": "Mousse_Plaque",
+   "pos": [
+    29.264,
+    0.0,
+    20.439
+   ],
+   "lacet": -162.48,
+   "echelle": 0.95
+  },
+  {
+   "nom": "Mousse_Plaque",
+   "pos": [
+    -28.239,
+    0.0,
+    -21.665
+   ],
+   "lacet": -225.95,
+   "echelle": 0.961
+  },
+  {
+   "nom": "Mousse_Plaque",
+   "pos": [
+    -29.865,
+    0.0,
+    -21.018
+   ],
+   "lacet": -207.62,
+   "echelle": 1.148
+  },
+  {
+   "nom": "Mousse_Plaque",
+   "pos": [
+    -30.744,
+    0.0,
+    -22.437
+   ],
+   "lacet": -259.92,
+   "echelle": 1.084
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    -6.599,
+    0.0,
+    12.253
+   ],
+   "lacet": -176.59,
+   "echelle": 1.004
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    19.218,
+    0.0,
+    2.872
+   ],
+   "lacet": -317.13,
+   "echelle": 1.14
+  },
+  {
+   "nom": "Hosta",
+   "pos": [
+    20.039,
+    0.0,
+    1.171
+   ],
+   "lacet": -139.41,
+   "echelle": 1.08
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    21.317,
+    0.0,
+    3.585
+   ],
+   "lacet": -6.09,
+   "echelle": 0.931
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    -21.467,
+    0.0,
+    -21.8
+   ],
+   "lacet": -301.81,
+   "echelle": 0.88
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    -22.145,
+    0.0,
+    -20.146
+   ],
+   "lacet": -245.72,
+   "echelle": 1.03
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    -21.359,
+    0.0,
+    -19.06
+   ],
+   "lacet": -267.73,
+   "echelle": 1.014
+  },
+  {
+   "nom": "Hosta",
+   "pos": [
+    20.545,
+    0.0,
+    -19.19
+   ],
+   "lacet": -119.78,
+   "echelle": 1.002
+  },
+  {
+   "nom": "Fougere",
+   "pos": [
+    22.524,
+    0.0,
+    -19.407
+   ],
+   "lacet": -238.8,
+   "echelle": 1.105
+  },
+  {
+   "nom": "Mousse_Plaque",
+   "pos": [
+    22.258,
+    0.0,
+    -16.634
+   ],
+   "lacet": -55.26,
+   "echelle": 1.003
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    0.474,
+    0.0,
+    -25.467
+   ],
+   "lacet": -148.4,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    0.417,
+    0.0,
+    -24.381
+   ],
+   "lacet": -200.27,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    1.04,
+    0.0,
+    -23.494
+   ],
+   "lacet": -239.73,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    0.956,
+    0.0,
+    -22.416
+   ],
+   "lacet": -52.15,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    1.555,
+    0.0,
+    -21.521
+   ],
+   "lacet": -109.56,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    1.444,
+    0.0,
+    -20.451
+   ],
+   "lacet": -229.33,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    2.02,
+    0.0,
+    -19.547
+   ],
+   "lacet": -28.01,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    1.881,
+    0.0,
+    -18.486
+   ],
+   "lacet": -214.56,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    2.435,
+    0.0,
+    -17.574
+   ],
+   "lacet": -123.18,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    1.987,
+    0.0,
+    -13.037
+   ],
+   "lacet": -152.13,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    2.993,
+    0.0,
+    -12.814
+   ],
+   "lacet": -244.13,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    3.901,
+    0.0,
+    -13.28
+   ],
+   "lacet": -349.53,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    4.878,
+    0.0,
+    -13.003
+   ],
+   "lacet": -301.77,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    5.795,
+    0.0,
+    -13.418
+   ],
+   "lacet": -87.31,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    6.742,
+    0.0,
+    -13.088
+   ],
+   "lacet": -117.53,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    7.668,
+    0.0,
+    -13.452
+   ],
+   "lacet": -305.17,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    8.585,
+    0.0,
+    -13.07
+   ],
+   "lacet": -249.14,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    9.521,
+    0.0,
+    -13.381
+   ],
+   "lacet": -262.35,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    10.406,
+    0.0,
+    -12.948
+   ],
+   "lacet": -152.73,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    11.353,
+    0.0,
+    -13.206
+   ],
+   "lacet": -356.91,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    12.207,
+    0.0,
+    -12.723
+   ],
+   "lacet": -304.52,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    13.164,
+    0.0,
+    -12.925
+   ],
+   "lacet": -276.83,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    13.987,
+    0.0,
+    -12.394
+   ],
+   "lacet": -114.24,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    14.954,
+    0.0,
+    -12.541
+   ],
+   "lacet": -57.59,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    15.746,
+    0.0,
+    -11.962
+   ],
+   "lacet": -177.21,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    16.723,
+    0.0,
+    -12.051
+   ],
+   "lacet": -8.54,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    17.485,
+    0.0,
+    -11.426
+   ],
+   "lacet": -109.26,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    18.471,
+    0.0,
+    -11.457
+   ],
+   "lacet": -333.55,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    19.203,
+    0.0,
+    -10.787
+   ],
+   "lacet": -345.32,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    20.198,
+    0.0,
+    -10.759
+   ],
+   "lacet": -96.04,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    20.901,
+    0.0,
+    -10.044
+   ],
+   "lacet": -24.49,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    21.903,
+    0.0,
+    -9.956
+   ],
+   "lacet": -154.15,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    22.578,
+    0.0,
+    -9.198
+   ],
+   "lacet": -173.91,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    23.587,
+    0.0,
+    -9.048
+   ],
+   "lacet": -248.06,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    24.235,
+    0.0,
+    -8.247
+   ],
+   "lacet": -131.42,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    25.25,
+    0.0,
+    -8.037
+   ],
+   "lacet": -311.08,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    25.872,
+    0.0,
+    -7.193
+   ],
+   "lacet": -110.86,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    26.891,
+    0.018,
+    -6.921
+   ],
+   "lacet": -269.22,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    27.488,
+    0.296,
+    -6.036
+   ],
+   "lacet": -101.44,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    28.511,
+    0.45,
+    -5.701
+   ],
+   "lacet": -281.71,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -30.768,
+    0.0,
+    -11.063
+   ],
+   "lacet": -342.57,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -29.859,
+    0.0,
+    -11.393
+   ],
+   "lacet": -200.75,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -29.401,
+    0.0,
+    -12.159
+   ],
+   "lacet": -267.06,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -28.412,
+    0.0,
+    -12.337
+   ],
+   "lacet": -19.96,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -27.793,
+    0.0,
+    -13.077
+   ],
+   "lacet": -205.24,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -26.901,
+    0.0,
+    -13.113
+   ],
+   "lacet": -213.74,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -26.251,
+    0.0,
+    -13.804
+   ],
+   "lacet": -7.52,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -25.241,
+    0.0,
+    -13.843
+   ],
+   "lacet": -207.05,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -24.634,
+    0.0,
+    -14.476
+   ],
+   "lacet": -273.96,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -23.719,
+    0.0,
+    -14.443
+   ],
+   "lacet": -112.48,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -23.016,
+    0.0,
+    -15.087
+   ],
+   "lacet": -10.79,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -22.023,
+    0.0,
+    -15.057
+   ],
+   "lacet": -77.43,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -21.226,
+    0.0,
+    -15.711
+   ],
+   "lacet": -252.24,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -20.155,
+    0.0,
+    -15.686
+   ],
+   "lacet": -75.84,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -19.264,
+    0.0,
+    -16.348
+   ],
+   "lacet": -135.88,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -18.378,
+    0.043,
+    -16.247
+   ],
+   "lacet": -11.0,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -17.681,
+    0.023,
+    -16.835
+   ],
+   "lacet": -209.44,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -16.751,
+    0.081,
+    -16.736
+   ],
+   "lacet": -115.74,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -16.0,
+    0.021,
+    -17.33
+   ],
+   "lacet": -173.33,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -15.026,
+    0.033,
+    -17.233
+   ],
+   "lacet": -96.96,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -14.223,
+    0.0,
+    -17.832
+   ],
+   "lacet": -28.45,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -13.204,
+    0.0,
+    -17.738
+   ],
+   "lacet": -98.2,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -12.35,
+    0.0,
+    -18.341
+   ],
+   "lacet": -285.19,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -11.285,
+    0.0,
+    -18.251
+   ],
+   "lacet": -42.6,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -10.379,
+    0.0,
+    -18.859
+   ],
+   "lacet": -21.62,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -9.269,
+    0.0,
+    -18.771
+   ],
+   "lacet": -112.54,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -8.312,
+    0.0,
+    -19.383
+   ],
+   "lacet": -95.48,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -7.156,
+    0.0,
+    -19.299
+   ],
+   "lacet": -203.08,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -6.149,
+    0.0,
+    -19.916
+   ],
+   "lacet": -236.01,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -4.947,
+    0.0,
+    -19.835
+   ],
+   "lacet": -278.97,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -3.888,
+    0.0,
+    -20.456
+   ],
+   "lacet": -54.9,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -2.64,
+    0.0,
+    -20.378
+   ],
+   "lacet": -121.44,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -1.93,
+    0.0,
+    -20.912
+   ],
+   "lacet": -351.72,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -1.048,
+    0.0,
+    -20.745
+   ],
+   "lacet": -212.74,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -0.316,
+    0.0,
+    -21.281
+   ],
+   "lacet": -164.56,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    0.586,
+    0.0,
+    -21.115
+   ],
+   "lacet": -220.71,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    1.341,
+    0.0,
+    -21.653
+   ],
+   "lacet": -250.53,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -28.997,
+    0.0,
+    11.735
+   ],
+   "lacet": -254.08,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -28.183,
+    0.0,
+    12.278
+   ],
+   "lacet": -178.37,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -27.216,
+    0.0,
+    12.097
+   ],
+   "lacet": -42.95,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -26.369,
+    0.0,
+    12.605
+   ],
+   "lacet": -356.51,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -25.401,
+    0.0,
+    12.383
+   ],
+   "lacet": -222.87,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -24.523,
+    0.0,
+    12.856
+   ],
+   "lacet": -246.13,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -23.552,
+    0.0,
+    12.595
+   ],
+   "lacet": -228.33,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -22.643,
+    0.0,
+    13.031
+   ],
+   "lacet": -119.4,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -21.671,
+    0.0,
+    12.731
+   ],
+   "lacet": -326.55,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -20.73,
+    0.0,
+    13.13
+   ],
+   "lacet": -292.67,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -19.757,
+    0.0,
+    12.792
+   ],
+   "lacet": -92.51,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -18.785,
+    0.0,
+    13.154
+   ],
+   "lacet": -320.27,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -17.809,
+    0.0,
+    12.777
+   ],
+   "lacet": -315.13,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -16.807,
+    0.0,
+    13.101
+   ],
+   "lacet": -138.03,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -15.828,
+    0.0,
+    12.687
+   ],
+   "lacet": -16.47,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -14.796,
+    0.0,
+    12.973
+   ],
+   "lacet": -71.85,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -13.813,
+    0.0,
+    12.522
+   ],
+   "lacet": -308.96,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -12.752,
+    0.0,
+    12.769
+   ],
+   "lacet": -184.73,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -11.766,
+    0.0,
+    12.281
+   ],
+   "lacet": -79.78,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -10.676,
+    0.0,
+    12.489
+   ],
+   "lacet": -162.81,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -9.685,
+    0.0,
+    11.965
+   ],
+   "lacet": -47.17,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -8.832,
+    0.0,
+    12.181
+   ],
+   "lacet": -70.35,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -8.102,
+    0.0,
+    11.678
+   ],
+   "lacet": -126.51,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -7.232,
+    0.0,
+    11.872
+   ],
+   "lacet": -180.16,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -13.891,
+    0.0,
+    -3.138
+   ],
+   "lacet": -213.1,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -13.385,
+    0.0,
+    -3.932
+   ],
+   "lacet": -261.17,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -13.677,
+    0.0,
+    -4.811
+   ],
+   "lacet": -274.62,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -13.308,
+    0.0,
+    -5.77
+   ],
+   "lacet": -231.37,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -13.702,
+    0.013,
+    -6.614
+   ],
+   "lacet": -190.56,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -13.413,
+    0.13,
+    -7.571
+   ],
+   "lacet": -140.26,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -13.878,
+    0.405,
+    -8.542
+   ],
+   "lacet": -98.29,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -13.624,
+    0.581,
+    -9.391
+   ],
+   "lacet": -82.45,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -14.105,
+    0.826,
+    -10.186
+   ],
+   "lacet": -331.09,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -13.894,
+    0.926,
+    -11.132
+   ],
+   "lacet": -115.62,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -14.414,
+    1.038,
+    -12.001
+   ],
+   "lacet": -98.21,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -14.246,
+    0.939,
+    -13.041
+   ],
+   "lacet": -300.81,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -14.805,
+    0.821,
+    -13.986
+   ],
+   "lacet": -121.68,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -14.679,
+    0.517,
+    -15.119
+   ],
+   "lacet": -278.46,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -15.277,
+    0.253,
+    -16.141
+   ],
+   "lacet": -279.96,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -15.194,
+    0.02,
+    -17.365
+   ],
+   "lacet": -158.24,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_3",
+   "pos": [
+    -12.798,
+    0.0,
+    6.319
+   ],
+   "lacet": -213.4,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -3.457,
+    0.0,
+    8.168
+   ],
+   "lacet": -89.82,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -2.24,
+    0.0,
+    7.939
+   ],
+   "lacet": -113.52,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_1",
+   "pos": [
+    -1.458,
+    0.0,
+    8.38
+   ],
+   "lacet": -345.52,
+   "echelle": 1.0
+  },
+  {
+   "nom": "PierreGue_2",
+   "pos": [
+    -0.575,
+    0.0,
+    8.104
+   ],
+   "lacet": -301.34,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Erable_Momiji",
+   "pos": [
+    -23.15,
+    0.0,
+    24.849
+   ],
+   "lacet": -93.96,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Erable_Momiji",
+   "pos": [
+    -4.24,
+    0.0,
+    -12.643
+   ],
+   "lacet": -273.21,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Bambous",
+   "pos": [
+    -0.996,
+    0.0,
+    -18.378
+   ],
+   "lacet": -100.85,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cerisier_1",
+   "pos": [
+    29.124,
+    0.0,
+    14.856
+   ],
+   "lacet": -343.16,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Petales_Sol",
+   "pos": [
+    29.424,
+    0.0,
+    14.456
+   ],
+   "lacet": -201.1,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cerisier_2",
+   "pos": [
+    33.375,
+    0.0,
+    -18.35
+   ],
+   "lacet": -297.73,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Petales_Sol",
+   "pos": [
+    33.675,
+    0.0,
+    -18.75
+   ],
+   "lacet": -250.74,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Bambous",
+   "pos": [
+    1.597,
+    0.0,
+    23.884
+   ],
+   "lacet": -44.1,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cerisier_1",
+   "pos": [
+    -18.125,
+    0.0,
+    10.056
+   ],
+   "lacet": -201.1,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Petales_Sol",
+   "pos": [
+    -17.825,
+    0.0,
+    9.656
+   ],
+   "lacet": -138.63,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Rocher_Mousse",
+   "pos": [
+    -31.263,
+    0.0,
+    -15.356
+   ],
+   "lacet": -271.51,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Lanterne_Kasuga",
+   "pos": [
+    4.724,
+    0.0,
+    13.415
+   ],
+   "lacet": -134.79,
+   "echelle": 1.0
+  },
+  {
+   "nom": "O_Karikomi",
+   "pos": [
+    28.129,
+    0.0,
+    -24.587
+   ],
+   "lacet": -176.18,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Lanterne_Kasuga",
+   "pos": [
+    13.362,
+    0.0,
+    3.338
+   ],
+   "lacet": -293.41,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Lanterne_Kasuga",
+   "pos": [
+    12.332,
+    0.0,
+    -18.422
+   ],
+   "lacet": -87.74,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Rocher_Mousse",
+   "pos": [
+    5.015,
+    0.0,
+    7.087
+   ],
+   "lacet": -174.8,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Cerisier_2",
+   "pos": [
+    7.384,
+    0.0,
+    -19.716
+   ],
+   "lacet": -358.73,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Petales_Sol",
+   "pos": [
+    7.684,
+    0.0,
+    -20.116
+   ],
+   "lacet": -215.47,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Bambous",
+   "pos": [
+    27.05,
+    0.0,
+    6.472
+   ],
+   "lacet": -61.66,
+   "echelle": 1.0
+  },
+  {
+   "nom": "O_Karikomi",
+   "pos": [
+    22.645,
+    0.0,
+    -3.468
+   ],
+   "lacet": -221.78,
+   "echelle": 1.0
+  },
+  {
+   "nom": "Rocher_Mousse",
+   "pos": [
+    -9.752,
+    0.0,
+    -16.502
+   ],
+   "lacet": -206.7,
+   "echelle": 1.0
+  },
+  {
+   "nom": "O_Karikomi",
+   "pos": [
+    23.632,
+    0.0,
+    -13.809
+   ],
+   "lacet": -264.65,
+   "echelle": 1.0
+  }
+ ],
+ "depart": [
+  0.0,
+  0.0,
+  -25.0
+ ],
+ "sol": "Vitrine_Sol_Arene",
+ "eau": "Vitrine_Eau_Arene",
+ "bornes": [
+  -38.0,
+  38.0,
+  -28.0,
+  28.0
+ ],
+ "reperes": [
+  {
+   "sorte": "Joueur",
+   "joueur": 1,
+   "pos": [
+    -23.56,
+    0.0,
+    -16.8
+   ],
+   "monte": false,
+   "note": "coin"
+  },
+  {
+   "sorte": "Joueur",
+   "joueur": 2,
+   "pos": [
+    25.475,
+    0.0,
+    18.407
+   ],
+   "monte": false,
+   "note": "coin"
+  },
+  {
+   "sorte": "Joueur",
+   "joueur": 3,
+   "pos": [
+    25.439,
+    0.0,
+    -17.484
+   ],
+   "monte": false,
+   "note": "coin"
+  },
+  {
+   "sorte": "Joueur",
+   "joueur": 4,
+   "pos": [
+    -24.97,
+    0.0,
+    17.313
+   ],
+   "monte": false,
+   "note": "coin"
+  },
+  {
+   "sorte": "Centre",
+   "joueur": 0,
+   "pos": [
+    0.0,
+    -0.6,
+    0.0
+   ],
+   "monte": false,
+   "note": ""
+  },
+  {
+   "sorte": "Gobelin",
+   "joueur": 0,
+   "pos": [
+    2.5,
+    0.0,
+    15.4
+   ],
+   "monte": false,
+   "note": "nord du jardin"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    -29.506,
+    0.0,
+    -11.872
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    -28.147,
+    0.0,
+    12.101
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    -21.168,
+    0.0,
+    -15.54
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    -19.03,
+    0.0,
+    12.975
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    -12.303,
+    0.0,
+    -18.167
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    -13.766,
+    0.531,
+    -9.094
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    -9.918,
+    0.0,
+    12.186
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    -3.461,
+    0.0,
+    -20.372
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    1.02,
+    0.0,
+    -12.471
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    1.067,
+    0.0,
+    6.233
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    10.195,
+    0.0,
+    -13.148
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    9.307,
+    0.0,
+    10.049
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    19.055,
+    0.0,
+    -11.04
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Boite",
+   "joueur": 0,
+   "pos": [
+    26.99,
+    0.066,
+    -6.628
+   ],
+   "monte": false,
+   "note": "sentier"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    -3.917,
+    -0.6,
+    -2.635
+   ],
+   "monte": true,
+   "note": "nénuphar"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    -3.467,
+    -0.6,
+    2.499
+   ],
+   "monte": true,
+   "note": "nénuphar"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    8.284,
+    -0.6,
+    -0.556
+   ],
+   "monte": true,
+   "note": "nénuphar"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    -9.105,
+    -0.6,
+    5.026
+   ],
+   "monte": true,
+   "note": "nénuphar"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    7.427,
+    -0.6,
+    -6.283
+   ],
+   "monte": true,
+   "note": "nénuphar"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    2.4,
+    -0.051,
+    -2.125
+   ],
+   "monte": true,
+   "note": "sommet du pont"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    -14.0,
+    -0.6,
+    1.4
+   ],
+   "monte": true,
+   "note": "pont de pierre"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    -30.52,
+    -0.42,
+    -1.3
+   ],
+   "monte": true,
+   "note": "planches du marais"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    -30.52,
+    -0.42,
+    6.7
+   ],
+   "monte": true,
+   "note": "planches du marais"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    -19.04,
+    0.0,
+    -19.681
+   ],
+   "monte": true,
+   "note": "derrière la clôture"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    21.0,
+    0.0,
+    -17.161
+   ],
+   "monte": true,
+   "note": "derrière la clôture"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    -34.5,
+    0.0,
+    -24.5
+   ],
+   "monte": true,
+   "note": "coin"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    34.847,
+    0.0,
+    -22.53
+   ],
+   "monte": true,
+   "note": "coin"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    34.5,
+    0.0,
+    24.5
+   ],
+   "monte": true,
+   "note": "coin"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    -34.847,
+    0.0,
+    22.53
+   ],
+   "monte": true,
+   "note": "coin"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    -11.7,
+    0.364,
+    -10.9
+   ],
+   "monte": true,
+   "note": "sommet de la butte"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    26.2,
+    0.0,
+    -6.2
+   ],
+   "monte": true,
+   "note": "plateau de l'azumaya"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    -22.62,
+    0.0,
+    7.56
+   ],
+   "monte": true,
+   "note": "au pied de la tour de pierre"
+  },
+  {
+   "sorte": "Cookie",
+   "joueur": 0,
+   "pos": [
+    14.0,
+    0.0,
+    9.84
+   ],
+   "monte": true,
+   "note": "jardin de gravier"
+  }
+ ],
+ "controle": [
+  -6.3,
+  -0.6,
+  1.4,
+  -15.4,
+  1.1,
+  -11.9
+ ],
+ "vues": [
+  {
+   "nom": "troisieme_personne",
+   "pos": [
+    0.0,
+    2.4,
+    -27.1
+   ],
+   "cible": [
+    0.0,
+    0.5,
+    -19.0
+   ]
+  },
+  {
+   "nom": "ensemble",
+   "pos": [
+    -2,
+    43.4,
+    -56.0
+   ],
+   "cible": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "nom": "pont",
+   "pos": [
+    8.9,
+    2.2,
+    -8.125
+   ],
+   "cible": [
+    2.4,
+    0.6,
+    -2.125
+   ]
+  },
+  {
+   "nom": "nenuphars",
+   "pos": [
+    -7.8,
+    2.2,
+    -6.1
+   ],
+   "cible": [
+    -6.3,
+    -0.3,
+    2.4
+   ]
+  },
+  {
+   "nom": "gravier",
+   "pos": [
+    9.0,
+    3.2,
+    5.54
+   ],
+   "cible": [
+    14.0,
+    0,
+    12.04
+   ]
+  },
+  {
+   "nom": "cerisiers",
+   "pos": [
+    -8.4,
+    2.4,
+    -8.4
+   ],
+   "cible": [
+    -15.4,
+    1.8,
+    -11.9
+   ]
+  },
+  {
+   "nom": "ishibashi",
+   "pos": [
+    -8.5,
+    2.0,
+    -3.1
+   ],
+   "cible": [
+    -14.0,
+    0.1,
+    1.4
+   ]
+  },
+  {
+   "nom": "sekito",
+   "pos": [
+    -13.5,
+    2.0,
+    1.0
+   ],
+   "cible": [
+    -17.3,
+    1.4,
+    5.4
+   ]
+  },
+  {
+   "nom": "kenninji",
+   "pos": [
+    -9.0,
+    1.8,
+    -11.0
+   ],
+   "cible": [
+    -12.6,
+    0.9,
+    -15.8
+   ]
+  },
+  {
+   "nom": "muraille",
+   "pos": [
+    33.5,
+    1.3,
+    -16.0
+   ],
+   "cible": [
+    38.5,
+    2.0,
+    -19.0
+   ]
+  },
+  {
+   "nom": "muraille_toit",
+   "pos": [
+    35.8,
+    4.4,
+    -14.0
+   ],
+   "cible": [
+    38.6,
+    2.9,
+    -17.0
+   ]
+  },
+  {
+   "nom": "marais",
+   "pos": [
+    -25.02,
+    2.6,
+    -8.8
+   ],
+   "cible": [
+    -30.52,
+    0,
+    -0.3
+   ]
+  },
+  {
+   "nom": "azumaya",
+   "pos": [
+    23.3,
+    2.4,
+    -9.2
+   ],
+   "cible": [
+    30.8,
+    1.6,
+    -4.2
+   ]
+  },
+  {
+   "nom": "porte",
+   "pos": [
+    1.0,
+    2.0,
+    -18.4
+   ],
+   "cible": [
+    0.0,
+    2.0,
+    -28.4
+   ]
+  },
+  {
+   "nom": "karikomi",
+   "pos": [
+    -5.0,
+    1.9,
+    12.8
+   ],
+   "cible": [
+    -5.0,
+    0.5,
+    18.0
+   ]
+  }
+ ]
+}

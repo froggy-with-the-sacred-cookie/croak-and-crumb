@@ -24,6 +24,10 @@ namespace Froggy.Objets
         [Tooltip("La couleur de l'objet dans l'affichage provisoire, en attendant son icône.")]
         public Color couleur = Color.white;
 
+        [Tooltip("Le modèle 3D qui attend à sa place dans l'arène, flottant et tournant (8 décembre 2026). Vide : la boîte " +
+                 "mystère de PartieObjets.")]
+        public GameObject modele;
+
         [Header("Tirage")]
         [Tooltip("Sa part dans le tirage d'une boîte mystère : 2 sort deux fois plus souvent que 1. 0 : ne sort jamais. PROVISOIRE.")]
         [Min(0f)] public float poids = 1f;

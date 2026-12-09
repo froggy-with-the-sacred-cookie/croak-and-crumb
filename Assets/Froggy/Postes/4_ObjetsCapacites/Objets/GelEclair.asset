@@ -16,6 +16,7 @@ MonoBehaviour:
   description: "Effet \xE0 \xE9crire dans P4-09."
   icone: {fileID: 0}
   couleur: {r: 0.45, g: 0.85, b: 1, a: 1}
+  modele: {fileID: 8657515573155580872, guid: 3ec2fdf21de04442bb53c94d72dde88a, type: 3}
   poids: 1
   duree: 0
   recharge: 2

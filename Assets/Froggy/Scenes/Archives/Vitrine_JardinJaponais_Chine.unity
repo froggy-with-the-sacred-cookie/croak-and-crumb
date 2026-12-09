@@ -27833,8 +27833,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 36d5199360da1424890f55e3fa6eedba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Froggy.Jardin.ChoixMuraille
-  sceneTemple: Assets/Froggy/Scenes/Vitrine_JardinJaponais_Grande.unity
-  sceneChine: Assets/Froggy/Scenes/Vitrine_JardinJaponais_Chine.unity
+  sceneTemple: Assets/Froggy/Scenes/Archives/Vitrine_JardinJaponais_Grande.unity
+  sceneChine: Assets/Froggy/Scenes/Archives/Vitrine_JardinJaponais_Chine.unity
   estChine: 1
   artisanale: {fileID: 0}
   simple: {fileID: 0}

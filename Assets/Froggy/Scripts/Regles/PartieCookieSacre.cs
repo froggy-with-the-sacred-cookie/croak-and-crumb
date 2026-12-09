@@ -245,7 +245,7 @@ namespace Froggy.Regles
             Transform repere = depart;
             if (repere == null)
             {
-                var trouve = FindObjectsByType<RepereArene>().FirstOrDefault(r => r.sorte == RepereArene.Sorte.Gobelin);
+                var trouve = RepereArene.Actifs(RepereArene.Sorte.Gobelin).FirstOrDefault();
                 if (trouve != null) repere = trouve.transform;
             }
             Vector3 ici = imposee ?? (repere != null ? repere.position

@@ -12,10 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1734c03f8154053bedaf44f98323bb3, type: 3}
   m_Name: SuperCroassement
   m_EditorClassIdentifier: Assembly-CSharp::Froggy.Objets.FicheObjet
-  nom: "Super croassement"
+  nom: Super croassement
   description: "Effet \xE0 \xE9crire dans P4-02."
   icone: {fileID: 0}
   couleur: {r: 1, g: 0.8, b: 0.3, a: 1}
+  modele: {fileID: 4326232980031546171, guid: 752bd8b55964d4b8ea200b63bff2cc31, type: 3}
   poids: 1
   duree: 0
   recharge: 2

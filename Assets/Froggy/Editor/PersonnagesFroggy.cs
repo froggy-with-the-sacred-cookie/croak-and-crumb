@@ -19,7 +19,7 @@ namespace Froggy.Outils
     public static class PersonnagesFroggy
     {
         private const string SceneTemplate = "Assets/Froggy/Joueur/Scenes/Template.unity";
-        public const string SceneTest = "Assets/Froggy/Scenes/Test_Personnages.unity";
+        public const string SceneTest = "Assets/Froggy/Scenes/Archives/Test_Personnages.unity";
 
         // Seuils du mélange, en m/s. PROVISOIRES : à régler en jeu avec les vraies vitesses de Froggy.
         private const float SeuilMarche = 2.5f;

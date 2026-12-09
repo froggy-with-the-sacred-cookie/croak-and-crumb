@@ -36,8 +36,8 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
 - Socle commun (`Assets/Froggy/Scripts/Socle/`) : `Modificateurs` (vitesse et saut de Froggy : chaque poste pose le
   sien, ils se multiplient) et `EvenementsPartie` (cookie ramassé, lâché, objet utilisé, cookie sacré : un poste émet,
   les autres écoutent). Passer par eux plutôt que d'appeler le code d'un autre poste.
-- Scènes de test : une par poste dans `Assets/Froggy/Postes/`, presque vide, qui charge le jardin par-dessus
-  (`DecorDeTest`). À deux sur le même poste : menu **Froggy ▸ Scènes de test ▸ Nouvelle scène perso** (ignorée par
+- Scènes de test : une par poste dans `Assets/Froggy/Postes/`, presque vide, qui charge par-dessus l'arène du jardin
+  (`DecorDeTest`, l'arène choisie par `ChoixArene`). À deux sur le même poste : menu **Froggy ▸ Scènes de test ▸ Nouvelle scène perso** (ignorée par
   Git). Ce qui se partage vit dans un préfabriqué, pas dans une scène.
 - Où ranger un asset : ce qui est à nous vit sous `Assets/Froggy/`, un pack externe sous `Assets/ThirdParty/<pack>/`,
   rien d'autre à la racine d'`Assets/`. La base de la Froggy (`PlayerTemplate`) est dans `Assets/Froggy/Joueur/`
@@ -51,8 +51,8 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   Voir les cookies de loin : `BalisesCookies` s'installe seul en jeu (colonne de lumière dorée au-dessus de chaque
   cookie, icône à l'écran au-delà de 16 m ; chiffres dans `ReglesBalises`) et lit les enfants actifs de
   `PartieCookies` : un cookie y reste un enfant direct. Comparer : menu **Froggy ▸ Balises des cookies**. Un
-  `LineRenderer` en URP : matériau URP en asset (Sprites/Default n'y rend rien) et plus de 2 points (le dégradé ne se
-  lit qu'aux points).
+  `LineRenderer` en URP : plus de 2 points (le dégradé ne se lit qu'aux points) ; Sprites/Default s'y affiche et il est
+  inclus au build (mesuré le 9 décembre 2026, contrairement à ce qu'on avait cru).
 - Déroulement d'une partie (même dossier) : `ReglesPartie` (compte à rebours, durée, gagnant, prolongation, en C# pur)
   et `DeroulementPartie` dans la scène. Le porteur du cookie sacré se donne par `PorteurCookieSacre` ; le début et la
   fin partent en événements du socle (`PartieCommencee`, `PartieFinie`). En fin de partie, « Rejouer » (bouton ou R,
@@ -137,7 +137,10 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   (`GetBindingDisplayString`). Icônes **provisoires, à faire valider** : pack « Input Prompts » 1.5a de Kenney (CC0)
   dans `Interface/Resources/Touches`, importées en sprites par `ImportIconesTouches` ; `IconesTouches.Actives = false`
   remet le texte.
-- Partie complète : `Assets/Froggy/Scenes/Partie_JardinJaponais.unity`, lancée par « Solo » (avec 3 bots). Comme une
+- Partie complète : `Assets/Froggy/Scenes/Partie_JardinJaponais.unity`, lancée par « Solo » (avec 3 bots).
+  Play sur cette scène démarre au menu, comme le jeu (`DemarrerAuMenu`, à décocher dans **Froggy ▸ Partie complète :
+  démarrer au menu**) ; **F5** la joue directement. Le build ne contient que Menu, cette scène et l'arène ; les
+  scènes d'avant (petite vitrine, vitrines agrandies, ancien test réseau) sont dans `Scenes/Archives/`. Comme une
   scène de test, elle charge le jardin par-dessus (`DecorDeTest`) et assemble tous les systèmes avec leurs vrais
   réglages (3 min, météo du jardin). **Un nouveau système de jeu s'y ajoute aussi**, pas seulement dans la scène de test
   de son poste, sans ses outils `Essai…`. Ses repères sont provisoires : à placer au Bâtisseur. En ligne, le salon charge

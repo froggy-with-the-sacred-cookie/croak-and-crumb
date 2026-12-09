@@ -166,6 +166,7 @@ MonoBehaviour:
   sorte: 2
   joueur: 1
   parties: 7
+  deLArene: 0
 --- !u!1 &148704138
 GameObject:
   m_ObjectHideFlags: 0
@@ -306,6 +307,7 @@ MonoBehaviour:
   sorte: 1
   joueur: 1
   parties: 7
+  deLArene: 0
 --- !u!1 &472841248
 GameObject:
   m_ObjectHideFlags: 0
@@ -400,6 +402,7 @@ MonoBehaviour:
   sorte: 1
   joueur: 1
   parties: 7
+  deLArene: 0
 --- !u!1 &608513902
 GameObject:
   m_ObjectHideFlags: 0
@@ -533,6 +536,7 @@ MonoBehaviour:
   sorte: 0
   joueur: 1
   parties: 7
+  deLArene: 0
 --- !u!1 &812917257
 GameObject:
   m_ObjectHideFlags: 0
@@ -626,6 +630,7 @@ MonoBehaviour:
   sorte: 1
   joueur: 1
   parties: 7
+  deLArene: 0
 --- !u!1 &848142047
 GameObject:
   m_ObjectHideFlags: 0
@@ -673,6 +678,7 @@ MonoBehaviour:
   sorte: 3
   joueur: 1
   parties: 7
+  deLArene: 0
 --- !u!1 &928509840
 GameObject:
   m_ObjectHideFlags: 0
@@ -770,6 +776,7 @@ MonoBehaviour:
   sorte: 0
   joueur: 4
   parties: 7
+  deLArene: 0
 --- !u!1 &1307769194
 GameObject:
   m_ObjectHideFlags: 0
@@ -817,6 +824,7 @@ MonoBehaviour:
   sorte: 0
   joueur: 2
   parties: 7
+  deLArene: 0
 --- !u!1 &1388223058
 GameObject:
   m_ObjectHideFlags: 0
@@ -956,6 +964,7 @@ MonoBehaviour:
   sorte: 0
   joueur: 3
   parties: 7
+  deLArene: 0
 --- !u!1 &1726135381
 GameObject:
   m_ObjectHideFlags: 0
@@ -1092,6 +1101,7 @@ MonoBehaviour:
   sorte: 2
   joueur: 1
   parties: 7
+  deLArene: 0
 --- !u!1 &1923147946
 GameObject:
   m_ObjectHideFlags: 0
@@ -1121,7 +1131,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6f9fd41fc8a6cf4caa60d6751f00e95, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Froggy.Socle.DecorDeTest
-  decor: Assets/Froggy/Scenes/Vitrine_JardinJaponais.unity
+  decor: Assets/Froggy/Scenes/Vitrine_JardinJaponais_Arene.unity
+  areneDeLaPartie: 1
 --- !u!4 &1923147948
 Transform:
   m_ObjectHideFlags: 0
@@ -1271,6 +1282,7 @@ MonoBehaviour:
   sorte: 1
   joueur: 1
   parties: 7
+  deLArene: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

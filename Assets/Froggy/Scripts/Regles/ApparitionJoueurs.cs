@@ -92,7 +92,7 @@ namespace Froggy.Regles
         private void QuandUneSceneArrive(Scene scene, LoadSceneMode mode) => aDemarrer = true;
 
         /// <summary>(Re)lance avec les repères « Apparition d'un joueur » et « Centre » des scènes chargées.</summary>
-        public void Demarrer() => Demarrer(FindObjectsByType<RepereArene>());
+        public void Demarrer() => Demarrer(RepereArene.Actifs());
 
         private List<RepereArene> derniersReperes = new List<RepereArene>();
 
@@ -215,6 +215,9 @@ namespace Froggy.Regles
         {
             if (porteur == null) return;
             porteur.transform.SetPositionAndRotation(position, rotation);
+            // la caméra du joueur de cette machine tourne avec elle : sinon elle la ramène à son ancien cap
+            var camera = porteur.GetComponentInChildren<Froggy.Cameras.CameraOrbitale>(true);
+            if (camera != null) camera.Orienter(rotation.eulerAngles.y);
             var corps = porteur.GetComponent<Rigidbody>();
             if (corps == null) return;
             corps.position = position;
