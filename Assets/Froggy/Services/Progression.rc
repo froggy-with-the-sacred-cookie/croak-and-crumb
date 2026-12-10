@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ugs-config-schemas.unity3d.com/v1/remote-config.schema.json",
+  "entries": {
+    "xp_par_niveau": [300, 450, 600, 700, 800, 900, 1000, 1100, 1150],
+    "xp_partie_finie": 50,
+    "xp_bonus_place": [50, 25, 10, 0],
+    "xp_premiere_victoire": 100,
+    "cookies_par_cookie_gagne": 1,
+    "cookies_partie_finie": 5,
+    "cookies_victoire": 10,
+    "cookies_premiere_victoire": 50,
+    "prix_espece": 2000,
+    "gains_contre_bots": 1.0,
+    "quetes_par_jour": 1,
+    "quetes_jour_max": 3,
+    "heure_remise_utc": 4,
+    "duree_min_partie_s": 90,
+    "cookies_max_par_partie": 40,
+    "sacres_max_par_partie": 6,
+    "quetes_bienvenue": [
+      { "id": "bienvenue_premiere_partie", "genre": "parties", "objectif": 1, "recompense": 300, "texte": "Joue ta première partie" },
+      { "id": "bienvenue_parties", "genre": "parties", "objectif": 5, "recompense": 300, "texte": "Joue {n} parties" },
+      { "id": "bienvenue_victoire", "genre": "victoires", "objectif": 1, "recompense": 300, "texte": "Gagne une partie" },
+      { "id": "bienvenue_sacre", "genre": "sacres", "objectif": 1, "recompense": 300, "texte": "Attrape un cookie sacré" },
+      { "id": "bienvenue_2v2", "genre": "parties", "objectif": 1, "recompense": 300, "mode": "DeuxContreDeux", "texte": "Joue une partie en 2v2" }
+    ],
+    "quetes_jour": [
+      { "id": "jour_parties", "genre": "parties", "objectif": 3, "recompense": 50, "texte": "Joue {n} parties" },
+      { "id": "jour_victoire", "genre": "victoires", "objectif": 1, "recompense": 75, "texte": "Gagne une partie" },
+      { "id": "jour_podiums", "genre": "podiums", "objectif": 3, "recompense": 60, "texte": "Finis {n} fois dans les deux premiers" },
+      { "id": "jour_cookies", "genre": "cookies", "objectif": 20, "recompense": 50, "texte": "Gagne {n} cookies" },
+      { "id": "jour_sacre", "genre": "sacres", "objectif": 1, "recompense": 60, "texte": "Attrape un cookie sacré" },
+      { "id": "jour_parties_2v2", "genre": "parties", "objectif": 2, "recompense": 50, "mode": "DeuxContreDeux", "texte": "Joue {n} parties en 2v2" },
+      { "id": "jour_victoire_2v2", "genre": "victoires", "objectif": 1, "recompense": 75, "mode": "DeuxContreDeux", "texte": "Gagne une partie en 2v2" },
+      { "id": "jour_parties_espece", "genre": "parties", "objectif": 2, "recompense": 50, "espece": "*", "texte": "Joue {n} parties en {espece}" },
+      { "id": "jour_victoire_espece", "genre": "victoires", "objectif": 1, "recompense": 75, "espece": "*", "texte": "Gagne une partie en {espece}" }
+    ],
+    "quetes_semaine": [
+      { "id": "semaine_victoires", "genre": "victoires", "objectif": 7, "recompense": 300, "texte": "Gagne {n} parties" },
+      { "id": "semaine_sacres", "genre": "sacres", "objectif": 5, "recompense": 300, "texte": "Attrape {n} cookies sacrés" },
+      { "id": "semaine_parties", "genre": "parties", "objectif": 15, "recompense": 300, "texte": "Joue {n} parties" }
+    ]
+  },
+  "types": {
+    "gains_contre_bots": "FLOAT"
+  }
+}
