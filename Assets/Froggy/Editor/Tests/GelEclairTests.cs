@@ -27,6 +27,7 @@ namespace Froggy.Outils.Tests
         {
             if (scene.IsValid()) EditorSceneManager.ClosePreviewScene(scene);
             Object.DestroyImmediate(reglages);
+            ReglesEquipes.Actuelles = null;
         }
 
         private static List<(int, Vector3, bool)> Cibles(params (int, Vector3, bool)[] c) => new List<(int, Vector3, bool)>(c);
@@ -115,6 +116,41 @@ namespace Froggy.Outils.Tests
             for (int i = 0; i < 40; i++) effet.Pas(0.02f);
             Assert.That(effet.EstGele(cible.gameObject), Is.False, "caché derrière le mur");
             Assert.That(effet.ProjectilesEnVol, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void LeGelTraverseUnAllie()
+        {
+            ReglesEquipes.Actuelles = ReglesEquipes.Former(ModeDeJeu.DeuxContreDeux);
+            scene = EditorSceneManager.NewPreviewScene();
+            var tireur = Objet("Tireur 1", Vector3.zero).AddComponent<PorteurCookies>();
+            var allie = Objet("Allié 2", new Vector3(0f, 0f, 2f)).AddComponent<PorteurCookies>();
+            var adversaire = Objet("Adversaire 3", new Vector3(0f, 0f, 4f)).AddComponent<PorteurCookies>();
+            tireur.Numeroter(1);
+            allie.Numeroter(2);
+            adversaire.Numeroter(3);
+            var effet = Objet("Effet", Vector3.zero).AddComponent<EffetGelEclair>();
+            effet.Regler(reglages, new[] { tireur.gameObject, allie.gameObject, adversaire.gameObject });
+
+            effet.Tirer(tireur.gameObject);
+            for (int i = 0; i < 20; i++) effet.Pas(0.02f);   // 6,4 m
+            Assert.That(effet.EstGele(allie.gameObject), Is.False, "le projectile traverse l'allié");
+            Assert.That(effet.EstGele(adversaire.gameObject), Is.True, "et gèle l'adversaire derrière lui");
+        }
+
+        [Test]
+        public void UnMannequinSansNumeroResteUneCible()   // point à surveiller 3 : un numéro 0 n'est l'allié de personne
+        {
+            ReglesEquipes.Actuelles = ReglesEquipes.Former(ModeDeJeu.DeuxContreDeux);
+            scene = EditorSceneManager.NewPreviewScene();
+            var tireur = Objet("Tireur sans numéro", Vector3.zero);
+            var mannequin = Objet("Mannequin", new Vector3(0f, 0f, 3f));
+            var effet = Objet("Effet", Vector3.zero).AddComponent<EffetGelEclair>();
+            effet.Regler(reglages, new[] { tireur, mannequin });
+
+            effet.Tirer(tireur);
+            for (int i = 0; i < 20; i++) effet.Pas(0.02f);
+            Assert.That(effet.EstGele(mannequin), Is.True);
         }
 
         // un tireur à l'origine tourné vers +z, une cible à « distance » devant, dans une scène physique à part

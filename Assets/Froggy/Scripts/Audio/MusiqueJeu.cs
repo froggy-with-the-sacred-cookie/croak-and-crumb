@@ -185,6 +185,7 @@ namespace Froggy.Audio
                 PartieConnue = deroulement != null && deroulement.Regles != null,
                 Gagnant = ReglesPartie.Personne,
                 Local = ReglesPartie.Personne,
+                Equipes = ReglesEquipes.Actuelles,   // 2v2 : l'allié du gagnant entend la victoire
             };
             if (!p.PartieConnue) return p;
             ReglesPartie r = deroulement.Regles;

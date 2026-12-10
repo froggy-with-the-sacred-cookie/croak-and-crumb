@@ -6,6 +6,7 @@ using FishNet.Managing;
 using FishNet.Managing.Scened;
 using FishNet.Object;
 using FishNet.Transporting;
+using Froggy.Especes;
 using Froggy.Socle;
 using UnityEngine;
 
@@ -19,7 +20,7 @@ namespace Froggy.Reseau
     ///   salon.Change += Rafraichir;                // tout changement : joueurs, prêt, phase, connexion
     ///   salon.Erreur += AfficherMessage;           // « Aucun salon KRBF trouvé », « Salon plein »…
     ///   salon.Creer();  salon.Rejoindre("krbf");   salon.Quitter();
-    ///   salon.SeDirePret(true);  salon.CouleurSuivante();  salon.Lancer();  salon.RevenirAuSalon();
+    ///   salon.SeDirePret(true);  salon.CouleurSuivante();  salon.ChoisirEspece(e);  salon.Lancer();  salon.RevenirAuSalon();
     ///   salon.Code, salon.Membres, salon.Moi, salon.EstHote, salon.PeutLancer, salon.Phase, salon.Couleur(i)
     ///
     /// L'hôte décide de tout (EtatSalon) ; chacun en reçoit une copie (SalonReseau). Au lancement, la scène de partie
@@ -174,6 +175,19 @@ namespace Froggy.Reseau
             return false;
         }
 
+        /// <summary>Espèce d'un joueur d'après son identifiant FishNet ; faux s'il n'est pas dans le salon.</summary>
+        public bool EspeceDe(int clientId, out Espece espece)
+        {
+            foreach (MembreSalon m in Membres)
+            {
+                if (m.ClientId != clientId) continue;
+                espece = m.Espece;
+                return true;
+            }
+            espece = Espece.Froggy;
+            return false;
+        }
+
         // ---------------------------------------------------------------- Actions (tout le monde)
 
         /// <summary>
@@ -242,6 +256,9 @@ namespace Froggy.Reseau
                 return;
             }
         }
+
+        /// <summary>Change d'espèce (écran « Choisis ta grenouille ») ; plusieurs joueurs peuvent prendre la même.</summary>
+        public void ChoisirEspece(Espece espece) => SalonReseau.Actuel?.DemanderEspece(espece);
 
         /// <summary>Hôte seulement : lance la partie pour tous (si PeutLancer).</summary>
         public void Lancer() => SalonReseau.Actuel?.DemanderLancement();
@@ -470,6 +487,11 @@ namespace Froggy.Reseau
         internal void QuandCouleur(NetworkConnection qui, int couleur)
         {
             if (qui != null && etat.ChoisirCouleur(qui.ClientId, couleur)) Publier();
+        }
+
+        internal void QuandEspece(NetworkConnection qui, Espece espece)
+        {
+            if (qui != null && etat.ChoisirEspece(qui.ClientId, espece)) Publier();
         }
 
         internal void QuandLancement(NetworkConnection qui)

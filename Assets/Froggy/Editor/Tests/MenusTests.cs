@@ -289,5 +289,32 @@ namespace Froggy.Outils.Tests
             }
             Assert.That(fautifs, Is.Empty, "posent leur propre EventSystem : passer par SaisieInterface.Assurer()");
         }
+
+        // ---------------------------------------------------------------- Solo : le choix du mode
+
+        [Test]
+        public void LEcranSoloChoisitLeModeEtLance()
+        {
+            var parent = new UnityEngine.GameObject("Parent", typeof(UnityEngine.RectTransform));
+            System.Action avant = EcranSolo.Lanceur;
+            bool lance = false;
+            EcranSolo.Lanceur = () => lance = true;
+            try
+            {
+                var ecran = EcranMenu.Creer<EcranSolo>("Solo", parent.transform, null, new FabriqueMenu(null));
+                Assert.That(ecran.PremierFocus, Is.Not.Null);
+                ecran.Choisir(Froggy.Regles.ModeDeJeu.DeuxContreDeux);
+                Assert.That(ecran.Selection, Is.EqualTo(Froggy.Regles.ModeDeJeu.DeuxContreDeux));
+                ecran.Jouer();
+                Assert.That(lance, Is.True);
+                Assert.That(Froggy.Regles.Modes.Choisi, Is.EqualTo(Froggy.Regles.ModeDeJeu.DeuxContreDeux));
+            }
+            finally
+            {
+                EcranSolo.Lanceur = avant;
+                Froggy.Regles.Modes.Oublier();
+                UnityEngine.Object.DestroyImmediate(parent);
+            }
+        }
     }
 }

@@ -119,6 +119,7 @@ namespace Froggy.Bots
                 foreach (var p in partie.Porteurs)
                 {
                     if (p == null || p == moi || !p.isActiveAndEnabled) continue;
+                    if (moi != null && !ReglesBot.EstRival(moi.Joueur, p.Joueur, ReglesEquipes.Actuelles)) continue;   // 2v2 : pas son allié
                     s.rivaux.Add(new RivalVu
                     {
                         joueur = p.Joueur, position = p.transform.position, cookies = p.Nombre, intouchable = p.Intouchable,

@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Froggy.Arene;
 using Froggy.Deplacement;
+using Froggy.Especes;
 using Froggy.Objets;
+using Froggy.Personnages;
 using Froggy.Regles;
 using UnityEngine;
 using UnityEngine.AI;
@@ -15,7 +17,7 @@ namespace Froggy.Bots
     /// Remplit une partie avec des bots (P3-05), sans réseau. Dès que la Froggy du joueur est là (elle arrive avec le
     /// décor), il en fait « nombreDeBots » copies, leur retire ce qui ne sert qu'à un humain (caméra, PlayerInput) et
     /// leur donne un CerveauBot ; puis il relance la partie (cookies, objets, apparitions) pour qu'elle les compte comme
-    /// des joueurs. Posez assez de repères « Apparition d'un joueur » (Bâtisseur) : un par joueur, bots compris.
+    /// des joueurs. Chaque bot tire son espèce au hasard (choix de Florent du 9 décembre 2026). Posez assez de repères « Apparition d'un joueur » (Bâtisseur) : un par joueur, bots compris.
     /// Il construit aussi la NavMesh, la carte des endroits où l'on marche, à partir des colliders du décor chargé : les
     /// bots y trouvent leur chemin. Elle est faite au lancement, rien n'est enregistré dans la scène du décor.
     /// Les bots du salon en ligne viendront dans une autre carte (l'hôte les fera tourner).
@@ -37,9 +39,16 @@ namespace Froggy.Bots
         [SerializeField] private float marche = 0.4f;
 
         private readonly List<CerveauBot> bots = new List<CerveauBot>();
+        private readonly System.Random hasardEspeces = new System.Random();
         private NavMeshDataInstance carte;
 
         public IReadOnlyList<CerveauBot> Bots => bots;
+
+        /// <summary>
+        /// Les bots à créer : ceux du mode choisi au menu (1v1 : 1, 3 joueurs : 2, 2v2 et 4 joueurs : 3), sinon le réglage
+        /// de la scène (« nombreDeBots »).
+        /// </summary>
+        public int BotsVoulus => Modes.Choisi.HasValue ? Modes.BotsEnSolo(Modes.Choisi.Value) : nombreDeBots;
 
         private void OnEnable() => SceneManager.sceneLoaded += QuandUneSceneArrive;
 
@@ -51,7 +60,7 @@ namespace Froggy.Bots
 
         private void Start() => Peupler();
         private void QuandUneSceneArrive(Scene scene, LoadSceneMode mode) => Peupler();
-        private void FixedUpdate() { if (bots.Count < nombreDeBots) Peupler(); }
+        private void FixedUpdate() { if (bots.Count < BotsVoulus) Peupler(); }
 
         /// <summary>Le joueur humain : la Froggy qui a un PlayerInput allumé.</summary>
         public static DeplacementWow Humain() =>
@@ -65,13 +74,13 @@ namespace Froggy.Bots
         public void Peupler()
         {
             bots.RemoveAll(b => b == null);
-            if (bots.Count >= nombreDeBots) return;
+            if (bots.Count >= BotsVoulus) return;
             var humain = Humain();
             if (humain == null) return;   // le décor n'est pas encore là
 
             var reperes = RepereArene.Actifs(RepereArene.Sorte.Joueur)
                 .OrderBy(r => r.joueur).Select(r => r.transform.position).ToList();
-            while (bots.Count < nombreDeBots)
+            while (bots.Count < BotsVoulus)
             {
                 int n = bots.Count + 1;
                 Vector3 place = n < reperes.Count ? reperes[n] + Vector3.up * 0.6f : humain.transform.position + Vector3.right * 2f * n;
@@ -124,6 +133,8 @@ namespace Froggy.Bots
             foreach (var c in bot.GetComponents<PorteurObjet>()) DestroyImmediate(c);
 
             bot.GetComponent<DeplacementWow>().enabled = true;
+            var apparence = bot.GetComponent<FroggyApparence>();
+            if (apparence != null) apparence.Espece = ContenuEspeces.AuHasard(hasardEspeces);
             var cerveau = bot.AddComponent<CerveauBot>();
             cerveau.Regler(reglages, numero * 7919);
 

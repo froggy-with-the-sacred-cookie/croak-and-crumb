@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
+using Froggy.Especes;
 
 namespace Froggy.Reseau
 {
     /// <summary>
     /// Le salon tel que tout le monde le voit (P2-03) : code, phase et joueurs, recopiés de l'hôte vers chacun.
     /// Apparu par l'hôte à l'ouverture du salon, global (il survit au chargement de la partie).
-    /// Les demandes (prêt, couleur, lancer, revenir) remontent à l'hôte, qui décide dans Salon.
+    /// Les demandes (prêt, couleur, espèce, lancer, revenir) remontent à l'hôte, qui décide dans Salon.
     /// Ne pas l'utiliser directement depuis un écran : passer par Salon.
     /// </summary>
     public class SalonReseau : NetworkBehaviour
@@ -74,6 +75,9 @@ namespace Froggy.Reseau
 
         [ServerRpc(RequireOwnership = false)]
         public void DemanderCouleur(int couleur, NetworkConnection appelant = null) => Salon.Serveur?.QuandCouleur(appelant, couleur);
+
+        [ServerRpc(RequireOwnership = false)]
+        public void DemanderEspece(Espece espece, NetworkConnection appelant = null) => Salon.Serveur?.QuandEspece(appelant, espece);
 
         [ServerRpc(RequireOwnership = false)]
         public void DemanderLancement(NetworkConnection appelant = null) => Salon.Serveur?.QuandLancement(appelant);

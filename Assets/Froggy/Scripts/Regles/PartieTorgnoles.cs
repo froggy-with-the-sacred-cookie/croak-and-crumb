@@ -124,7 +124,8 @@ namespace Froggy.Regles
 
             autres.Clear();
             foreach (var p in partie.Porteurs)
-                if (p != null && p != frappeur && p.isActiveAndEnabled) autres.Add((p.Joueur, p.transform.position));
+                if (p != null && p != frappeur && p.isActiveAndEnabled && !PorteurCookies.Allies(frappeur, p))   // 2v2 : pas entre alliés
+                    autres.Add((p.Joueur, p.transform.position));
             Transform t = frappeur.transform;
             if (!Regles.Frapper(frappeur.Joueur, t.position, t.forward, autres, out int numero))
             {
