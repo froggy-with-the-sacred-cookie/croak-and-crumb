@@ -41,6 +41,8 @@ namespace Froggy.Interface
         private EcranSalleAttente ecranSalle;
         private EcranEspeces ecranEspeces;
         private EcranSolo ecranSolo;
+        private EcranQuetes ecranQuetes;
+        private EnTeteProgression enTete;
         private Ecran ecran = Ecran.Accueil;
 
         /// <summary>L'écran affiché.</summary>
@@ -120,6 +122,7 @@ namespace Froggy.Interface
         {
             Modes.Oublier();   // retour d'une partie solo (la scène Menu est rechargée) : rien n'est choisi
             Afficher(Ecran.Accueil);
+            _ = Progression.ProfilJoueur.Rafraichir();   // le niveau, les cookies et les quêtes (hors ligne : null)
         }
 
         /// <summary>
@@ -138,6 +141,7 @@ namespace Froggy.Interface
                     Modes.Oublier();   // le mode du Solo ne survit pas au retour du menu (MODES-MATCHMAKING, point 1)
                     CacherPanneauProvisoire();   // au retour d'une partie solo, le salon de la scène Menu est neuf
                     Afficher(ecran);
+                    _ = Progression.ProfilJoueur.Rafraichir();   // au retour d'une partie : ce qu'elle a rapporté
                     if (ambiance.clip != null && !ambiance.isPlaying) ambiance.Play();
                     EcranChargement.Cacher();
                 }
@@ -202,6 +206,8 @@ namespace Froggy.Interface
             if (ecranSalle != null) ecranSalle.gameObject.SetActive(cible == Ecran.SalleAttente);
             if (ecranEspeces != null) ecranEspeces.gameObject.SetActive(cible == Ecran.Especes);
             if (ecranSolo != null) ecranSolo.gameObject.SetActive(cible == Ecran.Solo);
+            if (ecranQuetes != null) ecranQuetes.gameObject.SetActive(cible == Ecran.Quetes);
+            if (enTete != null) enTete.gameObject.SetActive(cible == Ecran.Accueil);
 
             EcranMenu actuel = Actuel();
             Selectionner(actuel != null ? actuel.PremierFocus : etang != null ? etang.Rejoindre : null);
@@ -214,6 +220,7 @@ namespace Froggy.Interface
             Ecran.SalleAttente => ecranSalle,
             Ecran.Especes => ecranEspeces,
             Ecran.Solo => ecranSolo,
+            Ecran.Quetes => ecranQuetes,
             _ => null
         };
 
@@ -254,6 +261,9 @@ namespace Froggy.Interface
             ecranSalle = EcranMenu.Creer<EcranSalleAttente>("Écran - Salle d'attente", parent, this, fabrique);
             ecranEspeces = EcranMenu.Creer<EcranEspeces>("Écran - Espèces", parent, this, fabrique);
             ecranSolo = EcranMenu.Creer<EcranSolo>("Écran - Solo", parent, this, fabrique);
+            ecranQuetes = EcranMenu.Creer<EcranQuetes>("Écran - Quêtes", parent, this, fabrique);
+            // l'en-tête de la progression, au-dessus du tableau du jardin (variante A) ou au milieu
+            enTete = EnTeteProgression.Creer(parent, fabrique, () => Afficher(Ecran.Quetes), tableau != null ? .69f : .5f);
         }
 
         private void ConstruireInterface()
