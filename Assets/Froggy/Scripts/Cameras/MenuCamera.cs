@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using Froggy.Progression;
+using Froggy.Reseau;
 using Froggy.Template;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -16,7 +19,9 @@ namespace Froggy.Cameras
     /// du jardin), le menu propose aussi de changer le contour de l'arène ; si le joueur a un FroggyApparence, de changer
     /// de Froggy (B, Kawaii, P… ou la forme provisoire) et, juste dessous, de jouer chacun de ses gestes (victoire,
     /// torgnole, croassement, nage…) ; si elle a une VoltigeSakura, d'allumer et d'éteindre les deux versions des pétales
-    /// de sakura. Le menu défile quand il dépasse la vue.
+    /// de sakura. Le menu défile quand il dépasse la vue. Section « Progression » : les espèces libres pour la session et,
+    /// dans l'environnement de développement, les outils d'essai du profil (cookies, remise à zéro, jour et semaine
+    /// suivants), qui passent par le serveur (ServiceProgression.OutilsDev).
     /// </summary>
     public class MenuCamera : MonoBehaviour
     {
@@ -35,6 +40,18 @@ namespace Froggy.Cameras
         /// <summary>Le menu est ouvert : la caméra et le déplacement ignorent la souris.</summary>
         public static bool Ouvert { get; private set; }
 
+        /// <summary>Les outils d'essai de la progression : libellé, action du serveur (ServiceProgression.OutilsDev), valeur.</summary>
+        public static readonly (string Libelle, string Action, int Valeur)[] OutilsProgression =
+        {
+            ("+2000 cookies", "cookies", 2000),
+            ("Profil à zéro", "zero", 0),
+            ("Jour suivant", "jour", 0),
+            ("Semaine suivante", "semaine", 0),
+        };
+
+        /// <summary>Les outils qui écrivent dans le profil ne se montrent qu'en développement : le serveur refuse ailleurs.</summary>
+        public static bool OutilsProgressionVisibles(string environnement) => environnement == ServicesFroggy.Developpement;
+
         [SerializeField] private Key touche = Key.Backquote;
         // les caractères de la touche au-dessus de Tab selon le clavier, en plus de la touche ci-dessus
         [SerializeField] private string caracteres = "²@";
@@ -51,6 +68,8 @@ namespace Froggy.Cameras
         private Keyboard ecoute;
         private bool tape;
         private float derniereBascule = -1f;
+        [System.NonSerialized] private bool outilEnCours;
+        [System.NonSerialized] private string messageOutil = "";
 
         private void Awake()
         {
@@ -146,7 +165,7 @@ namespace Froggy.Cameras
             // boutons entre la mise en page et le dessin (IMGUI l'exige)
             var gestes = apparence != null ? apparence.Gestes : null;
             int rangees = gestes != null && gestes.Count > 0 ? Mathf.CeilToInt(gestes.Count / 3f) + 2 : 0;
-            float hauteur = 585f +(contour != null ? 160f : 0f) + (voltige != null ? 120f : 0f) + (objets != null ? 110f : 0f)
+            float hauteur = 585f + 150f +(contour != null ? 160f : 0f) + (voltige != null ? 120f : 0f) + (objets != null ? 110f : 0f)
                             + (apparence != null ? 70f + 22f * nomsFroggy.Length + 26f * rangees : 0f);
             // fenêtre plus basse que le menu (#99) : le cadre s'arrête au bas de l'écran et son contenu défile, à la
             // molette ou à la barre. Menu ouvert, la caméra ne lit plus la molette : pas de zoom en même temps.
@@ -191,6 +210,7 @@ namespace Froggy.Cameras
                 if (boucle != voltige.Boucle) voltige.Boucle = boucle;
             }
             if (objets != null) Objets();
+            Progression();
             if (apparence != null)
             {
                 GUILayout.Space(12f);
@@ -225,6 +245,41 @@ namespace Froggy.Cameras
             if (pouce != objets.CoupDePouce) objets.CoupDePouce = pouce;
             if (objets.CoupDePouce && !objets.BoitesMystere)
                 GUILayout.Label("Le coup de pouce n'agit que sur les boîtes mystère.");
+        }
+
+        /// <summary>
+        /// La progression (PROGRESSION.md, section 8) : les espèces libres pour la session (n'écrit rien), et en
+        /// développement les outils d'essai du profil. Toujours les mêmes contrôles d'une passe à l'autre (IMGUI l'exige) :
+        /// la réponse du serveur arrive entre deux passes.
+        /// </summary>
+        private void Progression()
+        {
+            GUILayout.Space(12f);
+            GUILayout.Label("Progression");
+            bool libres = GUILayout.Toggle(VersionProgression.EspecesLibresSession, " Espèces libres (session)");
+            if (libres != VersionProgression.EspecesLibresSession) VersionProgression.EspecesLibresSession = libres;
+            if (!OutilsProgressionVisibles(ServicesFroggy.Environnement)) return;
+
+            Profil p = ProfilJoueur.Actuel?.Profil;
+            GUILayout.Label(p != null ? $"Niveau {p.Niveau} · {p.Cookies} cookies" : "Pas de profil lu (hors ligne ?)");
+            for (int i = 0; i < OutilsProgression.Length; i += 2)
+            {
+                GUILayout.BeginHorizontal();
+                for (int j = i; j < Mathf.Min(i + 2, OutilsProgression.Length); j++)
+                    if (GUILayout.Button(OutilsProgression[j].Libelle, GUILayout.Width(180f)) && !outilEnCours)
+                        _ = Outil(OutilsProgression[j].Action, OutilsProgression[j].Valeur);
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Label(outilEnCours ? "Le serveur répond…" : messageOutil);
+        }
+
+        private async Task Outil(string action, int valeur)
+        {
+            outilEnCours = true;
+            ReponseProfil r = await ClientProgression.OutilsDev(action, valeur);
+            outilEnCours = false;
+            messageOutil = r == null ? "Hors ligne : le serveur n'a pas répondu" : r.Erreur ?? "Fait";
+            ProfilJoueur.Recevoir(r);
         }
 
         /// <summary>Les gestes du Froggy affiché (torgnole, croassement, nage…), un bouton chacun, sous son nom.</summary>

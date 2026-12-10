@@ -1,5 +1,6 @@
 using System.Collections;
 using Froggy.Especes;
+using Froggy.Progression;
 using Froggy.Reseau;
 using UnityEngine;
 using UnityEngine.UI;
@@ -159,6 +160,8 @@ namespace Froggy.Interface
             FabriqueMenu.Libeller(principal, ContenuSalle.BoutonPrincipal(abonne.EstHote, pret, phase));
             bool enSalon = phase == PhaseSalon.Salon;
             // l'espèce choisie avant d'entrer (ou à l'écran des espèces) est celle de ce joueur : l'hôte la reçoit
+            // une espèce verrouillée (pas débloquée, ou plus libre) ne part pas : on revient à Froggy
+            if (!AccesEspeces.Possede(ChoixEspece.Locale)) ChoixEspece.Locale = Espece.Froggy;
             if (enSalon && moi.HasValue && moi.Value.Espece != ChoixEspece.Locale) abonne.ChoisirEspece(ChoixEspece.Locale);
             FabriqueMenu.Activer(principal, enSalon && moi.HasValue && (!abonne.EstHote || abonne.PeutLancer));
             FabriqueMenu.Activer(couleur, enSalon && moi.HasValue);

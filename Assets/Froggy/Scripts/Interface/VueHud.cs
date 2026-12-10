@@ -31,6 +31,12 @@ namespace Froggy.Interface
         // la sortie de l'écran de fin : retour au menu (solo) ou quitter la partie (en ligne)
         public System.Action RetourMenu;
         public string LibelleRetour = MenuPause.LibelleQuitter(true);
+
+        // la progression (PROGRESSION.md, section 5) : ce que la partie a rapporté ; GainsSuivis faux (personne ne suit la
+        // partie, scène d'essai) : pas de panneau des gains
+        public bool GainsSuivis;
+        public Progression.EtatGains Gains;
+        public Progression.GainsPartie GainsRecus;
     }
 
     /// <summary>
@@ -106,6 +112,32 @@ namespace Froggy.Interface
         private Bouton dash, torgnole, objet;
         private RectTransform finPanneau, finBouton, finMenu, finTrait;
         private Text finMenuTexte;
+        private Text finGains;
+        // le panneau des gains : toujours ses rangées entières, pour que rien ne bouge quand la réponse arrive
+        private const int RangeesGains = 4;
+        private const float LigneGains = 34f;
+        // la barre d'XP au-dessus des gains (PROGRESSION.md, section 5) : sa place est gardée même cachée
+        private const float HauteurXp = 44f, LargeurXp = 440f;
+        private RectTransform finXp, finXpPlein;
+        private Text finNiveau, finXpTexte;
+        private MonteeXp montee;
+        private Progression.GainsPartie monteeDe;
+        private float monteeDepuis, niveauPop = -9f;
+        private int niveauVu;
+        private readonly List<EvenementXp> evenementsXp = new List<EvenementXp>();
+
+        /// <summary>L'horloge de l'écran de fin (temps réel) ; les tests la remplacent.</summary>
+        public static System.Func<float> Temps = () => Time.unscaledTime;
+
+        /// <summary>La barre d'XP part, passe un niveau, s'arrête : la musique (MusiqueJeu) l'écoute.</summary>
+        public static event System.Action<EvenementXp> Xp;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Reinitialiser()
+        {
+            Xp = null;
+            Temps = () => Time.unscaledTime;
+        }
         private readonly List<RectTransform> finTirets = new List<RectTransform>();
         private readonly List<Carte> podium = new List<Carte>();
         private Carte quatrieme, tonRang;
@@ -138,6 +170,12 @@ namespace Froggy.Interface
         /// <summary>Écran de fin : « Rejouer » à l'écran, et le libellé du bouton de sortie (vide s'il n'est pas montré).</summary>
         public bool RejouerVisible => finBouton != null && finBouton.gameObject.activeInHierarchy;
         public string TexteSortie => finMenu != null && finMenu.gameObject.activeInHierarchy ? finMenuTexte.text : "";
+        /// <summary>Écran de fin : le texte du panneau des gains (vide s'il n'est pas montré), et la place de « Rejouer ».</summary>
+        public string TexteGains => finGains != null && finGains.gameObject.activeInHierarchy ? finGains.text : "";
+        public Vector2 PlaceRejouer => finBouton != null ? finBouton.anchoredPosition : Vector2.zero;
+        /// <summary>Écran de fin : le niveau et l'XP de la barre (vides si elle n'est pas montrée).</summary>
+        public string TexteNiveauFin => finXp != null && finXp.gameObject.activeInHierarchy ? finNiveau.text : "";
+        public string TexteXpFin => finXp != null && finXp.gameObject.activeInHierarchy ? finXpTexte.text : "";
         /// <summary>Le nombre de marches du podium affichées (1 à 3).</summary>
         public int PodiumVisible { get; private set; }
         /// <summary>Le rang du joueur local au classement de fin (« 2e »), ou vide s'il n'y est pas.</summary>
@@ -380,6 +418,30 @@ namespace Froggy.Interface
                 finTirets.Add((RectTransform)FabriqueMenu.Arrondi("Tiret", finPanneau, true, FabriqueMenu.Anis, 4f).transform);
             finRaison = Ecrire("Raison", finPanneau, "", 30, FabriqueMenu.Turquoise, TextAnchor.MiddleCenter, new Vector2(.5f, 1f), new Vector2(0f, -160f), new Vector2(800f, 40f), 0f);
             finRaison.rectTransform.pivot = new Vector2(.5f, .5f);
+            // la barre d'XP (progression), sous la raison : le niveau, la barre qui monte, l'XP dans le niveau
+            finXp = Rect("XP", finPanneau, new Vector2(.5f, 1f), new Vector2(.5f, .5f), new Vector2(0f, -192f - HauteurXp * .5f),
+                new Vector2(820f, HauteurXp));
+            finNiveau = Ecrire("Niveau", finXp, "", 28, Creme, TextAnchor.MiddleRight, new Vector2(.5f, .5f),
+                new Vector2(-LargeurXp * .5f - 18f, 0f), new Vector2(180f, HauteurXp), 0f);
+            Image piste = FabriqueMenu.Arrondi("Barre d'XP", finXp, true, new Color(0f, 0f, 0f, .35f), 3f);
+            Placer(piste.rectTransform, new Vector2(.5f, .5f), Vector2.zero, new Vector2(LargeurXp, 22f));
+            finXpPlein = FabriqueMenu.Arrondi("XP gagnée", piste.transform, true, FabriqueMenu.Anis, 3f).rectTransform;
+            finXpPlein.anchorMin = Vector2.zero;
+            finXpPlein.anchorMax = new Vector2(0f, 1f);
+            finXpPlein.pivot = new Vector2(0f, .5f);
+            finXpPlein.anchoredPosition = Vector2.zero;
+            finXpPlein.sizeDelta = Vector2.zero;
+            Image bord = FabriqueMenu.Arrondi("Bord", piste.transform, false, FabriqueMenu.Turquoise, 3f);
+            bord.rectTransform.anchorMin = Vector2.zero;
+            bord.rectTransform.anchorMax = Vector2.one;
+            bord.rectTransform.offsetMin = bord.rectTransform.offsetMax = Vector2.zero;
+            finXpTexte = Ecrire("XP", finXp, "", 24, FabriqueMenu.Ivoire, TextAnchor.MiddleLeft, new Vector2(.5f, .5f),
+                new Vector2(LargeurXp * .5f + 18f, 0f), new Vector2(220f, HauteurXp), 0f);
+            finXp.gameObject.SetActive(false);
+            // ce que la partie a rapporté (progression), sous la barre : une rangée par ligne, centrées
+            finGains = Ecrire("Gains", finPanneau, "", 26, FabriqueMenu.Ivoire, TextAnchor.UpperCenter, new Vector2(.5f, 1f),
+                new Vector2(0f, -192f - HauteurXp), new Vector2(820f, RangeesGains * LigneGains), 0f);
+            finGains.lineSpacing = LigneGains / 26f / 1.3f;
 
             podium.Add(CreerCarte("1er", new Vector2(240f, 190f), Or));
             podium.Add(CreerCarte("2e", new Vector2(220f, 160f), FabriqueMenu.Turquoise));
@@ -476,9 +538,11 @@ namespace Froggy.Interface
                         && string.IsNullOrEmpty(e.Meteo) && !e.DashConnu;
             bool visible = !rien && !(Application.isPlaying && MenuPrincipal.MenuVisible());
             racine.gameObject.SetActive(visible);
+            bool finie = e.PartieConnue && e.Phase == Phase.Finie;
+            // l'écran de fin s'en va (« Rejouer », retour au menu) : la montée de l'XP s'arrête, et sa boucle avec
+            if (!visible || !finie) ArreterMontee();
             if (!visible) return;
 
-            bool finie = e.PartieConnue && e.Phase == Phase.Finie;
             haut.gameObject.SetActive(!finie);
             bas.gameObject.SetActive(!finie);
             fin.gameObject.SetActive(finie);
@@ -794,10 +858,13 @@ namespace Froggy.Interface
                 finTirets[k].localEulerAngles = new Vector3(0f, 0f, -cote * i * 28f);
             }
 
+            // les gains (progression), sous la raison : ils poussent le classement vers le bas, toujours de la même hauteur
+            float gains = MontrerGains();
+
             ContenuHud.Classement(e, classement);
             bool parLeSacre = ContenuHud.GagneParLeSacre(e);
             // le podium : le 1er au centre, plus haut ; le 2e à gauche, le 3e à droite
-            Vector2[] places = { new Vector2(0f, -300f), new Vector2(-262f, -316f), new Vector2(262f, -316f) };
+            Vector2[] places = { new Vector2(0f, -300f - gains), new Vector2(-262f, -316f - gains), new Vector2(262f, -316f - gains) };
             PodiumVisible = Mathf.Min(3, classement.Count);
             for (int i = 0; i < podium.Count; i++)
             {
@@ -808,7 +875,7 @@ namespace Froggy.Interface
                 Remplir(podium[i], classement[i], i + 1, e, parLeSacre);
             }
 
-            float y = -446f;
+            float y = -446f - gains;
             quatrieme.Rect.gameObject.SetActive(classement.Count >= 4);
             if (classement.Count >= 4)
             {
@@ -840,6 +907,83 @@ namespace Froggy.Interface
             AssurerSaisie();
             finPanneau.sizeDelta = new Vector2(900f, -y + 34f);
             finPanneau.anchoredPosition = new Vector2(0f, 6f);
+            // grand HUD (jusqu'à 150 %) et gains montrés : le panneau rapetisse plutôt que de sortir de l'écran
+            float dispo = fin.rect.height - 40f;
+            float tient = dispo > 0f ? Mathf.Min(1f, dispo / finPanneau.sizeDelta.y) : 1f;
+            finPanneau.localScale = new Vector3(tient, tient, 1f);
+        }
+
+        // le panneau des gains de l'écran de fin ; rend la hauteur qu'il prend (0 sans suivi de la partie)
+        private float MontrerGains()
+        {
+            bool suivi = donnees != null && donnees.GainsSuivis;
+            finGains.gameObject.SetActive(suivi);
+            MontrerXp(suivi && donnees.Gains == Progression.EtatGains.Recus ? donnees.GainsRecus : null);
+            if (!suivi) return 0f;
+            string texte;
+            switch (donnees.Gains)
+            {
+                case Progression.EtatGains.Recus:
+                    texte = string.Join("\n", ContenuProgression.RangeesGains(donnees.GainsRecus, RangeesGains));
+                    break;
+                case Progression.EtatGains.HorsLigne:
+                    texte = ContenuProgression.HorsLigneFin;
+                    break;
+                default:   // la fin vient d'arriver, la demande part ou attend sa réponse
+                    texte = ContenuProgression.Calcul;
+                    break;
+            }
+            Texte(finGains, texte);
+            return HauteurXp + RangeesGains * LigneGains + 12f;
+        }
+
+        // la barre d'XP de l'écran de fin : elle part de l'XP d'avant la partie et monte jusqu'à celle d'après ; une
+        // nouvelle réponse du serveur la relance, la même non (elle est redemandée à chaque image)
+        private void MontrerXp(Progression.GainsPartie g)
+        {
+            if (g == null)
+            {
+                ArreterMontee();
+                finXp.gameObject.SetActive(false);
+                return;
+            }
+            if (!ReferenceEquals(g, monteeDe))
+            {
+                ArreterMontee();
+                monteeDe = g;
+                montee = MonteeXp.Depuis(g);
+                monteeDepuis = Temps();
+                niveauVu = montee != null ? montee.Niveau : 0;
+                niveauPop = -9f;
+            }
+            finXp.gameObject.SetActive(montee != null);
+            if (montee == null) return;
+
+            float maintenant = Temps();
+            evenementsXp.Clear();
+            montee.Aller(maintenant - monteeDepuis, evenementsXp);
+            foreach (var ev in evenementsXp) Xp?.Invoke(ev);
+            if (montee.Niveau != niveauVu)
+            {
+                niveauVu = montee.Niveau;
+                niveauPop = maintenant;
+            }
+            Texte(finNiveau, ContenuProgression.Niveau(montee.Niveau));
+            Texte(finXpTexte, ContenuProgression.Barre(montee.Xp, montee.Palier));
+            finXpPlein.sizeDelta = new Vector2(LargeurXp * montee.Remplissage, 0f);
+            // un niveau passé : le niveau grossit puis revient, et reste en or
+            float t = (maintenant - niveauPop) / .45f;
+            float s = t >= 0f && t < 1f ? 1f + .35f * (1f - t) * (1f - t) : 1f;
+            finNiveau.rectTransform.localScale = new Vector3(s, s, 1f);
+            finNiveau.color = montee.Niveau > montee.LesEtapes[0].Niveau ? Or : Creme;
+        }
+
+        // la montée s'interrompt : si sa boucle jouait, la musique l'arrête
+        private void ArreterMontee()
+        {
+            if (montee != null && montee.EnCours) Xp?.Invoke(EvenementXp.Fin);
+            montee = null;
+            monteeDe = null;
         }
 
         private void Remplir(Carte c, JoueurHud j, int rang, EtatHud e, bool parLeSacre)

@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Froggy.Interface;
+using Froggy.Progression;
 using Froggy.Reseau;
 using NUnit.Framework;
 using UnityEditor;
@@ -288,6 +290,105 @@ namespace Froggy.Outils.Tests
                     fautifs.Add(chemin);
             }
             Assert.That(fautifs, Is.Empty, "posent leur propre EventSystem : passer par SaisieInterface.Assurer()");
+        }
+
+        // ---------------------------------------------------------------- Progression : l'en-tête et les quêtes
+
+        // un joueur niveau 4 (320 / 600 XP), 545 cookies, le jeudi 10 décembre 2026 à 19 h UTC (remise à 4 h)
+        private static ReponseProfil ReponseQuetes(string changementDuJour = null, bool bienvenue = true)
+        {
+            var p = new Profil
+            {
+                Niveau = 4, XpDansNiveau = 320, Cookies = 545, DernierJour = "2026-12-10", DerniereSemaine = "2026-12-07",
+                ChangementDuJour = changementDuJour,
+            };
+            if (bienvenue) p.Bienvenue.Add(new QueteEnCours { Id = "bienvenue_parties", Progres = 3 });
+            p.Jour.Add(new QueteEnCours { Id = "jour_parties", Progres = 1 });
+            p.Jour.Add(new QueteEnCours { Id = "jour_victoire" });
+            p.Semaine = new QueteEnCours { Id = "semaine_sacres", Progres = 2 };
+            return new ReponseProfil
+            {
+                Profil = p, XpParNiveau = new[] { 100, 300, 450, 600 }, PrixEspece = 2000, HeureRemiseUtc = 4, QuetesJourMax = 3,
+                MaintenantUtc = new DateTime(2026, 12, 10, 19, 0, 0, DateTimeKind.Utc),
+                Fiches = new[]
+                {
+                    new FicheQuete { Id = "bienvenue_parties", Texte = "Joue {n} parties", Objectif = 5, Recompense = 300 },
+                    new FicheQuete { Id = "jour_parties", Texte = "Joue {n} parties", Objectif = 3, Recompense = 50 },
+                    new FicheQuete { Id = "jour_victoire", Texte = "Gagne une partie", Objectif = 1, Recompense = 75 },
+                    new FicheQuete { Id = "semaine_sacres", Texte = "Attrape {n} cookies sacrés", Objectif = 5, Recompense = 300 },
+                },
+            };
+        }
+
+        [Test]
+        public void Ecran_QuetesEnDernier()
+        {
+            // une valeur nouvelle s'ajoute à la fin : les autres gardent leur numéro
+            int max = 0;
+            foreach (int valeur in Enum.GetValues(typeof(Ecran))) max = Math.Max(max, valeur);
+            Assert.That((int)Ecran.Quetes, Is.EqualTo(max));
+        }
+
+        [Test]
+        public void EnTete_HorsLigne_AfficheLeMessage()
+        {
+            var parent = new UnityEngine.GameObject("Parent", typeof(UnityEngine.RectTransform));
+            try
+            {
+                Assert.That(ProfilJoueur.Actuel, Is.Null, "hors jeu, personne n'a lu de profil");
+                var tete = EnTeteProgression.Creer(parent.transform, new FabriqueMenu(null), null);
+                tete.Montrer(ProfilJoueur.Actuel);
+                Assert.That(tete.TexteHorsLigne, Is.EqualTo(ContenuProgression.HorsLigneAccueil));
+                Assert.That(tete.BoutonQuetes.gameObject.activeSelf, Is.False);
+
+                tete.Montrer(ReponseQuetes());
+                Assert.That(tete.TexteHorsLigne, Is.EqualTo(""));
+                Assert.That(tete.TexteNiveau, Is.EqualTo("Niveau 4"));
+                Assert.That(tete.TexteXp, Is.EqualTo("320 / 600 XP"));
+                Assert.That(tete.TexteCookies, Is.EqualTo("545"));
+                Assert.That(tete.BoutonQuetes.gameObject.activeSelf, Is.True);
+                Assert.That(tete.BoutonQuetes.GetComponentInChildren<UnityEngine.UI.Text>().text, Is.EqualTo("Quêtes (4)"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(parent);
+            }
+        }
+
+        [Test]
+        public void EcranQuetes_SeConstruit_AvecPremierFocus()
+        {
+            var parent = new UnityEngine.GameObject("Parent", typeof(UnityEngine.RectTransform));
+            try
+            {
+                var ecran = EcranMenu.Creer<EcranQuetes>("Quêtes", parent.transform, null, new FabriqueMenu(null));
+                Assert.That(ecran.PremierFocus, Is.Not.Null, "hors ligne, il reste « Retour »");
+
+                ecran.Montrer(ReponseQuetes());
+                Assert.That(ecran.PremierFocus, Is.Not.Null);
+                Assert.That(ecran.BienvenueVisible, Is.True);
+                Assert.That(ecran.BoutonsChanger.Count, Is.EqualTo(2), "un « Changer » par quête du jour");
+                Assert.That(ecran.BoutonsChanger[0].interactable, Is.True);
+                Assert.That(ecran.PremierFocus, Is.EqualTo(ecran.BoutonsChanger[0]));
+                StringAssert.Contains("Joue 5 parties", ecran.TexteQuetes);
+                StringAssert.Contains("Attrape 5 cookies sacrés", ecran.TexteQuetes);
+                StringAssert.Contains("(4 j)", ecran.TexteQuetes);
+                Assert.That(ecran.TexteProchaine, Is.EqualTo("Nouvelle quête dans 9 h (3 au plus)"));
+                Assert.That(ecran.Retour(), Is.True);
+
+                // le changement du jour a servi : les « Changer » s'éteignent ; plus de bienvenue : la section part
+                ecran.Montrer(ReponseQuetes("2026-12-10", bienvenue: false));
+                Assert.That(ecran.BienvenueVisible, Is.False);
+                foreach (var b in ecran.BoutonsChanger) Assert.That(b.interactable, Is.False);
+                Assert.That(ecran.PremierFocus, Is.Not.Null);
+
+                ecran.Montrer(null);
+                StringAssert.Contains(ContenuProgression.HorsLigneAccueil, ecran.TexteQuetes);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(parent);
+            }
         }
 
         // ---------------------------------------------------------------- Solo : le choix du mode

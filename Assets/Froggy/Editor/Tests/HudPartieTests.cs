@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Froggy.Arene;
 using Froggy.Interface;
 using Froggy.Objets;
+using Froggy.Progression;
 using Froggy.Regles;
 using Froggy.Socle;
 using NUnit.Framework;
@@ -528,6 +529,132 @@ namespace Froggy.Outils.Tests
             vue.Montrer(e, d);
             Assert.That(vue.RejouerVisible, Is.False);
             Assert.That(vue.TexteSortie, Is.EqualTo("Quitter la partie"));
+        }
+
+        [Test]
+        public void LaFinMontreLesGainsSansDeplacerRejouer()
+        {
+            // la progression (PROGRESSION.md, section 5) : calcul, puis la réponse du serveur, ou hors ligne
+            var parent = new GameObject("HUD de test");
+            aDetruire.Add(parent);
+            var vue = VueHud.Creer(parent.transform);
+            var e = Etat(Phase.Finie, 0f, (1, 3), (2, 1));
+            e.Gagnant = 1;
+            e.RejouerPermis = true;
+            var d = new DonneesVueHud { GainsSuivis = true, Gains = EtatGains.Calcul };
+            vue.Montrer(e, d);
+            Assert.That(vue.TexteGains, Is.EqualTo(ContenuProgression.Calcul));
+            Vector2 rejouer = vue.PlaceRejouer;
+
+            d.Gains = EtatGains.Recus;
+            d.GainsRecus = new GainsPartie { Comptee = true, XpPartie = 50, CookiesGagnes = 3, CookiesPartie = 5 };
+            vue.Montrer(e, d);
+            StringAssert.Contains("+50 XP", vue.TexteGains);
+            StringAssert.Contains("+3 gagnés", vue.TexteGains);
+            Assert.That(vue.PlaceRejouer, Is.EqualTo(rejouer), "« Rejouer » a bougé à l'arrivée des gains");
+
+            d.Gains = EtatGains.HorsLigne;
+            d.GainsRecus = null;
+            vue.Montrer(e, d);
+            Assert.That(vue.TexteGains, Is.EqualTo(ContenuProgression.HorsLigneFin));
+
+            // personne ne suit la partie (scène d'essai) : pas de panneau
+            d.GainsSuivis = false;
+            vue.Montrer(e, d);
+            Assert.That(vue.TexteGains, Is.EqualTo(""));
+        }
+
+        [Test]
+        public void LaFinMontreLaBarreDXpQuiMonte_EtPrevientLaMusique()
+        {
+            var parent = new GameObject("HUD de test");
+            aDetruire.Add(parent);
+            float maintenant = 10f;
+            var tempsAvant = VueHud.Temps;
+            var entendus = new List<EvenementXp>();
+            System.Action<EvenementXp> ecoute = entendus.Add;
+            VueHud.Xp += ecoute;
+            try
+            {
+                VueHud.Temps = () => maintenant;
+                var vue = VueHud.Creer(parent.transform);
+                var e = Etat(Phase.Finie, 0f, (1, 3), (2, 1));
+                e.Gagnant = 1;
+                e.RejouerPermis = true;
+                var d = new DonneesVueHud { GainsSuivis = true, Gains = EtatGains.Calcul };
+                vue.Montrer(e, d);
+                Vector2 rejouer = vue.PlaceRejouer;
+                Assert.AreEqual("", vue.TexteXpFin, "pas de barre avant la réponse");
+
+                d.Gains = EtatGains.Recus;
+                d.GainsRecus = new GainsPartie
+                {
+                    Comptee = true, XpPartie = 50, XpPlace = 50, NiveauAvant = 4, XpDansNiveauAvant = 650, NiveauApres = 5,
+                    XpParNiveau = new[] { 300, 450, 600, 700, 800 }, Profil = new Profil { Niveau = 5, XpDansNiveau = 50 },
+                };
+                vue.Montrer(e, d);
+                Assert.AreEqual("Niveau 4", vue.TexteNiveauFin, "la barre part de l'XP d'avant la partie");
+                Assert.AreEqual("650 / 700 XP", vue.TexteXpFin);
+                Assert.That(vue.PlaceRejouer, Is.EqualTo(rejouer), "la barre ne déplace pas « Rejouer »");
+
+                maintenant += 10f;
+                vue.Montrer(e, d);
+                Assert.AreEqual("Niveau 5", vue.TexteNiveauFin);
+                Assert.AreEqual("50 / 800 XP", vue.TexteXpFin);
+                CollectionAssert.AreEqual(new[] { EvenementXp.Debut, EvenementXp.Niveau, EvenementXp.Fin }, entendus);
+
+                maintenant += 1f;
+                vue.Montrer(e, d);
+                Assert.AreEqual(3, entendus.Count, "la même réponse ne relance pas la montée");
+            }
+            finally
+            {
+                VueHud.Xp -= ecoute;
+                VueHud.Temps = tempsAvant;
+            }
+        }
+
+        [Test]
+        public void LaFinQuiSeFermePendantLaMontee_ArreteLaMusique()
+        {
+            var parent = new GameObject("HUD de test");
+            aDetruire.Add(parent);
+            float maintenant = 10f;
+            var tempsAvant = VueHud.Temps;
+            var entendus = new List<EvenementXp>();
+            System.Action<EvenementXp> ecoute = entendus.Add;
+            VueHud.Xp += ecoute;
+            try
+            {
+                VueHud.Temps = () => maintenant;
+                var vue = VueHud.Creer(parent.transform);
+                var fin = Etat(Phase.Finie, 0f, (1, 3), (2, 1));
+                fin.Gagnant = 1;
+                var d = new DonneesVueHud
+                {
+                    GainsSuivis = true, Gains = EtatGains.Recus,
+                    GainsRecus = new GainsPartie
+                    {
+                        Comptee = true, XpPartie = 100, NiveauAvant = 2, XpDansNiveauAvant = 100, NiveauApres = 2,
+                        XpParNiveau = new[] { 300, 450 }, Profil = new Profil { Niveau = 2, XpDansNiveau = 200 },
+                    },
+                };
+                vue.Montrer(fin, d);
+                maintenant += MonteeXp.Attente + .1f;
+                vue.Montrer(fin, d);
+                CollectionAssert.AreEqual(new[] { EvenementXp.Debut }, entendus);
+
+                // « Rejouer » pendant la montée : la partie repart, la boucle de la montée doit se taire
+                vue.Montrer(Etat(Phase.Decompte, 3f, (1, 0), (2, 0)), d);
+                CollectionAssert.AreEqual(new[] { EvenementXp.Debut, EvenementXp.Fin }, entendus);
+                vue.Montrer(Etat(Phase.Decompte, 2f, (1, 0), (2, 0)), d);
+                Assert.AreEqual(2, entendus.Count, "elle ne prévient qu'une fois");
+            }
+            finally
+            {
+                VueHud.Xp -= ecoute;
+                VueHud.Temps = tempsAvant;
+            }
         }
 
         // ---------------------------------------------------------------- Repère du cookie sacré (#152)

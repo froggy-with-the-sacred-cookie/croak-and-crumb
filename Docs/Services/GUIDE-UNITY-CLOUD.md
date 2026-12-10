@@ -1,0 +1,119 @@
+# Mettre la progression en ligne : le guide pas à pas
+
+Pour qui a les droits sur le projet Froggy dans Unity Cloud (Florent). On suit les étapes dans l'ordre. Chacune dit
+ce qu'on doit voir ; si on ne le voit pas, on regarde « Si ça coince », à la fin. Le pourquoi est dans
+`Docs/Design/PROGRESSION.md`, le reste du mode d'emploi dans `Docs/Services/PROGRESSION.md`.
+
+On ne touche qu'à l'environnement **`development`**. `production`, celui des vrais joueurs, attend que tout marche ici.
+
+Les chemins de l'éditeur ont été lus dans les paquets installés (Cloud Code 2.10.4, Deployment 1.7.2). Ceux du
+tableau de bord viennent de la documentation de Unity : s'ils ont changé de nom, chercher le mot en gras.
+
+## Avant de commencer
+
+- Ouvrir le projet **depuis le Unity Hub**, connecté avec le compte qui a les droits sur le projet Unity Cloud. Sinon,
+  les pages de services de l'éditeur restent « signed out ».
+- Être sur la branche `feature/progression`, ou sur `experimental` une fois la pull request fusionnée.
+- Avoir le SDK .NET (8 ou plus récent). Dans un terminal, `dotnet --list-sdks` doit afficher une ligne. Sur le Mac de
+  Florent : `10.0.202`, c'est bon.
+
+## 1. Vérifier que le projet est relié à Unity Cloud
+
+Dans l'éditeur : **Edit ▸ Project Settings ▸ Services**.
+
+On doit voir : le nom du projet Froggy et son organisation. S'il propose de créer un projet, ne pas le faire : relier
+au projet qui existe (le relais en ligne s'en sert déjà).
+
+## 2. Créer l'environnement `development`
+
+1. Ouvrir https://cloud.unity.com, puis le projet Froggy.
+2. **Development ▸ Environments**, puis **Add Environment**.
+3. Nom : `development`, en minuscules, exactement. Puis **Add**.
+
+On doit voir : `production` et `development` dans la liste. Attention : un nom d'environnement ne se change plus
+ensuite. Le jeu le cherche sous ce nom exact (`ServicesFroggy`).
+
+## 3. Ouvrir les trois services
+
+Dans le tableau de bord, **Development ▸ Products**, ouvrir l'un après l'autre :
+
+1. **Cloud Code** ;
+2. **Remote Config** ;
+3. **Cloud Save**.
+
+Si une page propose **Get started** ou d'activer le service, accepter. **Hypothèse :** Unity active certains services à
+la première ouverture. Rien à régler dedans : le déploiement de l'étape 5 apporte tout.
+
+## 4. Régler l'éditeur
+
+1. **Unity ▸ Settings…** (sur Windows : Edit ▸ Preferences), section **Cloud Code**, champ **.NET Path** : mettre le
+   chemin que donne `which dotnet` dans un terminal (sur le Mac de Florent : `/usr/local/share/dotnet/dotnet`).
+2. **Edit ▸ Project Settings ▸ Services ▸ Environments** : choisir `development`.
+
+On doit voir : `development` choisi. Le jeu, lui, choisit tout seul : l'éditeur et les builds de développement visent
+`development`, les builds de sortie `production`.
+
+## 5. Déployer
+
+1. D'abord, vérifier sans rien envoyer que le module compile. Dans un terminal, à la racine du projet :
+
+   ```sh
+   dotnet publish Tools/services/ModuleProgression/ModuleProgression/ModuleProgression.csproj -c Release -r linux-x64 -p:PublishReadyToRun=true --disable-build-servers
+   ```
+
+   On doit voir, à la fin : la génération a réussi (« Build succeeded » en anglais).
+2. Dans l'éditeur : **Services ▸ Deployment**.
+3. En haut de la fenêtre, l'environnement : **`development`**.
+4. Cocher `Progression.rc` et `ModuleProgression.ccmr` (dans `Assets/Froggy/Services/`), puis **Deploy**.
+
+On doit voir : les deux lignes passent au vert. Dans le tableau de bord :
+
+- **Cloud Code ▸ Modules** montre `ModuleProgression` ;
+- **Remote Config** montre les clés du fichier, par exemple `xp_partie_finie` à 50.
+
+## 6. Le premier essai, seul
+
+1. Menu **Froggy ▸ Progression ▸ Espèces libres** : la décocher, pour voir les cadenas comme dans un build.
+2. **Play**. Le jeu démarre au menu. L'en-tête de l'accueil doit montrer `Niveau 1`, la barre, `0 / 300 XP` et les
+   cookies. S'il dit « Hors ligne », voir « Si ça coince ».
+3. **Solo**, puis jouer la partie jusqu'au bout. L'écran de fin doit dire « Calcul des gains… », puis montrer les gains,
+   et la barre d'XP doit monter.
+4. Retour au menu : l'en-tête doit avoir pris l'XP de la partie.
+5. Dans le tableau de bord, **Player Management**, choisir le joueur (le plus récent), puis **Cloud Save**. On doit voir
+   la clé `profil`, en classe **Protected**.
+6. Menu de debug (la touche au-dessus de Tab : « ² » ou « @ » sur un clavier français), section « Progression » :
+   **+2000 cookies**. Puis « Choisis ta grenouille » : débloquer une espèce. Elle doit s'ouvrir, et les cookies doivent
+   baisser du prix.
+7. Quitter Unity, le rouvrir, Play : on doit retrouver le même niveau, les mêmes cookies, la même espèce.
+8. Menu de debug, **Jour suivant** : une quête du jour doit s'ajouter (écran « Quêtes »).
+
+## 7. Le premier essai, à deux
+
+Deux fenêtres sur la même machine (skill `test-multijoueur-local`, ou demander à une IA). Une partie en ligne jusqu'au
+bout : chaque joueur doit recevoir **ses** gains, et la quête des cookies sacrés doit compter juste chez celui qui
+n'est pas l'hôte. Chaque fenêtre de joueur est un joueur différent, donc un profil différent.
+
+## 8. Après l'essai
+
+Dire à l'équipe (ou à l'IA) ce qui a marché et ce qui a coincé, avec le message de la console Unity ou des journaux
+Cloud Code. Restent à juger par un humain : le rythme ressenti, la lisibilité de l'écran de fin, et le style des
+écrans (Julien).
+
+## Si ça coince
+
+| Ce qu'on voit | Ce que c'est, probablement | Quoi faire |
+|---|---|---|
+| L'accueil dit « Hors ligne » | Pas de connexion, ou l'environnement `development` manque, ou il est mal écrit | Étape 2 ; lire la console Unity (les lignes `[Progression]` ou `[Services]`) |
+| Le déploiement échoue à la compilation | Le chemin .NET n'est pas réglé | Étape 4.1, puis la commande de l'étape 5.1 |
+| La fenêtre Deployment refuse le `.rc` ou le `.ccmr` | Format pas accepté tel quel (pas encore vérifié) | Copier le message d'erreur à l'IA |
+| L'écran de fin reste sur « Hors ligne » après la partie | Le module a planté ou a été refusé | Tableau de bord, **Cloud Code ▸ Logs** ; copier l'erreur à l'IA |
+| Les journaux disent que l'écriture est refusée (« Forbidden ») | Cloud Save refuse au module d'écrire en Protected | C'est la première chose à corriger (`StockageCloudSave`) : copier l'erreur à l'IA |
+| Le salon en ligne ne marche plus dans l'éditeur | Le relais passe par le même environnement (hypothèse) | Vérifier l'étape 2, puis le dire à l'IA |
+
+## Plus tard, seulement si c'est validé
+
+- **Le hors-ligne sûr** (design, section 13), s'il est accepté : une clé privée à ranger dans le **Secret Manager**
+  (tableau de bord, au niveau de l'environnement, **Add secret**, accès donné à Cloud Code). L'IA donnera la clé à
+  copier et son nom ; elle ne doit jamais entrer dans le dépôt.
+- **`production`** : mêmes étapes 2 à 5, avec `production` à la place, quand tout marche en `development` et que
+  Florent le décide. Les outils d'essai du menu de debug y sont refusés par le serveur.

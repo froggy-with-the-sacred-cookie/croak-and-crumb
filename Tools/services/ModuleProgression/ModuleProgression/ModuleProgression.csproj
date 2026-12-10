@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Le module Cloud Code de la progression (Docs/Design/PROGRESSION.md, section 8 ; mode d'emploi :
+       Docs/Services/PROGRESSION.md). Il compile les règles du jeu (Assets/Froggy/Scripts/Progression/Regles), sans les
+       recopier, et embarque le .rc du dépôt comme valeurs de repli. Déploiement : fenêtre Services ▸ Deployment de
+       l'éditeur, par Assets/Froggy/Services/ModuleProgression.ccmr. Forme exigée par Cloud Code :
+       dotnet publish -c Release -r linux-x64 -p:PublishReadyToRun=true -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>ModuleProgression</AssemblyName>
+    <RootNamespace>Froggy.Progression.Module</RootNamespace>
+    <Racine>$(MSBuildProjectDirectory)/../../../..</Racine>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Com.Unity.Services.CloudCode.Core" Version="0.0.9" />
+    <PackageReference Include="Com.Unity.Services.CloudCode.Apis" Version="0.0.29" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(Racine)/Assets/Froggy/Scripts/Progression/Regles/*.cs" LinkBase="Regles" />
+    <EmbeddedResource Include="$(Racine)/Assets/Froggy/Services/Progression.rc" LogicalName="Progression.rc" />
+  </ItemGroup>
+</Project>

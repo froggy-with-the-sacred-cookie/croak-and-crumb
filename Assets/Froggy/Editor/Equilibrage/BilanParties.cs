@@ -40,6 +40,7 @@ namespace Froggy.Equilibrage
             float dashs = 0f, bouscul = 0f, assom = 0f, objets = 0f, gels = 0f, croass = 0f;
             float attrape = 0f, attrapeN = 0f, jamais = 0f, mains = 0f, sansCookie = 0f, distance = 0f, fort = 0f, aucunPoint = 0f;
             float equipe1 = 0f, coupsAllies = 0f;
+            float moyen = 0f;   // cookies d'un joueur en fin de partie (la monnaie de la progression)
             bool enEquipes = c[0].enEquipes;
             foreach (var r in c)
             {
@@ -61,6 +62,7 @@ namespace Froggy.Equilibrage
                 foreach (int s in r.scores) { max = System.Math.Max(max, s); min = System.Math.Min(min, s); total += s; }
                 if (r.gagnant >= 1 && r.gagnant <= n) scoreGagnant += r.scores[r.gagnant - 1];
                 ecart += max - min;
+                moyen += total / (float)n;
                 ramasses += r.cookiesRamasses;
                 rencontres += r.rencontres;
                 torgnoles += r.torgnoles;
@@ -91,6 +93,7 @@ namespace Froggy.Equilibrage
             Ajouter("m60", "Le meneur à 1:00 gagne", m60n > 0 ? m60 / m60n : float.NaN, "%");
             Ajouter("m120", "Le meneur à 2:00 gagne", m120n > 0 ? m120 / m120n : float.NaN, "%");
             Ajouter("scoreG", "Cookies du gagnant", scoreGagnant / P, "0.0");
+            Ajouter("moyen", "Cookies d'un joueur en fin de partie (moyenne)", moyen / P, "0.0");
             Ajouter("ecart", "Écart premier - dernier (cookies)", ecart / P, "0.0");
             Ajouter("zero", "Joueurs finissant à 0 cookie", aucunPoint / P, "%");
             Ajouter("ramasses", "Cookies ramassés par minute (tous)", ramasses / minutes, "0.0");

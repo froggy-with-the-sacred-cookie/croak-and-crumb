@@ -67,6 +67,10 @@ namespace Froggy.Audio
         [Header("Fin de partie")]
         public AudioClip victoire;
         public AudioClip defaite;
+        [Tooltip("En boucle pendant que la barre d'XP monte sur l'écran de fin (VueHud). Vide : muette.")]
+        public AudioClip monteeXp;
+        [Tooltip("Joué à chaque niveau que la barre d'XP passe. Vide : muet.")]
+        public AudioClip niveauGagne;
 
         [Header("Dosage (PROPOSITIONS)")]
         [Tooltip("Volume de la musique sous les effets, avant le réglage « Musique » du joueur.")]

@@ -67,7 +67,7 @@ namespace Froggy.Audio
 
         private ReglesMusique regles;
         private readonly MelangeurMusique melangeur = new MelangeurMusique();
-        private AudioSource sourceMenu, sourceJingle;
+        private AudioSource sourceMenu, sourceJingle, sourceMonteeXp, sourceNiveau;
         private readonly AudioSource[] couches = new AudioSource[4];
         private LecteurMorceau lecteurMenu, lecteurPartie, lecteurDerniereMinute;
         private static readonly Couche[] VoixDesMorceaux = { Couche.Menu, Couche.MorceauPartie, Couche.MorceauDerniereMinute };
@@ -95,6 +95,8 @@ namespace Froggy.Audio
             sourceMenu = NouvelleSource("Menu", true);
             for (int i = 0; i < couches.Length; i++) couches[i] = NouvelleSource(((Couche)(i + 1)).ToString(), true);
             sourceJingle = NouvelleSource("Jingle", false);
+            sourceMonteeXp = NouvelleSource("Montée d'XP", true);
+            sourceNiveau = NouvelleSource("Niveau gagné", false);
             lecteurMenu = new LecteurMorceau(NouvelleSource("Menu (intro)", false), NouvelleSource("Menu (boucle)", true));
             lecteurPartie = new LecteurMorceau(NouvelleSource("Partie (intro)", false), NouvelleSource("Partie (boucle)", true));
             lecteurDerniereMinute = new LecteurMorceau(NouvelleSource("Dernière minute (intro)", false),
@@ -107,11 +109,16 @@ namespace Froggy.Audio
             if (Actuelle == this) Actuelle = null;
         }
 
+        private void OnEnable() => VueHud.Xp += EntendreXp;
+
         private void OnDisable()
         {
             // coupée (menu Froggy ▸ Musique) : tout se tait ; rallumée, elle reprend l'état de la partie
+            VueHud.Xp -= EntendreXp;
             if (sourceMenu != null) sourceMenu.Stop();
             if (sourceJingle != null) sourceJingle.Stop();
+            if (sourceMonteeXp != null) sourceMonteeXp.Stop();
+            if (sourceNiveau != null) sourceNiveau.Stop();
             ArreterCouches();
             lecteurMenu?.Arreter();
             lecteurPartie?.Arreter();
@@ -344,6 +351,28 @@ namespace Froggy.Audio
             for (int i = 0; i < couches.Length; i++) couches[i].volume = melangeur.Volume((Couche)(i + 1)) * general;
             if (couchesEnMarche && melangeur.JardinMuet) ArreterCouches();
             sourceJingle.volume = general;
+            sourceMonteeXp.volume = general;
+            sourceNiveau.volume = general;
+        }
+
+        // la barre d'XP de l'écran de fin (VueHud) : une boucle pendant qu'elle monte, un effet à chaque niveau passé
+        private void EntendreXp(EvenementXp e)
+        {
+            if (reglages == null || sourceMonteeXp == null) return;
+            switch (e)
+            {
+                case EvenementXp.Debut:
+                    if (reglages.monteeXp == null) break;
+                    sourceMonteeXp.clip = reglages.monteeXp;
+                    sourceMonteeXp.Play();
+                    break;
+                case EvenementXp.Niveau:
+                    if (reglages.niveauGagne != null) sourceNiveau.PlayOneShot(reglages.niveauGagne);
+                    break;
+                default:
+                    sourceMonteeXp.Stop();
+                    break;
+            }
         }
 
         /// <summary>

@@ -63,6 +63,13 @@ décisions : l'équipe les corrige.
 | Victoires d'un bot adroit | L'adresse paie-t-elle ? (25 % : non) | au-dessus de 30 % |
 | Joueurs finissant à 0 cookie | Personne ne doit rester à vide | moins de 5 % |
 | Victoires par place de départ | Équité des apparitions | 25 % ± 3 |
+| Cookies d'un joueur en fin de partie (moyenne) | Ce que rapporte une partie en monnaie (Docs/Design/PROGRESSION.md : les cookies de fin s'ajoutent un pour un au solde) | à suivre : le rythme des espèces en dépend |
+
+**Mesuré le 10 décembre 2026** (série « diagnostic », 600 parties par colonne, jeu actuel) : un joueur garde en moyenne
+**6,7 cookies** en fin de partie à 4 (8,5 sans gobelin, 7,9 à 3, 8,9 à 2), le gagnant 7,8. Le design de la progression
+supposait 4,5 : l'écart dépasse 1, le rythme des espèces se recalcule (Florent décide d'un éventuel changement de chiffre).
+Avec 6,75 de moyenne, le joueur moyen du test de rythme débloque chaque espèce suivante en 4,0 à 4,4 h au lieu de 4,4 à
+5,1 h (dans la fourchette du design, 4 à 6 h, mais tout en bas).
 
 ## Ce qu'on a trouvé (8 décembre 2026)
 

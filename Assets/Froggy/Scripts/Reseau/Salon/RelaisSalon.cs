@@ -1,9 +1,6 @@
 using System;
-using System.IO;
 using System.Threading.Tasks;
 using Unity.Networking.Transport.Relay;
-using Unity.Services.Authentication;
-using Unity.Services.Core;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
@@ -27,34 +24,15 @@ namespace Froggy.Reseau
         public string Erreur { get; private set; } = "";
 
         /// <summary>
-        /// Se connecte aux services de Unity (anonyme). Sur une machine avec plusieurs fenêtres (Multiplayer Play Mode),
-        /// chacune prend son propre profil, sinon elles seraient le même joueur pour Unity.
+        /// Se connecte aux services de Unity (anonyme), par la connexion commune du jeu (ServicesFroggy : environnement et
+        /// profil de la fenêtre de Multiplayer Play Mode).
         /// </summary>
         public async Task<bool> Connecter()
         {
             Erreur = "";
-            try
-            {
-                if (UnityServices.State == ServicesInitializationState.Uninitialized)
-                {
-                    var options = new InitializationOptions();
-                    string profil = ProfilDeCetteFenetre();
-                    if (!string.IsNullOrEmpty(profil)) options.SetProfile(profil);
-                    await UnityServices.InitializeAsync(options);
-                }
-                while (UnityServices.State == ServicesInitializationState.Initializing) await Task.Yield();
-                if (!AuthenticationService.Instance.IsSignedIn)
-                    await AuthenticationService.Instance.SignInAnonymouslyAsync();
-                return true;
-            }
-            catch (Exception e)
-            {
-                Erreur = string.IsNullOrEmpty(Application.cloudProjectId)
-                    ? "Le projet n'est pas relié à Unity Cloud (voir le guide réseau)."
-                    : "Connexion aux services de Unity impossible : internet coupé ?";
-                Debug.LogWarning($"[Relais] {Erreur} ({e.GetType().Name} : {e.Message})", this);
-                return false;
-            }
+            bool ok = await ServicesFroggy.Connecter();
+            if (!ok) Erreur = ServicesFroggy.Erreur;
+            return ok;
         }
 
         /// <summary>Hôte : réserve une place pour toute la partie (lui + les autres) ; rend le code et les données.</summary>
@@ -109,19 +87,6 @@ namespace Froggy.Reseau
                 }
             }
             return $"{debut} : internet coupé ou service de Unity indisponible.";
-        }
-
-        /// <summary>
-        /// Un profil par fenêtre de Multiplayer Play Mode (son dossier « mppm… »), le profil par défaut sinon.
-        /// Règle de Unity : lettres, chiffres, « - » et « _ », 30 caractères au plus.
-        /// </summary>
-        private static string ProfilDeCetteFenetre()
-        {
-            if (!Application.isEditor) return null;
-            string dossier = Path.GetFileName(Path.GetDirectoryName(Application.dataPath)) ?? "";
-            return dossier.StartsWith("mppm", StringComparison.Ordinal)
-                ? dossier.Length > 30 ? dossier.Substring(0, 30) : dossier
-                : "principal";
         }
     }
 }

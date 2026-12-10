@@ -1,4 +1,8 @@
+using System;
+using System.IO;
+using System.Linq;
 using Froggy.Cameras;
+using Froggy.Progression;
 using NUnit.Framework;
 
 namespace Froggy.Outils.Tests
@@ -29,6 +33,33 @@ namespace Froggy.Outils.Tests
         public void MemeDansUneFenetreMinusculeIlResteUnCadre()
         {
             Assert.That(MenuCamera.HauteurVisible(1001f, 60f, 16f), Is.EqualTo(120f));
+        }
+
+        // ---------------------------------------------------------------- Progression (PROGRESSION-PLAN, tâche 14)
+
+        [Test]
+        public void SectionProgression_PresenteDansLeDebug()
+        {
+            CollectionAssert.AreEqual(new[] { "+2000 cookies", "Profil à zéro", "Jour suivant", "Semaine suivante" },
+                MenuCamera.OutilsProgression.Select(o => o.Libelle));
+            // les boutons qui écrivent dans le profil : en développement seulement (le serveur refuse ailleurs)
+            Assert.That(MenuCamera.OutilsProgressionVisibles("development"), Is.True);
+            Assert.That(MenuCamera.OutilsProgressionVisibles("production"), Is.False);
+            Assert.That(MenuCamera.OutilsProgressionVisibles(null), Is.False);
+        }
+
+        [Test]
+        public void SectionProgression_LeServeurConnaitChaqueOutil()
+        {
+            // sur un faux stockage : aucun appel aux services de Unity
+            var v = ValeursProgression.DepuisRc(File.ReadAllText("Assets/Froggy/Services/Progression.rc"));
+            foreach (var o in MenuCamera.OutilsProgression)
+            {
+                var s = new ServiceProgression(new ServiceProgressionTests.FauxStockage(), v,
+                    () => new DateTime(2026, 12, 10, 19, 0, 0, DateTimeKind.Utc), "development", new Random(1));
+                ReponseProfil r = s.OutilsDev(o.Action, o.Valeur).GetAwaiter().GetResult();
+                Assert.That(r.Erreur, Is.Null, o.Libelle);
+            }
         }
     }
 }
