@@ -929,6 +929,9 @@ namespace Froggy.Interface
                 case Progression.EtatGains.HorsLigne:
                     texte = ContenuProgression.HorsLigneFin;
                     break;
+                case Progression.EtatGains.HorsLigneNotee:
+                    texte = ContenuProgression.HorsLigneNoteeFin;
+                    break;
                 default:   // la fin vient d'arriver, la demande part ou attend sa réponse
                     texte = ContenuProgression.Calcul;
                     break;

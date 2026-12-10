@@ -77,6 +77,27 @@ namespace Froggy.Reseau
         }
 
         /// <summary>
+        /// L'identifiant du joueur connu de cette machine, même hors ligne s'il est dans le cache de l'authentification
+        /// (hypothèse : l'initialisation des services marche sans réseau) ; null sinon. Sert à vérifier le certificat.
+        /// </summary>
+        public static string JoueurEnCache
+        {
+            get
+            {
+                try
+                {
+                    if (UnityServices.State != ServicesInitializationState.Initialized) return null;
+                    string id = AuthenticationService.Instance.PlayerId;
+                    return string.IsNullOrEmpty(id) ? null : id;
+                }
+                catch (Exception)
+                {
+                    return null;
+                }
+            }
+        }
+
+        /// <summary>
         /// Un profil par fenêtre de Multiplayer Play Mode (son dossier « mppm… »), « principal » sinon dans l'éditeur, le
         /// profil par défaut dans un build. Règle de Unity : lettres, chiffres, « - » et « _ », 30 caractères au plus.
         /// </summary>

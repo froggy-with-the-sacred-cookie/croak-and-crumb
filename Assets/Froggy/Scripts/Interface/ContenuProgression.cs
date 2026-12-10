@@ -16,6 +16,17 @@ namespace Froggy.Interface
     {
         public const string HorsLigneAccueil = "Hors ligne : les parties ne rapportent rien";
         public const string HorsLigneFin = "Hors ligne : cette partie ne rapporte rien";
+        /// <summary>Hors ligne avec des tickets (PROGRESSION.md, section 13).</summary>
+        public const string HorsLigneEnAttente = "Hors ligne : ton XP comptera à la reconnexion";
+        public const string HorsLigneNoteeFin = "Hors ligne : ton XP sera comptée à la reconnexion";
+
+        /// <summary>Ce qu'une reconnexion a récupéré des parties hors ligne ; "" si rien n'a été envoyé.</summary>
+        public static string Recuperees(ReponseProfil r)
+        {
+            if (r == null || r.PartiesRecuperees + r.PartiesRefusees == 0) return "";
+            string t = $"+{r.XpRecuperee} XP récupérées ({r.PartiesRecuperees} partie{(r.PartiesRecuperees > 1 ? "s" : "")} hors ligne)";
+            return r.PartiesRefusees > 0 ? t + $", {r.PartiesRefusees} non comptée{(r.PartiesRefusees > 1 ? "s" : "")}" : t;
+        }
         public const string Calcul = "Calcul des gains…";
         public const string NonComptee = "Partie non comptée";
 

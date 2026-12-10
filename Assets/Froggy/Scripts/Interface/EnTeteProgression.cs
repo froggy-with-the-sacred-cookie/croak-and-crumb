@@ -8,15 +8,18 @@ namespace Froggy.Interface
 {
     /// <summary>
     /// L'en-tête de l'accueil (PROGRESSION.md, section 5) : le niveau, la barre d'XP, le solde de cookies (avec l'icône du
-    /// cookie du HUD) et le bouton « Quêtes (N) » ; hors ligne, seulement « Hors ligne : les parties ne rapportent rien ».
-    /// Il suit ProfilJoueur et ne montre que la réponse du serveur. Style FabriqueMenu, à faire valider par Julien.
+    /// cookie du HUD) et le bouton « Quêtes (N) » ; hors ligne, le niveau du certificat gardé sur la machine (PROGRESSION.md,
+    /// section 13) et un message, ou seulement « Hors ligne : les parties ne rapportent rien » sans certificat. Sous
+    /// l'en-tête, ce qu'une reconnexion a récupéré des parties hors ligne. Il suit ProfilJoueur et ne montre que ce que
+    /// le serveur a donné (réponse ou certificat signé). Style FabriqueMenu, à faire valider par Julien.
     /// </summary>
     public sealed class EnTeteProgression : MonoBehaviour
     {
         private const float Largeur = 1040f, Hauteur = 76f, LargeurBarre = 220f;
 
         private RectTransform contenu, remplissage;
-        private Text niveau, xp, cookies, horsLigne;
+        private Text niveau, xp, cookies, horsLigne, recuperation;
+        private GameObject iconeCookie;
 
         /// <summary>« Quêtes (N) » : ouvre l'écran des quêtes ; caché hors ligne.</summary>
         public Button BoutonQuetes { get; private set; }
@@ -25,6 +28,7 @@ namespace Froggy.Interface
         public string TexteXp => Lu(xp);
         public string TexteCookies => Lu(cookies);
         public string TexteHorsLigne => Lu(horsLigne);
+        public string TexteRecuperation => Lu(recuperation);
 
         /// <summary>
         /// Pose l'en-tête en haut de l'écran, centré sur <paramref name="ancreX"/> (0,69 : au-dessus du tableau du jardin de
@@ -38,7 +42,7 @@ namespace Froggy.Interface
             fond.anchoredPosition = new Vector2(0f, -110f);
             var tete = fond.gameObject.AddComponent<EnTeteProgression>();
             tete.Construire(f, ouvrirQuetes);
-            tete.Montrer(ProfilJoueur.Actuel);
+            tete.Suivre();
             return tete;
         }
 
@@ -68,6 +72,7 @@ namespace Froggy.Interface
             icone.preserveAspect = true;
             icone.raycastTarget = false;
             if (icone.sprite == null) icone.color = FabriqueMenu.Anis;
+            iconeCookie = objet;
             FabriqueMenu.Placer(icone.rectTransform, new Vector2(100f, 0f), new Vector2(46f, 46f));
             cookies = f.Texte("", contenu, 32, FabriqueMenu.Ivoire, TextAnchor.MiddleLeft, new Vector2(185f, 0f), new Vector2(130f, 50f));
 
@@ -75,6 +80,8 @@ namespace Froggy.Interface
                 () => ouvrirQuetes?.Invoke());
 
             horsLigne = f.Texte("", transform, 28, FabriqueMenu.Ivoire, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(Largeur - 60f, 50f));
+            recuperation = f.Texte("", transform, 24, FabriqueMenu.Anis, TextAnchor.MiddleCenter, new Vector2(0f, -Hauteur * .5f - 24f),
+                new Vector2(Largeur, 36f));
         }
 
         private void OnEnable()
@@ -87,26 +94,48 @@ namespace Froggy.Interface
 
         private void Suivre()
         {
-            if (niveau != null) Montrer(ProfilJoueur.Actuel);
+            if (niveau == null) return;
+            Montrer(ProfilJoueur.Actuel);
+            string t = ContenuProgression.Recuperees(ProfilJoueur.Recuperation);
+            recuperation.text = t;
+            recuperation.gameObject.SetActive(t.Length > 0);
         }
 
-        /// <summary>Montre ce profil ; null (hors ligne, ou pas encore de réponse) : le message hors ligne.</summary>
+        /// <summary>
+        /// Montre ce profil ; null (hors ligne, ou pas encore de réponse) : le niveau du certificat s'il y en a un, sinon le
+        /// message hors ligne.
+        /// </summary>
         public void Montrer(ReponseProfil r)
         {
             if (niveau == null) return;
             Profil p = r?.Profil;
             bool enLigne = p != null;
-            contenu.gameObject.SetActive(enLigne);
+            ReponseProfil certifie = enLigne ? null : ProfilJoueur.HorsLigne;
+            if (!enLigne && certifie != null)
+            {
+                r = certifie;
+                p = certifie.Profil;
+            }
+            bool niveauConnu = p != null;
+            contenu.gameObject.SetActive(niveauConnu);
             BoutonQuetes.gameObject.SetActive(enLigne);
+            iconeCookie.SetActive(enLigne);
+            cookies.gameObject.SetActive(enLigne);
             horsLigne.gameObject.SetActive(!enLigne);
-            horsLigne.text = enLigne ? "" : ContenuProgression.HorsLigneAccueil;
-            if (!enLigne) return;
+            // avec le niveau affiché, le message se range à droite, à la place des cookies et des quêtes
+            horsLigne.rectTransform.anchoredPosition = niveauConnu ? new Vector2(265f, 0f) : Vector2.zero;
+            horsLigne.rectTransform.sizeDelta = niveauConnu ? new Vector2(480f, 50f) : new Vector2(Largeur - 60f, 50f);
+            horsLigne.fontSize = niveauConnu ? 22 : 28;
+            horsLigne.text = enLigne ? ""
+                : ProfilJoueur.Memoire.Tickets.Count > 0 ? ContenuProgression.HorsLigneEnAttente : ContenuProgression.HorsLigneAccueil;
+            if (!niveauConnu) return;
 
             int palier = ReglesNiveaux.Palier(p.Niveau, r.XpParNiveau);
             niveau.text = ContenuProgression.Niveau(p.Niveau);
             xp.text = ContenuProgression.Barre(p.XpDansNiveau, palier);
             remplissage.sizeDelta = new Vector2(LargeurBarre * Mathf.Clamp01(p.XpDansNiveau / (float)palier), 0f);
             // sans séparateur de milliers : l'espace fine du français n'est pas dans la police du menu
+            if (!enLigne) return;
             cookies.text = p.Cookies.ToString(CultureInfo.InvariantCulture);
             FabriqueMenu.Libeller(BoutonQuetes, ContenuProgression.BoutonQuetes(ContenuProgression.QuetesEnCours(p)));
         }

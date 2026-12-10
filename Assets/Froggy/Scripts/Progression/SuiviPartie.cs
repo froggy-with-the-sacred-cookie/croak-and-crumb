@@ -18,6 +18,8 @@ namespace Froggy.Progression
         Calcul,
         Recus,
         HorsLigne,
+        /// <summary>Hors ligne, mais la partie est notée avec un ticket : son XP comptera à la reconnexion.</summary>
+        HorsLigneNotee,
     }
 
     /// <summary>
@@ -42,6 +44,7 @@ namespace Froggy.Progression
         private int partie;            // change à chaque partie : une réponse en retard ne touche pas la suivante
         private bool enCours, finAttendue;
         private int sacres;
+        private float debut;           // l'heure (réelle) du début, pour la durée d'une partie notée hors ligne
         private int porteurAvant = ReglesPartie.Personne;
         private Phase phaseAvant = Phase.Attente;
 
@@ -66,8 +69,9 @@ namespace Froggy.Progression
         // ---------------------------------------------------------------- Règles pures (testées)
 
         /// <summary>Ce que montre l'écran de fin : sans numéro ou sans réponse, hors ligne ; sinon la réponse.</summary>
-        public static EtatGains EtatFin(string numero, GainsPartie reponse) =>
-            string.IsNullOrEmpty(numero) || reponse == null ? EtatGains.HorsLigne : EtatGains.Recus;
+        public static EtatGains EtatFin(string numero, GainsPartie reponse, bool noteeHorsLigne = false) =>
+            !string.IsNullOrEmpty(numero) && reponse != null ? EtatGains.Recus
+            : noteeHorsLigne ? EtatGains.HorsLigneNotee : EtatGains.HorsLigne;
 
         /// <summary>
         /// 1 quand le cookie sacré passe au joueur local (pris au gobelin, ramassé, repris à un autre), 0 sinon. On suit le
@@ -128,6 +132,7 @@ namespace Froggy.Progression
             enCours = true;
             finAttendue = false;
             sacres = 0;
+            debut = Time.realtimeSinceStartup;
             porteurAvant = ReglesPartie.Personne;
             Poser(EtatGains.Aucun, null);
             numero = ClientProgression.CommencerPartie();
@@ -180,8 +185,18 @@ namespace Froggy.Progression
                 gains = await ClientProgression.FinirPartie(resume);
             }
             if (gains != null) ProfilJoueur.RecevoirGains(gains);
+
+            // hors ligne dès le début, en solo : la partie est notée avec un ticket, son XP comptera à la reconnexion
+            // (PROGRESSION.md, section 13). Une partie partie en ligne dont la fin échoue n'est pas notée : elle
+            // pourrait avoir été comptée sans que la réponse arrive.
+            bool notee = false;
+            if (string.IsNullOrEmpty(n) && !enLigne)
+            {
+                int duree = Mathf.Clamp(Mathf.RoundToInt(Time.realtimeSinceStartup - debut), 0, ControleResume.AgeMaxPartieS);
+                notee = ProfilJoueur.NoterHorsLigne(resume, duree);
+            }
             if (laPartie != partie) return;   // une autre partie a commencé entre-temps
-            Poser(EtatFin(n, gains), gains);
+            Poser(EtatFin(n, gains, notee), gains);
         }
 
         private static void Poser(EtatGains etat, GainsPartie gains)
