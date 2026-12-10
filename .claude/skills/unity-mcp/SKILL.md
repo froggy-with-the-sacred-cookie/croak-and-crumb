@@ -56,6 +56,11 @@ Unity recompile en jeu : la partie perd son état (erreurs en boucle) ou s'arrê
   `~/Library/Logs/DiagnosticReports/Unity-*.ips`.
 - **Domain reload désactivé en mode Play** (si le projet le fait) : tout cache statique se vide par
   `[RuntimeInitializeOnLoadMethod]`, et un champ d'état d'un MonoBehaviour prend `[System.NonSerialized]`.
+- **Sortir du mode Play ne vide pas les statiques** (Froggy, 10 décembre 2026, progression hors ligne) : la mémoire
+  hors ligne créée en jeu, qui pointait sur le vrai fichier du joueur, restait là en mode édition. Un test l'a lue
+  (message d'en-tête faux), et un test qui reçoit des tickets l'aurait réécrite (garde-fou n° 4). Un statique qui
+  touche une vraie sauvegarde revérifie `Application.isPlaying` à chaque lecture (`ProfilJoueur.Memoire`), pas
+  seulement à sa création.
 - Un champ GameObject vide est un « faux null » dans l'éditeur : `x != null ? x : null` avant de le ranger dans un
   `object`.
 

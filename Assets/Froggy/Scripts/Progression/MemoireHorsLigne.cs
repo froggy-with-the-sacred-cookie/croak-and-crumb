@@ -22,6 +22,9 @@ namespace Froggy.Progression
         }
 
         private readonly string chemin, environnement;
+
+        /// <summary>Vrai si elle lit et écrit un fichier (en jeu seulement).</summary>
+        public bool SurDisque => chemin != null;
         private readonly Func<CleRsa> cle;
         private readonly Func<string> joueur;
         private Contenu c;

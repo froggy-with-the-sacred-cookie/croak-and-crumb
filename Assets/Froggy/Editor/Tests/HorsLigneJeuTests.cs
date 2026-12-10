@@ -56,5 +56,25 @@ namespace Froggy.Outils.Tests
                 File.Delete(chemin);
             }
         }
+
+        [Test]
+        public void HorsJeu_ProfilJoueurNEcritJamaisSurLeDisque()
+        {
+            // Vu le 10/12/2026 : après une partie dans l'éditeur, la mémoire lue en jeu restait en statique et pointait
+            // encore sur le vrai fichier du joueur ; un outil ou un test qui reçoit des tickets l'aurait réécrit.
+            string chemin = Path.Combine(Path.GetTempPath(), "froggy_test_hors_ligne_" + Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                ProfilJoueur.Memoire = new MemoireHorsLigne(chemin, () => null, "development", () => "j");   // reste d'une partie
+                ProfilJoueur.Recevoir(new ReponseProfil { Profil = new Profil(), Tickets = new[] { "t1" } });
+                Assert.IsFalse(File.Exists(chemin), "hors jeu, la mémoire reste en mémoire");
+            }
+            finally
+            {
+                ProfilJoueur.Recevoir(null);
+                ProfilJoueur.Memoire = null;
+                if (File.Exists(chemin)) File.Delete(chemin);
+            }
+        }
     }
 }
