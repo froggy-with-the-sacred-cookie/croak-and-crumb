@@ -9,8 +9,8 @@ namespace Froggy.Interface
 {
     /// <summary>
     /// Point d’entrée du menu, de ses écrans et de ses transitions de scène. S'installe seul quand la scène Menu
-    /// s'ouvre. Écrans : l'accueil de Julien (l'étang), Paramètres, Rejoindre un salon, Salle d'attente ; un seul à la
-    /// fois, avec le focus posé pour la manette (Échap ou B : retour).
+    /// s'ouvre. Écrans : l'accueil de Julien (l'étang), Paramètres, Rejoindre un salon, Salle d'attente, Choisis ta
+    /// grenouille (avant le solo, ou depuis la salle) ; un seul à la fois, avec le focus posé pour la manette (Échap ou B : retour).
     ///
     /// La scène Menu porte le salon (P2-03) : la partie s'y charge par-dessus, en additif. Le menu se cache donc tant
     /// qu'une autre scène est ouverte, et revient sur la salle d'attente au retour de la partie.
@@ -39,6 +39,7 @@ namespace Froggy.Interface
         private EcranParametres ecranParametres;
         private EcranSalons ecranSalons;
         private EcranSalleAttente ecranSalle;
+        private EcranEspeces ecranEspeces;
         private EcranSolo ecranSolo;
         private Ecran ecran = Ecran.Accueil;
 
@@ -151,7 +152,8 @@ namespace Froggy.Interface
 
             Reseau.Salon salon = Reseau.Salon.Local;
             bool dansUnSalon = salon != null && salon.Connecte && salon.Moi.HasValue;
-            if (dansUnSalon && ecran != Ecran.SalleAttente) Afficher(Ecran.SalleAttente);
+            // dans un salon, on est dans la salle d'attente, ou en train d'y choisir son espèce
+            if (dansUnSalon && ecran != Ecran.SalleAttente && ecran != Ecran.Especes) Afficher(Ecran.SalleAttente);
             else if (!dansUnSalon && ecran == Ecran.SalleAttente) Afficher(Ecran.Salons);
 
             if (RetourDemande()) Retour();
@@ -198,6 +200,7 @@ namespace Froggy.Interface
             if (ecranParametres != null) ecranParametres.gameObject.SetActive(cible == Ecran.Parametres);
             if (ecranSalons != null) ecranSalons.gameObject.SetActive(cible == Ecran.Salons);
             if (ecranSalle != null) ecranSalle.gameObject.SetActive(cible == Ecran.SalleAttente);
+            if (ecranEspeces != null) ecranEspeces.gameObject.SetActive(cible == Ecran.Especes);
             if (ecranSolo != null) ecranSolo.gameObject.SetActive(cible == Ecran.Solo);
 
             EcranMenu actuel = Actuel();
@@ -209,6 +212,7 @@ namespace Froggy.Interface
             Ecran.Parametres => ecranParametres,
             Ecran.Salons => ecranSalons,
             Ecran.SalleAttente => ecranSalle,
+            Ecran.Especes => ecranEspeces,
             Ecran.Solo => ecranSolo,
             _ => null
         };
@@ -248,6 +252,7 @@ namespace Froggy.Interface
             ecranParametres = EcranMenu.Creer<EcranParametres>("Écran - Paramètres", parent, this, fabrique);
             ecranSalons = EcranMenu.Creer<EcranSalons>("Écran - Salons", parent, this, fabrique);
             ecranSalle = EcranMenu.Creer<EcranSalleAttente>("Écran - Salle d'attente", parent, this, fabrique);
+            ecranEspeces = EcranMenu.Creer<EcranEspeces>("Écran - Espèces", parent, this, fabrique);
             ecranSolo = EcranMenu.Creer<EcranSolo>("Écran - Solo", parent, this, fabrique);
         }
 
@@ -291,7 +296,7 @@ namespace Froggy.Interface
             menuPrincipal = etang.Centre;
             etang.Rejoindre.onClick.AddListener(() => Afficher(Ecran.Salons));
             etang.Parametres.onClick.AddListener(() => Afficher(Ecran.Parametres));
-            etang.Solo.onClick.AddListener(() => Afficher(Ecran.Solo));   // le mode, puis « Jouer »
+            etang.Solo.onClick.AddListener(() => Afficher(Ecran.Solo));   // le mode, puis l'espèce, puis « Jouer »
             if (AccueilTableau) PoserTableau();
             ConstruireEcrans(etang.transform);
         }

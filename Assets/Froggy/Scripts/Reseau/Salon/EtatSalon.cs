@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using Froggy.Especes;
 
 namespace Froggy.Reseau
 {
     /// <summary>Où en est le salon.</summary>
     public enum PhaseSalon : byte
     {
-        /// <summary>On attend, on se dit prêt, on choisit sa couleur.</summary>
+        /// <summary>On attend, on se dit prêt, on choisit sa couleur et son espèce.</summary>
         Salon,
         /// <summary>La partie est lancée ; personne ne peut arriver.</summary>
         EnPartie,
@@ -31,6 +32,8 @@ namespace Froggy.Reseau
         public int Couleur;
         public bool Pret;
         public bool Hote;
+        /// <summary>La grenouille choisie (Froggy à l'arrivée) ; plusieurs joueurs peuvent avoir la même.</summary>
+        public Espece Espece;
     }
 
     /// <summary>
@@ -128,6 +131,20 @@ namespace Froggy.Reseau
                 if (j != i && membres[j].Couleur == couleur) return false;
             MembreSalon m = membres[i];
             m.Couleur = couleur;
+            membres[i] = m;
+            return true;
+        }
+
+        /// <summary>
+        /// Change d'espèce. Plusieurs joueurs peuvent prendre la même (choix de Florent du 9 décembre 2026) ; refusé en
+        /// partie ou pour une espèce inconnue.
+        /// </summary>
+        public bool ChoisirEspece(int clientId, Espece espece)
+        {
+            int i = Trouver(clientId);
+            if (i < 0 || Phase != PhaseSalon.Salon || !ContenuEspeces.Existe(espece)) return false;
+            MembreSalon m = membres[i];
+            m.Espece = espece;
             membres[i] = m;
             return true;
         }

@@ -8,15 +8,15 @@ namespace Froggy.Interface
     /// « Solo » : le mode de la partie contre les bots, avant « Choisis ta grenouille » (Docs/Design/MODES-MATCHMAKING.md,
     /// étape 1). Dans le style de la maquette de Julien « Choisir une carte » : la carte du jardin (la seule de la V1),
     /// une pilule par mode (1v1, 2v2, 3 joueurs, 4 joueurs), ce que le mode veut dire en solo (« Toi et 1 bot contre
-    /// 2 bots »), « Retour » et « Jouer ». Le mode choisi se lit à la couleur anis ET à une coche (skill accessibilite),
+    /// 2 bots »), « Retour » et « Suivant ». Le mode choisi se lit à la couleur anis ET à une coche (skill accessibilite),
     /// dessinée en deux traits : la police du menu (Nunito) n'a pas le caractère « ✓ ».
-    /// À la manette : le focus part sur le mode choisi, « Jouer » est en dessous. Textes : Modes (PROPOSITIONS).
+    /// À la manette : le focus part sur le mode choisi, « Suivant » est en dessous. Textes : Modes (PROPOSITIONS).
     /// </summary>
     public sealed class EcranSolo : EcranMenu
     {
         /// <summary>
-        /// Ce que fait « Jouer » une fois le mode posé (un test le remplace). Vide : lance la partie
-        /// (MenuPrincipal.LancerSolo).
+        /// Ce que fait « Suivant » une fois le mode posé (un test le remplace). Vide : ouvre « Choisis ta grenouille »,
+        /// dont « Jouer » lance la partie (MenuPrincipal.LancerSolo).
         /// </summary>
         public static System.Action Lanceur;
 
@@ -67,7 +67,7 @@ namespace Froggy.Interface
                 new Vector2(0f, -190f), new Vector2(1300f, 50f));
 
             retour = f.Pilule("Retour", panneau, new Vector2(-520f, -340f), new Vector2(300f, 80f), Revenir);
-            suivant = f.Feuille("Jouer", panneau, true, new Vector2(500f, -340f), new Vector2(460f, 112f), Jouer);
+            suivant = f.Feuille("Suivant", panneau, true, new Vector2(500f, -340f), new Vector2(460f, 112f), Jouer);
             Rafraichir();
         }
 
@@ -97,13 +97,13 @@ namespace Froggy.Interface
             Rafraichir();
         }
 
-        /// <summary>« Jouer » : le mode devient celui de la partie (Modes.Choisi), puis Lanceur.</summary>
+        /// <summary>« Suivant » : le mode devient celui de la partie (Modes.Choisi), puis Lanceur.</summary>
         public void Jouer()
         {
             Modes.Choisi = Selection;
             dernier = Selection;
             if (Lanceur != null) Lanceur();
-            else MenuPrincipal.LancerSolo();
+            else Menu.Afficher(Ecran.Especes);
         }
 
         // retour à l'accueil sans jouer : rien n'est choisi (le salon en ligne ne doit pas lire un mode du Solo)
@@ -130,7 +130,7 @@ namespace Froggy.Interface
             Relier();
         }
 
-        // la manette : gauche et droite entre les modes, en dessous « Jouer » (et « Retour » à sa gauche)
+        // la manette : gauche et droite entre les modes, en dessous « Suivant » (et « Retour » à sa gauche)
         private void Relier()
         {
             if (suivant == null || retour == null) return;

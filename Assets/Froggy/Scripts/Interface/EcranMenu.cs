@@ -10,7 +10,9 @@ namespace Froggy.Interface
         Parametres,
         Salons,
         SalleAttente,
-        /// <summary>« Solo » : le mode de la partie contre les bots (1v1, 2v2, 3 ou 4 joueurs).</summary>
+        /// <summary>« Choisis ta grenouille » : avant le solo, ou depuis la salle d'attente.</summary>
+        Especes,
+        /// <summary>« Solo » : le mode de la partie contre les bots (1v1, 2v2, 3 ou 4 joueurs), avant l'espèce.</summary>
         Solo
     }
 

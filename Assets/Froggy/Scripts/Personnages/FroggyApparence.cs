@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Froggy.Especes;
 using Froggy.Template;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -12,6 +13,13 @@ namespace Froggy.Personnages
     /// physique restent ceux du joueur. Le choix n'est pas sauvegardé. Sans raccourcis (vitrines du jardin, où E est le pas
     /// de côté), le menu de debug choisit le modèle et joue ses gestes (Jouer). L'index -1 garde la forme provisoire du
     /// template.
+    ///
+    /// L'espèce (RETENTION.md, section 4) se pose par <see cref="Espece"/> : bots (BotsPartie), joueurs en ligne
+    /// (FroggyReseau) ; sans quoi le joueur de cette machine prend celle qu'il a choisie au menu (ChoixEspece).
+    /// Une espèce qui a son modèle (ModelesEspeces : Meshy, armé du squelette de P) l'affiche, avec les gestes de P ;
+    /// sinon, ou si Froggy ▸ Espèces ▸ Froggy P teinte est coché (VersionEspeces), Froggy P mise à la taille de
+    /// l'espèce, peau, ventre et joues reteints (copies de ses matériaux, que le camouflage peut encore rendre
+    /// transparentes). Seule l'apparence change.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(PlayerInput))]
     public class FroggyApparence : MonoBehaviour
@@ -51,6 +59,11 @@ namespace Froggy.Personnages
         private static readonly int AuSol = Animator.StringToHash("AuSol");
         private static readonly int Saut = Animator.StringToHash("Saut");
         private static readonly int Victoire = Animator.StringToHash("Victoire");
+        private static readonly int CouleurDeBase = Shader.PropertyToID("_BaseColor");
+
+        // copies teintes des matériaux de P, partagées par toutes les Froggy d'une même espèce (9 au plus)
+        private static readonly Dictionary<(Material, Espece), Material> teintes = new Dictionary<(Material, Espece), Material>();
+        private static readonly Dictionary<Material, Material> origines = new Dictionary<Material, Material>();
 
         private Rigidbody body;
         private TemplatePlayerController controleur;
@@ -63,7 +76,16 @@ namespace Froggy.Personnages
         private static int? choixDeLaPartie;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Oublier() => choixDeLaPartie = null;   // sans rechargement de domaine, il survivrait à la partie
+        private static void Oublier()
+        {
+            choixDeLaPartie = null;   // sans rechargement de domaine, il survivrait à la partie
+            teintes.Clear();
+            origines.Clear();
+        }
+
+        [System.NonSerialized] private Espece espece;
+        [System.NonSerialized] private bool especeDonnee;
+        [System.NonSerialized] private float hauteurModele;   // hauteur du modèle affiché à l'échelle 1, en m
 
         private int courant = -1;
         private GameObject instance;
@@ -78,6 +100,22 @@ namespace Froggy.Personnages
 
         public string NomCourant => courant >= 0 ? modeles[courant].nom : "";
         public int Courant => courant;
+
+        /// <summary>
+        /// L'espèce de cette Froggy. À poser avant son activation (bots, joueurs en ligne) ; changée ensuite, le modèle
+        /// affiché suit tout de suite.
+        /// </summary>
+        public Espece Espece
+        {
+            get => espece;
+            set
+            {
+                espece = ContenuEspeces.Existe(value) ? value : Espece.Froggy;
+                especeDonnee = true;
+                if (instance != null && courant >= 0)
+                    Habiller();
+            }
+        }
         public Animator Animateur => animator;
         public int Nombre => modeles.Count;
         public string Nom(int index) => modeles[index].nom;
@@ -113,8 +151,24 @@ namespace Froggy.Personnages
             victoire = actions["Interact"];
         }
 
+        private void OnEnable() => VersionEspeces.Change += Rhabiller;
+        private void OnDisable() => VersionEspeces.Change -= Rhabiller;
+
+        // une bascule du menu Froggy ▸ Espèces (P teinte, contour) : l'habit change tout de suite, même en partie
+        private void Rhabiller()
+        {
+            if (instance != null && courant >= 0)
+                Habiller();
+        }
+
         private void Start()
         {
+            // le joueur de cette machine (PlayerInput allumé) prend l'espèce choisie au menu ; les autres l'ont reçue
+            if (!especeDonnee)
+            {
+                var entree = GetComponent<PlayerInput>();
+                espece = entree != null && entree.enabled ? ChoixEspece.Locale : Espece.Froggy;
+            }
             int depart = choixDeLaPartie ?? modeleDeDepart;
             if (modeles.Count > 0 && depart >= 0)
                 Afficher(Mathf.Min(depart, modeles.Count - 1));
@@ -178,41 +232,116 @@ namespace Froggy.Personnages
             }
             if (index == courant || index < 0 || index >= modeles.Count || modeles[index].prefab == null)
                 return;
+            courant = index;
+            Habiller();
+        }
+
+        /// <summary>
+        /// (Re)pose le modèle affiché : celui de l'espèce s'il en a un (ModelesEspeces, sauf bascule vers P teinte), avec
+        /// les gestes de P ; sinon le modèle choisi (P par défaut). Mis à la taille de l'espèce, teint s'il est P.
+        /// </summary>
+        private void Habiller()
+        {
             if (instance != null)
                 Destroy(instance);
 
-            var m = modeles[index];
-            courant = index;
-            instance = Instantiate(m.prefab, visual);
-            instance.name = m.nom;
+            var m = modeles[courant];
+            var fiche = VersionEspeces.PTeinte ? null : ModelesEspeces.Actuels;
+            ModelesEspeces.Modele propre = fiche != null ? fiche.Pour(espece) : null;
+            RuntimeAnimatorController animateur = propre != null && propre.animateur != null ? propre.animateur : m.animateur;
+            instance = Instantiate(propre != null ? propre.modele : m.prefab, visual);
+            instance.name = propre != null ? espece.ToString() : m.nom;
             instance.transform.localPosition = Vector3.zero;
-            instance.transform.localRotation = Quaternion.Euler(0f, m.lacet, 0f);
+            instance.transform.localRotation = Quaternion.Euler(0f, propre != null ? propre.lacet : m.lacet, 0f);
             instance.transform.localScale = Vector3.one;
 
-            // Mise à la hauteur voulue, pieds en bas du collider (mesuré sur la pose de liaison du modèle).
-            Bounds b = Bornes(instance);
-            float echelle = b.size.y > 0.001f ? hauteur / b.size.y : 1f;
-            instance.transform.localScale = Vector3.one * echelle;
-            b = Bornes(instance);
-            var box = GetComponent<BoxCollider>();
-            float bas = box != null ? transform.TransformPoint(box.center - Vector3.up * box.size.y * 0.5f).y : transform.position.y;
-            instance.transform.position += Vector3.up * (bas - b.min.y);
+            // hauteur du modèle mesurée sur sa pose de liaison, à l'échelle 1 (contour compris, qu'il soit montré ou
+            // non) ; Poser le met à la taille de l'espèce
+            hauteurModele = Bornes(instance).size.y;
+            if (propre != null)
+                foreach (var r in instance.GetComponentsInChildren<Renderer>(true))
+                    if (r.name == ModelesEspeces.NomContour) r.enabled = !VersionEspeces.SansContour;
+            Poser();
+            Teinter();
 
             animator = instance.GetComponent<Animator>();
             if (animator == null)
                 animator = instance.AddComponent<Animator>();
-            animator.runtimeAnimatorController = m.animateur;
+            animator.runtimeAnimatorController = animateur;
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             etaitAuSol = true;
-            gestes = m.animateur != null
-                ? m.animateur.animationClips.Select(c => c.name).Where(n => !Deplacement.Contains(n)).Distinct().OrderBy(n => n).ToArray()
+            gestes = animateur != null
+                ? animateur.animationClips.Select(c => c.name).Where(n => !Deplacement.Contains(n)).Distinct().OrderBy(n => n).ToArray()
                 : new string[0];
             aUnAtterrissage = gestes.Contains("Atterrissage");
             enLAir = 0f;
 
             foreach (var r in aCacher)
                 if (r != null) r.enabled = false;
+        }
+
+        /// <summary>Mise à la hauteur voulue (celle de l'espèce), pieds en bas du collider.</summary>
+        private void Poser()
+        {
+            float taille = hauteur * ContenuEspeces.De(espece).Taille;
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localScale = Vector3.one * (hauteurModele > 0.001f ? taille / hauteurModele : 1f);
+            Bounds b = Bornes(instance);
+            var box = GetComponent<BoxCollider>();
+            float bas = box != null ? transform.TransformPoint(box.center - Vector3.up * box.size.y * 0.5f).y : transform.position.y;
+            instance.transform.position += Vector3.up * (bas - b.min.y);
+        }
+
+        /// <summary>
+        /// Les couleurs de l'espèce sur les matériaux de Froggy P (peau, ventre, joues), par copies partagées ; Froggy et
+        /// les modèles aux autres matériaux (B, Kawaii) gardent les leurs.
+        /// </summary>
+        private void Teinter()
+        {
+            FicheEspece fiche = ContenuEspeces.De(espece);
+            foreach (var r in instance.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
+                Material[] mats = r.sharedMaterials;
+                bool change = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null) continue;
+                    Material origine = origines.TryGetValue(mats[i], out Material o) && o != null ? o : mats[i];
+                    Material voulu = origine;
+                    if (CouleurVoulue(origine.name, fiche, out Color couleur))
+                    {
+                        if (!teintes.TryGetValue((origine, espece), out voulu) || voulu == null)
+                        {
+                            voulu = new Material(origine) { name = origine.name + " (" + espece + ")" };
+                            if (voulu.HasProperty(CouleurDeBase)) voulu.SetColor(CouleurDeBase, couleur);
+                            else if (voulu.HasProperty("_Color")) voulu.SetColor("_Color", couleur);
+                            teintes[(origine, espece)] = voulu;
+                            origines[voulu] = origine;
+                        }
+                    }
+                    if (voulu == mats[i]) continue;
+                    mats[i] = voulu;
+                    change = true;
+                }
+                if (change) r.sharedMaterials = mats;
+            }
+        }
+
+        /// <summary>
+        /// La couleur que prend un matériau de Froggy P pour cette espèce : peau, ventre et joues (repérés par leur nom) ;
+        /// faux pour les autres (yeux, contour) et pour une espèce qui garde les couleurs de Froggy.
+        /// </summary>
+        public static bool CouleurVoulue(string nomMateriau, FicheEspece fiche, out Color couleur)
+        {
+            couleur = default;
+            if (!fiche.Teinte || string.IsNullOrEmpty(nomMateriau)) return false;
+            if (nomMateriau.StartsWith("Froggy_Peau")) couleur = fiche.Peau;
+            else if (nomMateriau.StartsWith("Froggy_Ventre")) couleur = fiche.Ventre;
+            else if (nomMateriau.StartsWith("Froggy_Joue")) couleur = fiche.Joues;
+            else return false;
+            return true;
         }
 
         private static Bounds Bornes(GameObject racine)
