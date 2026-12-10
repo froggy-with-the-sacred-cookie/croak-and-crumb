@@ -112,6 +112,8 @@ def main(args):
         for _ in range(a_faire[nom]):
             corps = {"text": son["texte"], "duration_seconds": max(0.5, son["duree"]),
                      "prompt_influence": INFLUENCE, "model_id": MODELE}
+            if son.get("boucle"):
+                corps["loop"] = True   # se répète sans couture (v3 le gère : documentation lue le 10/12/2026)
             while True:
                 fmt = formats[0]
                 try:
@@ -133,7 +135,8 @@ def main(args):
             with journal.open("a", encoding="utf-8") as j:
                 j.write(json.dumps({"date": time.strftime("%Y-%m-%dT%H:%M:%S"), "nom": nom, "fichier": str(fichier),
                                     "texte": son["texte"], "duree": son["duree"], "modele": MODELE,
-                                    "influence": INFLUENCE, "format": fmt, "evenement": son["evenement"]},
+                                    "influence": INFLUENCE, "format": fmt, "evenement": son["evenement"],
+                                    "boucle": bool(son.get("boucle"))},
                                    ensure_ascii=False) + "\n")
             faites += 1
             print(f"ok {fichier.relative_to(SORTIE)}")
