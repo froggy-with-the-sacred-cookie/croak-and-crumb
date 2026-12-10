@@ -25,6 +25,7 @@ namespace Froggy.Outils.Tests
             if (scene.IsValid()) EditorSceneManager.ClosePreviewScene(scene);
             foreach (var o in aDetruire) if (o != null) Object.DestroyImmediate(o);
             aDetruire.Clear();
+            ReglesEquipes.Actuelles = null;
         }
 
         [Test]
@@ -96,6 +97,29 @@ namespace Froggy.Outils.Tests
             for (int i = 0; i < 4; i++) effet.Pas(Dt);
             Assert.That(ondes, Is.EqualTo(1), "puis l'onde part, une fois");
             Assert.That(effet.ElansEnCours, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void LOndeNePoussePasLAllie()
+        {
+            ReglesEquipes.Actuelles = ReglesEquipes.Former(ModeDeJeu.DeuxContreDeux);
+            var reglages = ScriptableObject.CreateInstance<ReglagesSuperCroassement>();
+            aDetruire.Add(reglages);
+            scene = EditorSceneManager.NewPreviewScene();
+            var sol = Objet("Sol", new Vector3(0f, -0.5f, 0f));
+            sol.AddComponent<BoxCollider>().size = new Vector3(40f, 1f, 40f);
+            var froggy = Objet("Froggy 1", new Vector3(0f, 0.5f, 0f));
+            froggy.AddComponent<PorteurCookies>().Numeroter(1);
+            var allie = Corps("Allié 2", new Vector3(2f, 0.5f, 0f));
+            allie.gameObject.AddComponent<PorteurCookies>().Numeroter(2);
+            var adversaire = Corps("Adversaire 3", new Vector3(-2f, 0.5f, 0f));
+            adversaire.gameObject.AddComponent<PorteurCookies>().Numeroter(3);
+            var effet = Objet("Effet", Vector3.zero).AddComponent<EffetSuperCroassement>();
+            effet.Regler(reglages);
+
+            var repoussees = effet.Croasser(froggy, new[] { allie, adversaire });
+            Assert.That(repoussees, Is.EqualTo(new[] { adversaire }), "l'onde pousse l'adversaire, pas l'allié");
+            Assert.That(allie.linearVelocity, Is.EqualTo(Vector3.zero));
         }
 
         private Rigidbody Corps(string nom, Vector3 position)

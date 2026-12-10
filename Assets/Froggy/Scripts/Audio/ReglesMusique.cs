@@ -67,6 +67,8 @@ namespace Froggy.Audio
         public int Gagnant;
         /// <summary>Le joueur de cette machine, ou ReglesPartie.Personne.</summary>
         public int Local;
+        /// <summary>Les équipes (ReglesEquipes.Actuelles) : en 2v2, l'allié du gagnant entend la victoire. Vide : chacun pour soi.</summary>
+        public ReglesEquipes Equipes;
     }
 
     /// <summary>
@@ -112,7 +114,8 @@ namespace Froggy.Audio
                     // la fin se décide une fois : le jingle ne change pas en route
                     if (Etat == EtatMusique.Victoire || Etat == EtatMusique.Defaite) return Etat;
                     // sans joueur sur cette machine (spectateur), on fête le gagnant
-                    bool gagne = p.Local == ReglesPartie.Personne || p.Gagnant == p.Local;
+                    bool gagne = p.Local == ReglesPartie.Personne
+                                 || (p.Equipes ?? ReglesEquipes.ChacunPourSoi).Allies(p.Gagnant, p.Local);
                     return gagne ? EtatMusique.Victoire : EtatMusique.Defaite;
             }
         }

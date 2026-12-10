@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using Froggy.Especes;
 using Froggy.Reseau;
 
 namespace Froggy.Interface
@@ -21,16 +22,21 @@ namespace Froggy.Interface
         /// <summary>Indice dans la palette du salon (Salon.Couleur) ; -1 pour une place libre.</summary>
         public readonly int Couleur;
         public readonly bool Vous;
+        public readonly Espece Espece;
 
-        public PlaceSalle(int numero, EtatPlace etat, int couleur, bool vous)
+        public PlaceSalle(int numero, EtatPlace etat, int couleur, bool vous, Espece espece = Espece.Froggy)
         {
             Numero = numero;
             Etat = etat;
             Couleur = couleur;
             Vous = vous;
+            Espece = espece;
         }
 
         public string Nom => Etat == EtatPlace.Libre ? "Place libre" : $"Joueur {Numero}" + (Vous ? " (vous)" : "");
+
+        /// <summary>Le nom de l'espèce choisie ; vide pour une place libre.</summary>
+        public string TexteEspece => Etat == EtatPlace.Libre ? "" : ContenuEspeces.De(Espece).Nom;
 
         public string TexteEtat => Etat switch
         {
@@ -60,7 +66,7 @@ namespace Froggy.Interface
             {
                 if (m.Numero < 1 || m.Numero > places.Length) continue;
                 EtatPlace etat = m.Hote ? EtatPlace.Hote : m.Pret ? EtatPlace.Pret : EtatPlace.EnAttente;
-                places[m.Numero - 1] = new PlaceSalle(m.Numero, etat, m.Couleur, monClientId == m.ClientId);
+                places[m.Numero - 1] = new PlaceSalle(m.Numero, etat, m.Couleur, monClientId == m.ClientId, m.Espece);
             }
             return places;
         }

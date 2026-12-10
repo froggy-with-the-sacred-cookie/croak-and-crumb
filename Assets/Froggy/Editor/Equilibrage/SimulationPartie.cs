@@ -43,6 +43,15 @@ namespace Froggy.Equilibrage
         public float[] distance;
         /// <summary>Le plus petit écart vu entre deux Froggy, en m (les corps ne se superposent pas : environ 0,8).</summary>
         public float plusPetitEcart = float.MaxValue;
+
+        /// <summary>Partie en équipes (2v2) : le meneur à 1:00 et 2:00 est alors une équipe.</summary>
+        public bool enEquipes;
+        /// <summary>En 2v2 : l'équipe de chaque joueur (index : joueur − 1) ; null hors équipes.</summary>
+        public int[] equipeDe;
+        /// <summary>En 2v2 : l'équipe du gagnant (ReglesEquipes.Aucune hors équipes ou sans gagnant).</summary>
+        public int equipeGagnante = ReglesEquipes.Aucune;
+        /// <summary>Garde : coups (torgnole, gel, onde, dash) qui auraient touché un allié. Doit rester à 0.</summary>
+        public int coupsEntreAllies;
     }
 
     /// <summary>
@@ -90,6 +99,8 @@ namespace Froggy.Equilibrage
 
         private readonly CarteSimulee carte;
         private readonly VarianteEquilibrage v;
+        private readonly ReglesEquipes equipes;
+        private readonly int nombre;   // joueurs dans la partie (4 en 2v2)
         private readonly List<Agent> agents = new List<Agent>();
         private readonly List<Projectile> projectiles = new List<Projectile>();
 
@@ -133,7 +144,9 @@ namespace Froggy.Equilibrage
             v = variante;
             var alea = new System.Random(graine);
             // la règle du jeu elle-même : le cookie sacré gagne d'office (valeur 0) ou vaut des cookies (ReglagesPartie.valeurCookieSacre)
-            partie = new ReglesPartie(v.decompte, v.duree, v.sacre == RegleSacre.Bonus ? v.valeurSacre : 0);
+            nombre = v.deuxContreDeux ? 4 : v.joueurs;
+            equipes = v.deuxContreDeux ? ReglesEquipes.Former(ModeDeJeu.DeuxContreDeux) : ReglesEquipes.ChacunPourSoi;
+            partie = new ReglesPartie(v.decompte, v.duree, v.sacre == RegleSacre.Bonus ? v.valeurSacre : 0, equipes);
 
             var points = new List<Vector3>();
             foreach (var p in carte.cookies)
@@ -161,7 +174,7 @@ namespace Froggy.Equilibrage
                 v.meteoAnnonce, v.meteoPauseMin, v.meteoPauseMax, alea.Next());
             sacre = new ReglesCookieSacre(v.sacreMoment, v.sacreRayonCapture, v.sacreRayonRamassage, v.sacreDelaiReprise);
 
-            for (int j = 1; j <= v.joueurs; j++)
+            for (int j = 1; j <= nombre; j++)
             {
                 Vector3 depart = carte.joueurs.TryGetValue(j, out var d) ? d : carte.centre;
                 depart = carte.Recaler(depart);
@@ -173,11 +186,17 @@ namespace Froggy.Equilibrage
                     alea = new System.Random(alea.Next()),
                 });
             }
-            proches = new bool[v.joueurs + 1, v.joueurs + 1];
-            bilan.joueurs = v.joueurs;
-            bilan.scores = new int[v.joueurs];
-            bilan.partSansCookie = new float[v.joueurs];
-            bilan.distance = new float[v.joueurs];
+            proches = new bool[nombre + 1, nombre + 1];
+            bilan.joueurs = nombre;
+            bilan.enEquipes = equipes.ParEquipes;
+            if (equipes.ParEquipes)
+            {
+                bilan.equipeDe = new int[nombre];
+                for (int j = 1; j <= nombre; j++) bilan.equipeDe[j - 1] = equipes.Equipe(j);
+            }
+            bilan.scores = new int[nombre];
+            bilan.partSansCookie = new float[nombre];
+            bilan.distance = new float[nombre];
             partie.Lancer();
         }
 
@@ -331,7 +350,7 @@ namespace Froggy.Equilibrage
             s.porteSacre = v.sacre != RegleSacre.Aucun && sacre.Etat == EtatCookieSacre.Porte && sacre.Porteur == a.j;
             foreach (var b in agents)
             {
-                if (b == a) continue;
+                if (!ReglesBot.EstRival(a.j, b.j, equipes)) continue;   // comme CerveauBot.Lire
                 if (v.camouflageTrompeLesBots && camouflage.EstCamoufle(b.j) && ReglesBot.Distance(a.pos, b.pos) > 3f) continue;
                 s.rivaux.Add(new RivalVu
                 {
@@ -444,11 +463,12 @@ namespace Froggy.Equilibrage
             if (vers.sqrMagnitude > 1e-4f && Vector3.Angle(a.Avant, vers) > 45f) return;
             if (!torgnole.Prete(a.j)) return;
             autres.Clear();
-            foreach (var b in agents) if (b != a) autres.Add((b.j, b.pos));
+            foreach (var b in agents) if (b != a && !equipes.Allies(a.j, b.j)) autres.Add((b.j, b.pos));   // comme PartieTorgnoles
             if (!torgnole.Frapper(a.j, a.pos, a.Avant, autres, out int cible)) return;
             i.frapper = false;
             bilan.torgnoles++;
             if (cible == ReglesTorgnole.Personne) return;
+            if (equipes.Allies(a.j, cible)) bilan.coupsEntreAllies++;
             bilan.torgnolesTouchees++;
             var c = DeJoueur(cible);
             Vector3 direction = c.pos - a.pos;
@@ -507,8 +527,9 @@ namespace Froggy.Equilibrage
                 var p = projectiles[k];
                 float pas = v.gelVitesse * dt;
                 cibles.Clear();
-                foreach (var b in agents) if (b.j != p.auteur) cibles.Add((b.j, b.pos, false));
+                foreach (var b in agents) if (!equipes.Allies(p.auteur, b.j)) cibles.Add((b.j, b.pos, false));   // le gel traverse l'allié
                 int touche = ReglesGelEclair.Toucher(p.pos, p.dir, pas, v.gelRayon, cibles, out _);
+                if (touche >= 0 && equipes.Allies(p.auteur, touche)) bilan.coupsEntreAllies++;
                 p.pos += p.dir * pas;
                 p.parcouru += pas;
                 if (touche >= 0)
@@ -537,11 +558,13 @@ namespace Froggy.Equilibrage
                 a.croasseDans = -1f;
                 if (gel.EstGele(a.j)) continue;
                 auSol.Clear();
-                foreach (var b in agents) auSol.Add((b.j, b.pos, b.dashReste <= 0f));
+                foreach (var b in agents)
+                    if (b == a || !equipes.Allies(a.j, b.j)) auSol.Add((b.j, b.pos, b.dashReste <= 0f));   // l'onde ne pousse pas l'allié
                 pousses.Clear();
                 croassement.Cibles(a.j, a.pos, a.Avant, auSol, pousses);
                 foreach (var p in pousses)
                 {
+                    if (p.Joueur != a.j && equipes.Allies(a.j, p.Joueur)) bilan.coupsEntreAllies++;
                     DeJoueur(p.Joueur).recul = p.Direction * v.croassementPoussee;
                     camouflage.Reveler(p.Joueur);
                     bilan.croassementsTouches++;
@@ -589,7 +612,7 @@ namespace Froggy.Equilibrage
                 if (a.dashReste <= 0f) continue;
                 foreach (var b in agents)
                 {
-                    if (b == a) continue;
+                    if (b == a || equipes.Allies(a.j, b.j)) continue;   // comme PartieDash : un dash ne bouscule pas l'allié
                     Vector3 entre = b.pos - a.pos;
                     entre.y = 0f;
                     if (entre.magnitude > v.rayonChoc) continue;
@@ -667,8 +690,8 @@ namespace Froggy.Equilibrage
             if (temps < prochaineSeconde) return;
             prochaineSeconde = temps + 1f;
             int porteur = Scores(out _);
-            int tete = ReglesPartie.EnTete(scores, porteur, partie.ValeurSacre, out bool egalite);
-            tetes.Add(egalite ? ReglesPartie.Personne : tete);
+            int tete = ReglesPartie.EnTete(scores, porteur, partie.ValeurSacre, equipes, out bool egalite);
+            tetes.Add(egalite ? ReglesPartie.Personne : Camp(tete));
             float jeu = temps - v.decompte;
             if (Mathf.Abs(jeu - 60f) < 0.5f || Mathf.Abs(jeu - 120f) < 0.5f)
             {
@@ -681,6 +704,15 @@ namespace Froggy.Equilibrage
                     if (n > meilleur) { meilleur = n; meneur = a.j; eg = false; }
                     else if (n == meilleur) eg = true;
                 }
+                if (equipes.ParEquipes)
+                {
+                    // en 2v2 : l'équipe qui a le plus de cookies (ReglesEquipes.Former : équipes 1 et 2)
+                    int e1 = 0, e2 = 0;
+                    foreach (var a in agents)
+                        if (equipes.Equipe(a.j) == 1) e1 += cookies.Portes(a.j); else e2 += cookies.Portes(a.j);
+                    meneur = e1 > e2 ? 1 : 2;
+                    eg = e1 == e2;
+                }
                 if (jeu < 90f) bilan.meneurA60 = eg ? ReglesPartie.Personne : meneur;
                 else bilan.meneurA120 = eg ? ReglesPartie.Personne : meneur;
             }
@@ -689,6 +721,7 @@ namespace Froggy.Equilibrage
         private void Conclure()
         {
             bilan.gagnant = partie.Gagnant;
+            if (equipes.ParEquipes && bilan.gagnant != ReglesPartie.Personne) bilan.equipeGagnante = equipes.Equipe(bilan.gagnant);
             bilan.prolongation = partie.Prolonge;
             bilan.duree = temps - v.decompte;
             int porteur = Scores(out _);
@@ -711,14 +744,19 @@ namespace Froggy.Equilibrage
                 : partie.Prolonge > 0f ? "prolongation" : "cookies";
 
             int precedent = ReglesPartie.Personne;
+            int campGagnant = Camp(bilan.gagnant);
             bilan.decideA = 0f;
             for (int s = 0; s < tetes.Count; s++)
             {
                 int t = tetes[s];
                 if (t != ReglesPartie.Personne && precedent != ReglesPartie.Personne && t != precedent) bilan.changementsDeTete++;
                 if (t != ReglesPartie.Personne) precedent = t;
-                if (t != bilan.gagnant) bilan.decideA = s + 1;
+                if (t != campGagnant) bilan.decideA = s + 1;
             }
         }
+
+        /// <summary>En 2v2, la tête se suit par équipe ; sinon, par joueur.</summary>
+        private int Camp(int joueur) =>
+            joueur == ReglesPartie.Personne || !equipes.ParEquipes ? joueur : equipes.Equipe(joueur);
     }
 }

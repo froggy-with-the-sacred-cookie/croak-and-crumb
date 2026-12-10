@@ -39,8 +39,13 @@ namespace Froggy.Equilibrage
             float rencontres = 0f, torgnoles = 0f, touchees = 0f, laches = 0f, rFrappeur = 0f, rVictime = 0f, rAutre = 0f;
             float dashs = 0f, bouscul = 0f, assom = 0f, objets = 0f, gels = 0f, croass = 0f;
             float attrape = 0f, attrapeN = 0f, jamais = 0f, mains = 0f, sansCookie = 0f, distance = 0f, fort = 0f, aucunPoint = 0f;
+            float equipe1 = 0f, coupsAllies = 0f;
+            bool enEquipes = c[0].enEquipes;
             foreach (var r in c)
             {
+                int vainqueur = r.enEquipes ? r.equipeGagnante : r.gagnant;   // en 2v2, le meneur est une équipe
+                if (r.equipeGagnante == 1) equipe1++;
+                coupsAllies += r.coupsEntreAllies;
                 float mn = r.duree / 60f;
                 minutes += mn;
                 if (r.gagnant >= 1 && r.gagnant <= n) victoiresParPlace[r.gagnant - 1]++;
@@ -50,8 +55,8 @@ namespace Froggy.Equilibrage
                 changements += r.changementsDeTete;
                 decide += r.decideA;
                 if (r.decideA >= r.duree - 30f) decideFin++;
-                if (r.meneurA60 != ReglesPartie.Personne) { m60n++; if (r.meneurA60 == r.gagnant) m60++; }
-                if (r.meneurA120 != ReglesPartie.Personne) { m120n++; if (r.meneurA120 == r.gagnant) m120++; }
+                if (r.meneurA60 != ReglesPartie.Personne) { m60n++; if (r.meneurA60 == vainqueur) m60++; }
+                if (r.meneurA120 != ReglesPartie.Personne) { m120n++; if (r.meneurA120 == vainqueur) m120++; }
                 int max = int.MinValue, min = int.MaxValue, total = 0;
                 foreach (int s in r.scores) { max = System.Math.Max(max, s); min = System.Math.Min(min, s); total += s; }
                 if (r.gagnant >= 1 && r.gagnant <= n) scoreGagnant += r.scores[r.gagnant - 1];
@@ -69,7 +74,7 @@ namespace Froggy.Equilibrage
                 mains += r.sacreChangements;
                 foreach (float p in r.partSansCookie) sansCookie += p / n;
                 foreach (float d in r.distance) distance += d / n / mn;
-                if (joueurFort > 0 && r.gagnant == joueurFort) fort++;
+                if (joueurFort > 0 && GagneAvec(r, joueurFort)) fort++;
                 foreach (int s in r.scores) if (s == 0) aucunPoint += 1f / n;
             }
             float P = parties;
@@ -105,7 +110,20 @@ namespace Froggy.Equilibrage
             Ajouter("mains", "Le cookie sacré change de mains (par partie)", mains / P, "0.0");
             Ajouter("sansCookie", "Part du temps passé sans rien porter", sansCookie / P, "%");
             Ajouter("distance", "Mètres parcourus par joueur et par minute", distance / P, "0");
+            if (enEquipes)
+            {
+                Ajouter("equipe1", "Victoires de l'équipe 1 (joueurs 1 et 2)", equipe1 / P, "%");
+                Ajouter("allies", "Coups entre alliés (doit rester à 0)", coupsAllies / P, "0.0");
+            }
             if (joueurFort > 0) Ajouter("fort", $"Victoires du bot adroit (joueur {joueurFort})", fort / P, "%");
+        }
+
+        /// <summary>Le joueur a-t-il gagné ? En 2v2, gagner avec son équipe compte, même si le coéquipier est le
+        /// représentant du camp gagnant.</summary>
+        private static bool GagneAvec(CompteRendu r, int joueur)
+        {
+            if (!r.enEquipes || r.equipeDe == null || joueur < 1 || joueur > r.equipeDe.Length) return r.gagnant == joueur;
+            return r.equipeGagnante != ReglesEquipes.Aucune && r.equipeGagnante == r.equipeDe[joueur - 1];
         }
 
         /// <summary>Ajoute une mesure venue d'ailleurs (la même variante jouée avec un bot adroit, par exemple).</summary>

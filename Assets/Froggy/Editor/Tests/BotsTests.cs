@@ -1,4 +1,5 @@
 using Froggy.Bots;
+using Froggy.Regles;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -264,6 +265,39 @@ namespace Froggy.Outils.Tests
 
             s.aUnObjet = true;
             Assert.That(Decider(s).sorte, Is.EqualTo(IntentionBot.Sorte.Attendre), "il a déjà un objet : pas de boîte");
+        }
+
+        // ---------------------------------------------------------------- Équipes (2v2) et nombre de bots
+
+        [Test]
+        public void UnAllieNEstPasUnRival()
+        {
+            var e = ReglesEquipes.Former(ModeDeJeu.DeuxContreDeux);
+            Assert.That(ReglesBot.EstRival(3, 4, e), Is.False);
+            Assert.That(ReglesBot.EstRival(3, 1, e), Is.True);
+            Assert.That(ReglesBot.EstRival(3, 3, e), Is.False);
+            Assert.That(ReglesBot.EstRival(3, 4, ReglesEquipes.ChacunPourSoi), Is.True);
+        }
+
+        [Test]
+        public void LeNombreDeBotsSuitLeModeChoisi()
+        {
+            var go = new GameObject("Bots");
+            var b = go.AddComponent<BotsPartie>();
+            try
+            {
+                b.nombreDeBots = 3;
+                Assert.That(b.BotsVoulus, Is.EqualTo(3), "sans mode choisi : le réglage de la scène");
+                Modes.Choisi = ModeDeJeu.UnContreUn;
+                Assert.That(b.BotsVoulus, Is.EqualTo(1));
+                Modes.Choisi = ModeDeJeu.DeuxContreDeux;
+                Assert.That(b.BotsVoulus, Is.EqualTo(3));
+            }
+            finally
+            {
+                Modes.Choisi = null;
+                Object.DestroyImmediate(go);
+            }
         }
     }
 }

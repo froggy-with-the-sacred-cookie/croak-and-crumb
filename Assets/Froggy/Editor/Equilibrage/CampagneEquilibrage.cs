@@ -37,7 +37,7 @@ namespace Froggy.Equilibrage
                     var a = v.Copier(v.nom + " (adroit)");
                     a.joueurFort = 1;
                     var ba = new BilanParties(a.nom, Partie(a), 1);
-                    b.Ajouter("fort", "Victoires d'un bot adroit en place 1 (le hasard : 25 % à 4, 33 % à 3, 50 % à 2)", ba["fort"], "%", true);
+                    b.Ajouter("fort", "Victoires d'un bot adroit en place 1 (le hasard : 25 % à 4, 33 % à 3, 50 % à 2 ; en 2v2, son équipe, 50 %)", ba["fort"], "%", true);
                 }
                 bilans.Add(b);
                 progression?.Invoke(v.nom);

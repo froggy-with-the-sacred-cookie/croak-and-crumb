@@ -1,4 +1,5 @@
 using System.Collections;
+using Froggy.Especes;
 using Froggy.Reseau;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,6 +11,8 @@ namespace Froggy.Interface
     /// et numéro du joueur, prêt ou en attente), puis « Se mettre prêt » pour un invité et « Lancer la partie » pour
     /// l'hôte. Tout passe par Salon.Local (P2-03) ; les textes viennent de ContenuSalle.
     /// La couleur d'un joueur est toujours doublée de son numéro (skill accessibilite : jamais la couleur seule).
+    /// Chaque place montre l'espèce du joueur ; « Changer d'espèce » ouvre l'écran « Choisis ta grenouille »
+    /// (EcranEspeces), et le choix fait avant d'entrer (ChoixEspece) part à l'hôte dès l'arrivée dans le salon.
     /// </summary>
     public sealed class EcranSalleAttente : EcranMenu
     {
@@ -19,6 +22,7 @@ namespace Froggy.Interface
             public Image Pastille;
             public Text Numero;
             public Text Nom;
+            public Text Espece;
             public Image FondEtat;
             public Text Etat;
         }
@@ -26,7 +30,7 @@ namespace Froggy.Interface
         private static readonly Color BordLigne = new Color(0.43f, 0.80f, 0.78f, 0.45f);
 
         private Text nomSalon, compte, code, aide;
-        private Button copier, quitter, couleur, principal;
+        private Button copier, quitter, couleur, espece, principal;
         private readonly Ligne[] lignes = new Ligne[EtatSalon.JoueursMax];
         private Salon abonne;
         private Coroutine copie;
@@ -59,10 +63,12 @@ namespace Froggy.Interface
 
             aide = f.Texte("", panneau, 30, FabriqueMenu.Ivoire, TextAnchor.MiddleCenter,
                 new Vector2(0f, -258f), new Vector2(1100f, 50f));
-            quitter = f.Pilule("Quitter le salon", panneau, new Vector2(-420f, -350f), new Vector2(300f, 80f), Quitter);
-            couleur = f.Pilule("Changer de couleur", panneau, new Vector2(-75f, -350f), new Vector2(350f, 80f),
+            quitter = f.Pilule("Quitter le salon", panneau, new Vector2(-455f, -350f), new Vector2(250f, 80f), Quitter);
+            couleur = f.Pilule("Changer de couleur", panneau, new Vector2(-190f, -350f), new Vector2(260f, 80f),
                 () => abonne?.CouleurSuivante());
-            principal = f.Feuille("Se mettre prêt", panneau, true, new Vector2(330f, -350f), new Vector2(460f, 112f),
+            espece = f.Pilule("Changer d'espèce", panneau, new Vector2(80f, -350f), new Vector2(260f, 80f),
+                () => Menu.Afficher(Ecran.Especes));
+            principal = f.Feuille("Se mettre prêt", panneau, true, new Vector2(420f, -350f), new Vector2(380f, 112f),
                 Principal);
         }
 
@@ -79,7 +85,9 @@ namespace Froggy.Interface
             l.Numero = f.Texte("", l.Pastille.transform, 34, FabriqueMenu.Encre, TextAnchor.MiddleCenter,
                 new Vector2(0f, -1f), new Vector2(58f, 58f));
             l.Nom = f.Texte("", fond.transform, 40, FabriqueMenu.Ivoire, TextAnchor.MiddleLeft,
-                new Vector2(-120f, 0f), new Vector2(680f, 70f));
+                new Vector2(-250f, 0f), new Vector2(420f, 70f));
+            l.Espece = f.Texte("", fond.transform, 34, FabriqueMenu.Turquoise, TextAnchor.MiddleLeft,
+                new Vector2(125f, 0f), new Vector2(300f, 70f));
             l.Etat = f.Puce("", fond.transform, new Vector2(430f, 0f), new Vector2(270f, 60f), FabriqueMenu.Ivoire,
                 FabriqueMenu.Encre, 32);
             l.FondEtat = l.Etat.transform.parent.GetComponent<Image>();
@@ -150,8 +158,11 @@ namespace Froggy.Interface
             aide.text = ContenuSalle.Aide(abonne.Membres, abonne.EstHote, pret, phase);
             FabriqueMenu.Libeller(principal, ContenuSalle.BoutonPrincipal(abonne.EstHote, pret, phase));
             bool enSalon = phase == PhaseSalon.Salon;
+            // l'espèce choisie avant d'entrer (ou à l'écran des espèces) est celle de ce joueur : l'hôte la reçoit
+            if (enSalon && moi.HasValue && moi.Value.Espece != ChoixEspece.Locale) abonne.ChoisirEspece(ChoixEspece.Locale);
             FabriqueMenu.Activer(principal, enSalon && moi.HasValue && (!abonne.EstHote || abonne.PeutLancer));
             FabriqueMenu.Activer(couleur, enSalon && moi.HasValue);
+            FabriqueMenu.Activer(espece, enSalon && moi.HasValue);
             FabriqueMenu.Activer(quitter, enSalon);
             Libeller(quitter, abonne.EstHote ? "Fermer le salon" : "Quitter le salon");
         }
@@ -160,6 +171,7 @@ namespace Froggy.Interface
         {
             bool libre = p.Etat == EtatPlace.Libre;
             l.Nom.text = p.Nom;
+            l.Espece.text = p.TexteEspece;
             l.Nom.color = libre ? FabriqueMenu.Brume : FabriqueMenu.Ivoire;
             l.Bord.color = p.Vous ? FabriqueMenu.Turquoise : libre ? new Color(1f, 1f, 1f, 0.22f) : BordLigne;
 

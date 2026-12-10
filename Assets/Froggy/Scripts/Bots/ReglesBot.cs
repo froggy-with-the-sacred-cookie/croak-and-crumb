@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Froggy.Regles;
 using UnityEngine;
 
 namespace Froggy.Bots
@@ -237,5 +238,12 @@ namespace Froggy.Bots
             a.y = b.y = 0f;
             return Vector3.Distance(a, b);
         }
+
+        /// <summary>
+        /// « autre » est-il un rival de « moi » ? Pas soi-même, et en 2v2 pas un allié : un bot ne vise, ne frappe ni ne
+        /// fuit son équipier.
+        /// </summary>
+        public static bool EstRival(int moi, int autre, ReglesEquipes equipes) =>
+            autre != moi && (equipes == null || !equipes.Allies(moi, autre));
     }
 }
