@@ -115,6 +115,8 @@ namespace Froggy.Outils.Tests
             for (int i = 0; i < 10; i++) rendus.Add(new SimulationPartie(Arene(), v, Bot(false), null, CampagneEquilibrage.Graine(i)).Jouer());
             var bilan = new BilanParties("S5", rendus);
             Assert.AreEqual(0f, bilan["sacre"], "aucune partie gagnée d'office par le cookie sacré");
+            // Progression (PROGRESSION.md, section 6) : la monnaie d'un joueur moyen, entre 0 et ce que garde le gagnant.
+            Assert.That(bilan["moyen"], Is.InRange(0f, bilan["scoreG"]), "cookies d'un joueur en fin de partie (moyenne)");
         }
 
         [Test]
