@@ -130,6 +130,26 @@ namespace Froggy.Outils.Tests
         }
 
         [Test]
+        public void Fin_RendLXpDAvantEtLesPaliers_PourLaBarreDeFin()
+        {
+            stockage.Profil = ProgressionJson.Ecrire(new Profil { Niveau = 1, XpDansNiveau = 250 });
+            var s = Service();
+            var numero = Attendre(s.CommencerPartie());
+            maintenant = maintenant.AddSeconds(150);
+            var g = Attendre(s.FinirPartie(Resume(numero)));
+            Assert.IsTrue(g.Comptee, g.Refus);
+            Assert.AreEqual(1, g.NiveauAvant);
+            Assert.AreEqual(250, g.XpDansNiveauAvant);
+            Assert.AreEqual(2, g.NiveauApres, "250 + 200 XP passent le palier de 300");
+            CollectionAssert.AreEqual(v.XpParNiveau, g.XpParNiveau);
+
+            // refusée : pas de montée, mais les paliers servent à l'en-tête
+            var refus = Attendre(s.FinirPartie(Resume("inventé")));
+            Assert.IsFalse(refus.Comptee);
+            CollectionAssert.AreEqual(v.XpParNiveau, refus.XpParNiveau);
+        }
+
+        [Test]
         public void NumeroDejaUtilise_EstRefuse()
         {
             var s = Service();

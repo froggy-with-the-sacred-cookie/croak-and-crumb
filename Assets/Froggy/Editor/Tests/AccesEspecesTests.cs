@@ -172,6 +172,18 @@ namespace Froggy.Outils.Tests
         }
 
         [Test]
+        public void RecevoirGains_SansProfilConnu_PrendLesPaliersDesGains()
+        {
+            ProfilJoueur.Recevoir(null);
+            ProfilJoueur.RecevoirGains(new GainsPartie
+            {
+                Comptee = true, XpParNiveau = new[] { 300, 450 }, Profil = new Profil { Niveau = 2, XpDansNiveau = 10 },
+            });
+            CollectionAssert.AreEqual(new[] { 300, 450 }, ProfilJoueur.Actuel.XpParNiveau,
+                "l'en-tête n'affiche plus « 10 / 2147483647 XP »");
+        }
+
+        [Test]
         public void RecevoirGains_GardeLesValeursDAffichage()
         {
             var fiches = new[] { new FicheQuete { Id = "jour_parties" } };

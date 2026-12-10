@@ -30,6 +30,15 @@ namespace Froggy.Progression
         public int CookiesGagnes, CookiesPartie, CookiesVictoire, CookiesPremiereVictoire, CookiesQuetes;
         public int NiveauAvant, NiveauApres;
 
+        /// <summary>L'XP dans le niveau avant la partie : la barre de l'écran de fin part de là.</summary>
+        public int XpDansNiveauAvant;
+
+        /// <summary>
+        /// Les paliers de niveau, comme ReponseProfil.XpParNiveau : la barre de fin en a besoin, et l'en-tête aussi quand
+        /// le jeu n'avait pas encore lu le profil (sinon il affiche « x / 2147483647 XP »).
+        /// </summary>
+        public int[] XpParNiveau;
+
         public int XpTotal => XpPartie + XpPlace + XpPremiereVictoire;
 
         public int CookiesTotal =>

@@ -50,6 +50,7 @@ namespace Froggy.Progression
         public static void Appliquer(GainsPartie g, Profil p, string jour, ValeursProgression v)
         {
             g.NiveauAvant = p.Niveau;
+            g.XpDansNiveauAvant = p.XpDansNiveau;
             (p.Niveau, p.XpDansNiveau) = ReglesNiveaux.Ajouter(p.Niveau, p.XpDansNiveau, g.XpTotal, v.XpParNiveau);
             g.NiveauApres = p.Niveau;
             p.Cookies += g.CookiesTotal - g.CookiesQuetes;

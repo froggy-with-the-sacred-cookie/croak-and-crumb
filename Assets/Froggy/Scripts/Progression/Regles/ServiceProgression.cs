@@ -77,7 +77,11 @@ namespace Froggy.Progression
             {
                 if (ouverte != null && r != null && r.Numero == ouverte.Numero)
                     await stockage.EcrirePartieOuverte(null).ConfigureAwait(false);
-                return new GainsPartie { Comptee = false, Refus = refus, Profil = p, NiveauAvant = p.Niveau, NiveauApres = p.Niveau };
+                return new GainsPartie
+                {
+                    Comptee = false, Refus = refus, Profil = p, NiveauAvant = p.Niveau, NiveauApres = p.Niveau,
+                    XpDansNiveauAvant = p.XpDansNiveau, XpParNiveau = v.XpParNiveau,
+                };
             }
 
             var resume = ControleResume.Normaliser(r, p);
@@ -88,6 +92,7 @@ namespace Froggy.Progression
             g.Quetes = ReglesQuetes.Avancer(p, resume, v);
             g.CookiesQuetes = g.Quetes.Where(q => q.Finie).Sum(q => q.Recompense);
             g.Profil = p;
+            g.XpParNiveau = v.XpParNiveau;
 
             // Le profil d'abord : si l'effacement échoue ensuite, un nouvel essai serait compté deux fois (rare) ;
             // dans l'autre ordre, une panne entre les deux ferait perdre la partie au joueur.

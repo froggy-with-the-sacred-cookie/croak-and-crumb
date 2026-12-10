@@ -51,7 +51,7 @@ namespace Froggy.Progression
             Recevoir(new ReponseProfil
             {
                 Profil = g.Profil,
-                XpParNiveau = Actuel?.XpParNiveau,
+                XpParNiveau = g.XpParNiveau ?? Actuel?.XpParNiveau,
                 PrixEspece = Actuel?.PrixEspece ?? 0,
                 HeureRemiseUtc = Actuel?.HeureRemiseUtc ?? 0,
                 QuetesJourMax = Actuel?.QuetesJourMax ?? 0,

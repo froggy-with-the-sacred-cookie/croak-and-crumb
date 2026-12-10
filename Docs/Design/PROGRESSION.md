@@ -152,6 +152,14 @@ s'éteignent jusqu'au lendemain.
 - Si le serveur ne répond pas, ou si le jeu est hors ligne, le panneau dit « Hors ligne : cette partie ne rapporte
   rien ».
 - Ce qui se montre est **la réponse du serveur**, jamais un calcul fait de son côté par le jeu.
+- **La barre d'XP monte sous les yeux du joueur** (demandé par Florent le 10 décembre ; durées proposées) : au-dessus
+  des gains, « Niveau 4 », la barre, « 650 / 700 XP ». Elle part de l'XP d'avant la partie (le serveur l'envoie :
+  `GainsPartie.XpDansNiveauAvant`, avec les paliers `XpParNiveau`). Elle attend 0,4 s, puis monte vite et ralentit,
+  en 0,9 s, plus 0,5 s par niveau passé, et jamais plus de 3 s (`MonteeXp`). À chaque niveau, elle se vide et
+  repart, et le niveau grossit puis reste en or. Sa place est gardée pendant le calcul : « Rejouer » ne bouge pas.
+- **Le son de la montée** : `VueHud.Xp` prévient quand la barre part, à chaque niveau et quand elle s'arrête (ou
+  quand l'écran se ferme avant). `MusiqueJeu` joue alors `monteeXp` en boucle et `niveauGagne` à chaque niveau, deux
+  clips de `ReglagesMusique` **vides pour l'instant** (muets) : ils sont à fabriquer (proposition à valider, payante).
 
 ## 6. Les règles
 
