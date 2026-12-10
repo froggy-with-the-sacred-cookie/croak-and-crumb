@@ -186,6 +186,21 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   planches et rendus de contrôle hors dépôt (`Captures/especes/`). Une espèce nouvelle a son portrait
   `Interface/Resources/Especes/<Espece>.png` et son modèle dans la fiche ; un test échoue sinon. Les dons ne sont pas
   encore en jeu.
+- Progression (`Assets/Froggy/Scripts/Progression/`, 10 décembre 2026, design `Docs/Design/PROGRESSION.md`, mode
+  d'emploi `Docs/Services/PROGRESSION.md`) : XP, niveaux, cookies (la monnaie), quêtes et espèces à débloquer.
+  **Le serveur décide** : les règles sont dans `Progression/Regles/`, en C# pur **sans `UnityEngine` ni
+  `UnityEditor`** (C# 9, `Newtonsoft.Json` seulement), compilées dans Unity pour les tests et l'affichage, et dans le
+  module Cloud Code `Tools/services/ModuleProgression/`, **seul à écrire le profil** (Cloud Save, classe Protected :
+  le joueur lit, le serveur écrit). Le jeu appelle le module par `ClientProgression`, garde la réponse dans
+  `ProfilJoueur.Actuel` et envoie le résumé de la partie par `SuiviPartie` (score lu comme le HUD). Chiffres et
+  quêtes : `Assets/Froggy/Services/Progression.rc` (Remote Config), à ne changer que là (piège du tableau de bord :
+  voir le mode d'emploi). Environnements : l'éditeur et les builds de développement visent `development`, les builds
+  de sortie `production` (`ServicesFroggy`, une seule connexion pour le relais et la progression) ; **aucun test
+  n'appelle les services**. **Un nouveau genre de quête s'ajoute à `ReglesQuetes.Compte` et au design ; une espèce
+  nouvelle s'ajoute à `ReglesBoutique.Especes`** ; dans les deux cas, le module se redéploie. Les cadenas de « Choisis
+  ta grenouille » se lèvent par **Froggy ▸ Progression ▸ Espèces libres** (éditeur, cochée par défaut) ; outils
+  d'essai (cookies, profil à zéro, jour suivant) dans la section « Progression » du menu de debug, en `development`
+  seulement.
 - Partie en ligne (`Prefabs/Reseau/PartieReseau`, scripts dans `Scripts/Reseau/Partie/`, #128) : **l'hôte décide,
   les autres montrent** (leurs composants passent en « Miroir »). `PartieReseau` (cookies, temps, gagnant),
   `MeteoReseau`, `CookieSacreReseau`, `TorgnoleReseau` (la touche demande le coup à l'hôte ; le recul part chez le
