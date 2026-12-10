@@ -68,12 +68,22 @@ namespace Froggy.Reseau
             }
             catch (Exception e)
             {
-                Erreur = string.IsNullOrEmpty(Application.cloudProjectId)
-                    ? "Le projet n'est pas relié à Unity Cloud (voir le guide réseau)."
-                    : "Connexion aux services de Unity impossible : internet coupé ?";
+                Erreur = MessageErreur(Application.cloudProjectId, Environnement, e.Message);
                 Debug.LogWarning($"[Services] {Erreur} (environnement « {Environnement} » ; {e.GetType().Name} : {e.Message})");
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Le problème en une phrase. Unity répond « invalid environment name » quand l'environnement n'existe pas dans le
+        /// projet Unity Cloud relié (vu le 10/12/2026 : on croyait à une coupure d'internet).
+        /// </summary>
+        public static string MessageErreur(string cloudProjectId, string environnement, string message)
+        {
+            if (string.IsNullOrEmpty(cloudProjectId)) return "Le projet n'est pas relié à Unity Cloud (voir le guide réseau).";
+            if (message != null && message.IndexOf("environment", StringComparison.OrdinalIgnoreCase) >= 0)
+                return $"L'environnement « {environnement} » n'existe pas dans le projet Unity Cloud relié (guide Unity Cloud, étape 2).";
+            return "Connexion aux services de Unity impossible : internet coupé ?";
         }
 
         /// <summary>
