@@ -31,21 +31,17 @@ namespace Froggy.Regles
 
         /// <summary>
         /// « valeurSacre » : 0, le porteur du cookie sacré gagne d'office (Notion, V1) ; sinon, le cookie sacré compte
-        /// pour autant de cookies. « equipes » : vide, chacun pour soi ; en 2v2, c'est l'équipe qui gagne (voir EnTete).
+        /// pour autant de cookies.
         /// </summary>
-        public ReglesPartie(float decompte, float duree, int valeurSacre = 0, ReglesEquipes equipes = null)
+        public ReglesPartie(float decompte, float duree, int valeurSacre = 0)
         {
             this.decompte = decompte < 0f ? 0f : decompte;
             this.duree = duree < 0f ? 0f : duree;
             ValeurSacre = valeurSacre < 0 ? 0 : valeurSacre;
-            Equipes = equipes ?? ReglesEquipes.ChacunPourSoi;
         }
 
         /// <summary>Ce que vaut le cookie sacré à la fin : 0, il fait gagner d'office ; sinon, autant de cookies.</summary>
         public int ValeurSacre { get; }
-
-        /// <summary>Les équipes de la partie (ChacunPourSoi hors 2v2). Jamais vide.</summary>
-        public ReglesEquipes Equipes { get; }
 
         public Phase Phase { get; private set; } = Phase.Attente;
 
@@ -112,7 +108,7 @@ namespace Froggy.Regles
         /// <summary>Le temps est écoulé : un gagnant et c'est fini, ou une égalité et on prolonge.</summary>
         private void Trancher(IReadOnlyList<(int joueur, int cookies)> scores, int porteurCookieSacre)
         {
-            int gagnant = EnTete(scores, porteurCookieSacre, ValeurSacre, Equipes, out bool egalite);
+            int gagnant = EnTete(scores, porteurCookieSacre, ValeurSacre, out bool egalite);
             if (egalite) { Phase = Phase.Prolongation; return; }
             Gagnant = gagnant;
             Phase = Phase.Finie;
@@ -142,71 +138,6 @@ namespace Froggy.Regles
                 else if (points == meilleur) egalite = true;
             }
             return meneur;
-        }
-
-        /// <summary>
-        /// Qui est en tête, équipes comprises. Chacun pour soi : comme ci-dessus. En équipes : le porteur du cookie sacré
-        /// fait gagner son équipe d'office (valeur 0) ; sinon l'équipe qui a le plus de points (PointsEquipe) gagne, et
-        /// « egalite » se juge entre équipes. On rend un joueur de l'équipe en tête : le porteur du cookie sacré s'il en
-        /// est, sinon celui qui a le plus de cookies, à égalité le plus petit numéro. Un joueur sans équipe compte seul.
-        /// Ceux qui lisent le gagnant jugent la victoire par ReglesEquipes.Allies(local, gagnant).
-        /// </summary>
-        public static int EnTete(IReadOnlyList<(int joueur, int cookies)> scores, int porteurCookieSacre, int valeurSacre,
-            ReglesEquipes equipes, out bool egalite)
-        {
-            if (equipes == null || !equipes.ParEquipes) return EnTete(scores, porteurCookieSacre, valeurSacre, out egalite);
-
-            egalite = false;
-            bool porteurPresent = false;
-            foreach (var (joueur, _) in scores)
-                if (joueur == porteurCookieSacre && porteurCookieSacre != Personne) porteurPresent = true;
-            if (porteurPresent && valeurSacre <= 0) return porteurCookieSacre;
-
-            // Les points de chaque camp : une équipe, ou un joueur seul s'il n'en a pas.
-            var totaux = new Dictionary<(int equipe, int seul), int>();
-            foreach (var (joueur, cookies) in scores)
-            {
-                var camp = Camp(equipes, joueur);
-                totaux.TryGetValue(camp, out int t);
-                totaux[camp] = t + Points(cookies, joueur == porteurCookieSacre && porteurPresent, valeurSacre);
-            }
-
-            (int equipe, int seul) enTete = default;
-            int meilleur = int.MinValue;
-            foreach (var paire in totaux)
-            {
-                if (paire.Value > meilleur) { meilleur = paire.Value; enTete = paire.Key; egalite = false; }
-                else if (paire.Value == meilleur) egalite = true;
-            }
-            if (totaux.Count == 0) return Personne;
-
-            // Le joueur qui représente le camp en tête.
-            int rendu = Personne, plus = int.MinValue;
-            foreach (var (joueur, cookies) in scores)
-            {
-                if (Camp(equipes, joueur) != enTete) continue;
-                if (porteurPresent && joueur == porteurCookieSacre) return joueur;
-                if (cookies > plus || (cookies == plus && joueur < rendu)) { plus = cookies; rendu = joueur; }
-            }
-            return rendu;
-        }
-
-        /// <summary>Les points d'une équipe à la fin : la somme des Points de ses joueurs.</summary>
-        public static int PointsEquipe(IReadOnlyList<(int joueur, int cookies)> scores, int porteurCookieSacre, int valeurSacre,
-            ReglesEquipes equipes, int equipe)
-        {
-            int total = 0;
-            if (equipes == null) return total;
-            foreach (var (joueur, cookies) in scores)
-                if (equipes.Equipe(joueur) == equipe)
-                    total += Points(cookies, joueur == porteurCookieSacre && porteurCookieSacre != Personne, valeurSacre);
-            return total;
-        }
-
-        private static (int equipe, int seul) Camp(ReglesEquipes equipes, int joueur)
-        {
-            int e = equipes.Equipe(joueur);
-            return e != ReglesEquipes.Aucune ? (e, Personne) : (ReglesEquipes.Aucune, joueur);
         }
 
         /// <summary>

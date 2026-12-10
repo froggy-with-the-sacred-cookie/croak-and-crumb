@@ -40,20 +40,6 @@ Pilotes d'Eku (18-19 octobre 2026), de Lovecraft (arbres, maisons, personnage au
   l'était. Pour un personnage à grosse tête et petits membres, animer à la main par script Blender
   (`Tools/blender/froggy_p_animations.py` : le corps et la tête portent le geste, le visage l'émotion), et juger sur
   une planche à trois vues dont **la vue de dos de la caméra**, pas seulement de face.
-- **La planche par Meshy, du concept retenu** (Froggy, 9 décembre 2026, les trois espèces) : `meshy_image_to_image`
-  (nano-banana-pro, 9 crédits) avec `generate_multi_view` a donné face, profil et dos cohérents du premier coup ; puis
-  `multi_image_to_3d` avec `input_task_id` (meshy-7.1 + texture meshy-7, remaillé à 30 000 faces, pose A, 30
-  crédits). Quand les vues s'accordent, le modèle est fidèle (ouaouaron, rainette). Comparer concept | planche |
-  modèle aux mêmes angles : `Tools/blender/meshy_rendu_controle.py`.
-- **Quand la face et le profil se contredisent, Meshy garde le profil** (même jour, la dendrobate : jambes courtes de
-  face, longues de profil, modèle aux jambes longues). Lire la planche **membre par membre** avant de payer. Après coup,
-  la réparation est gratuite : `Tools/blender/meshy_raccourcir_jambes.py` écrase la tranche cheville-entrejambe, texture
-  intacte (régénérer : 30 crédits, sans garantie). Garder l'original à côté.
-- **`remove_lighting` pâlit les couleurs vives** (même jour : le jaune de la dendrobate et des joues du ouaouaron sortent
-  plus pâles que la planche). Saturer la texture par script plutôt que régénérer.
-- **Les concepts perdent les proportions chibi de Froggy P** quand le prompt décrit une espèce réelle (corps plus long,
-  tête plus petite). Florent a choisi de les garder pour les espèces ; ailleurs, écrire les proportions en toutes
-  lettres (skill `production-assets`).
 
 ## 2. Coûts et chaîne (à annoncer en une fois)
 
@@ -142,18 +128,6 @@ pour un modèle à armer. Budget de faces : ~6 000 pour un objet, ~30 000 pour u
   Unity : build de 399 à 99 Mo (`unpack_glb.py`). Originaux gardés à part.
 - Glouton : un script Blender d'ajustement (`fit_meshy_creature.py`) ajoutait aux créatures Meshy les nœuds dont le
   jeu a besoin (pose, bouche, mâchoire), avec un contrat de noms de pièces écrit en tête de script.
-- **Armer un modèle Meshy du squelette de P, sans crédit** (Froggy, 9 décembre 2026, les trois espèces) :
-  `Tools/blender/especes_squelette.py`. Les articulations se **mesurent** sur des tranches du maillage et des rendus
-  quadrillés, modèle ramené à 1 m (côté gauche, puis miroir), et s'écrivent en repères dans le script ; mêmes noms
-  d'os que P (Mixamo) pour que la correspondance humanoïde soit la même. Poids : chaleur calculée sur une copie
-  remaillée en voxels (0,75 cm) puis reportée sur le vrai maillage, cuisses fondues dans le bassin sur 6 cm, trois
-  lissages ; contrôle « 0 sommet sans poids » et rendus de poses extrêmes. Contour : coque inversée (0,9 cm, faces
-  retournées, `Froggy_Contour`), exportée comme un second maillage « Contour » ; elle se fend un peu dans les poses
-  extrêmes (ventre du ouaouaron). Dans Unity, humanoïde, les gestes de P rejoués tels quels.
-- **Les gestes de P grossissent sur des bras longs** (même jour, planche `Captures/especes/5_rig/planche_gestes.jpg`) :
-  le retargeting humanoïde rend les mêmes angles de muscle ; les moignons de P bougent à peine, les bras d'une rainette
-  ou d'un ouaouaron s'ouvrent à l'horizontale (saut, croassement) ou montent (victoire). Et les formes (la gorge qui
-  gonfle au croassement de P) ne passent pas d'un modèle à l'autre. Juger sur la planche, puis en jeu.
 
 ## 5. Le pont Meshy ▸ Blender
 

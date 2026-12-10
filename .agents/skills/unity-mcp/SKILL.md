@@ -92,10 +92,6 @@ Pièges :
   fenêtres Multiplayer Play Mode) : déplacer l'image hors du projet, puis `AssetDatabase.DeleteAsset("Assets/Temp")`
   pour ne pas laisser de `Assets/Temp.meta` dans `git status`. Sur macOS (18 novembre 2026, HUD P6-02), un chemin
   **absolu** `<projet>/Captures/x.png` atterrit aussi dans `Assets/Captures/` : même remède.
-- **En pause, `capture game_view` rend une image vieille** (Froggy, 9 décembre 2026, macOS, écran Solo) : après
-  `Step()` et même `RepaintAllViews()`, la capture montrait encore l'écran d'avant, alors que le nouvel écran était
-  actif. Enlever la pause (`isPaused = false`), laisser passer une ou deux secondes (deux appels `eval`), puis capturer.
-  Pour aller à la fin d'une partie sans attendre 3 minutes : `DeroulementPartie.Pas(175f)` dans un appel.
 - **Un fond IMGUI semi-transparent paraît bien plus clair qu'attendu** (Froggy, 18 novembre 2026, HUD) : le projet
   mélange en espace linéaire ; un fond sombre à 0,84 d'opacité semblait à moitié transparent. Monter vers 0,94.
 - **Poser un clip humanoïde sans jouer** (Froggy, 18 novembre 2026, gestes de Froggy P) : en mode édition,
@@ -104,10 +100,6 @@ Pièges :
   formes comprises ; `StopAnimationMode()` dans un `finally`. Et un `cam.Render()` dans le même appel montre encore
   l'ancien skinning : cuire la pose (`smr.BakeMesh(m, false)`, l'objet du FBX porte une échelle de 100) dans un
   maillage fixe et photographier celui-là. Une capture qui montre le repos ne prouve rien : mesurer d'abord un os.
-  **L'échantillonnage pose aussi la racine** où le clip la met (Froggy, 9 décembre 2026, planche des gestes des
-  espèces) : 24 modèles placés chacun dans sa case se sont tous retrouvés à l'origine, superposés sur chaque image.
-  Ranger chaque pose cuite dans sa case **après** l'échantillonnage, et rendre une pose à la fois (les autres
-  désactivées) pour qu'un bras voisin n'entre pas dans le cadre.
 - **Simuler des appuis par le MCP ne marche pas** (Froggy, 28 octobre 2026, MCP officiel de Unity, `Unity_RunCommand`) :
   `InputSystem.QueueStateEvent` sur un clavier ou une manette virtuelle, puis `Step()` ou `InputSystem.Update()`, ne
   change pas l'état de l'appareil (éditeur sans focus), même en passant `backgroundBehavior` à `IgnoreFocus`. Et ce
@@ -140,17 +132,6 @@ Pièges :
 - **`TestRunnerApi.Execute` part en différé** (MCP officiel, `Unity_RunCommand`, Froggy, 18 novembre 2026) : l'appel
   rend la main avant que la série démarre. Un rapport écrit dans un fichier par `ICallbacks` doit être **effacé avant
   le lancement** ; sinon on lit le « FINI » de la série d'avant (207 lus au lieu de 222 : les nouveaux tests manquaient).
-- **Plusieurs sessions d'IA pilotent le même éditeur** (Froggy, 9 décembre 2026, macOS) : une session est passée en
-  mode Play (`isPlaying = true` par `unity command eval`) pendant qu'une autre faisait tourner 5 tests. Les tests ont
-  échoué (« This cannot be used during play mode », « Test tree is not available for PostbuildCleanupTask »), puis le
-  Test Runner est resté pendu jusqu'à son délai (« Test execution timed out, cancelling », une dizaine de minutes). Tout
-  ce temps, chaque `unity command eval` revenait en 504, « waiting for another command to finish », alors que
-  `unity status` disait « ready ». Avant d'entrer en mode Play, lire la fin de `Logs/Editor.log` : une ligne
-  `[PipelineTestRunner] Running N tests` sans fin de série veut dire qu'une autre session teste ; la fin s'écrit
-  `[TestResultCollector] Run finished: N total, …`. Prévenir les autres sessions avant de prendre l'éditeur (message
-  entre sessions : « j'ai l'éditeur pour 10 minutes, ni test ni recompilation d'ici mon prochain message »), le leur
-  rendre par un message, et prévenir celle qu'on a gênée. Le même soir, ainsi annoncés, la suite complète et un
-  passage en mode Play se sont faits sans heurt.
 
 ## 5. Build en ligne de commande
 

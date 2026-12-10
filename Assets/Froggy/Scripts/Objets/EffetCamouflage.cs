@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Froggy.Interface;
 using Froggy.Meteo;
-using Froggy.Regles;
 using Froggy.Socle;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 
 namespace Froggy.Objets
@@ -42,12 +39,6 @@ namespace Froggy.Objets
         private Shader lit;
         private bool pluie;
 
-        /// <summary>
-        /// En 2v2 : l'opacité minimale d'un allié camouflé, vu par le joueur de cette machine (PROPOSITION, à juger en
-        /// jeu). L'adversaire, lui, reste presque invisible.
-        /// </summary>
-        public const float OpaciteAllie = 0.5f;
-
         public ReglesCamouflage Regles { get; } = new ReglesCamouflage();
 
         /// <summary>Un joueur vient de se camoufler, ou d'être révélé (fin ou révélation) : sons, HUD, bots.</summary>
@@ -58,18 +49,6 @@ namespace Froggy.Objets
 
         /// <summary>Pour un test : des réglages à soi.</summary>
         public void Regler(ReglagesCamouflage r) => reglages = r;
-
-        /// <summary>
-        /// Pour un test (comme EffetGelEclair) : des réglages et les joueurs de la partie, parmi lesquels on cherche celui
-        /// de cette machine. En jeu, il se cherche dans les scènes chargées.
-        /// </summary>
-        public void Regler(ReglagesCamouflage r, IEnumerable<GameObject> joueurs)
-        {
-            reglages = r;
-            joueursImposes = joueurs;
-        }
-
-        private IEnumerable<GameObject> joueursImposes;
 
         /// <summary>Ce joueur est-il camouflé (fondus compris, sauf celui de sortie) ?</summary>
         public bool EstCamoufle(GameObject joueur) => joueur != null && Regles.EstCamoufle(Numero(joueur));
@@ -179,8 +158,6 @@ namespace Froggy.Objets
         {
             if (reglages == null) return;
             aRetirer.Clear();
-            var equipes = ReglesEquipes.Actuelles;
-            int local = habits.Count > 0 && equipes.ParEquipes ? NumeroLocal() : 0;
             foreach (var kv in habits)
             {
                 var h = kv.Value;
@@ -203,10 +180,6 @@ namespace Froggy.Objets
                     h.opacite = Mathf.Lerp(h.depuis, 1f, f);
                     if (f >= 1f) aRetirer.Add(kv.Key);
                 }
-                // 2v2 : on voit son allié camouflé à moitié (sans toucher aux règles du camouflage)
-                if (local != 0 && h.joueur != null && h.joueur.TryGetComponent(out PorteurCookies p)
-                    && p.Joueur != 0 && p.Joueur != local && equipes.Allies(local, p.Joueur))
-                    h.opacite = Mathf.Max(h.opacite, OpaciteAllie);
                 foreach (var m in h.transparents)
                 {
                     if (m == null) continue;
@@ -222,26 +195,6 @@ namespace Froggy.Objets
                 Restaurer(h);
                 Revele?.Invoke(h.joueur);
             }
-        }
-
-        // le numéro de partie du joueur de cette machine (PlayerInput allumé, pas un bot : HudPartie.EstJoueurLocal) ; 0 sans lui
-        private int NumeroLocal()
-        {
-            if (joueursImposes != null)
-            {
-                foreach (var j in joueursImposes)
-                    if (j != null && j.TryGetComponent(out PlayerInput entree) && Local(entree, out int n)) return n;
-                return 0;
-            }
-            foreach (var entree in FindObjectsByType<PlayerInput>())
-                if (Local(entree, out int n)) return n;
-            return 0;
-        }
-
-        private static bool Local(PlayerInput entree, out int numero)
-        {
-            numero = HudPartie.EstJoueurLocal(entree) && entree.TryGetComponent(out PorteurCookies p) ? p.Joueur : 0;
-            return numero != 0;
         }
 
         private void Sortir(int n)

@@ -6,8 +6,8 @@ entre humains.
 
 ## Lancer une simulation
 
-**Dans Unity** : menu **Froggy ▸ Équilibrage ▸ Simuler : …**. Cinq séries sont prêtes : le diagnostic du jeu
-actuel, la valeur du cookie sacré, un levier à la fois, les combinaisons, et le 2v2 (`equipes`). Chacune joue 400 parties par colonne,
+**Dans Unity** : menu **Froggy ▸ Équilibrage ▸ Simuler : …**. Quatre séries sont prêtes : le diagnostic du jeu
+actuel, la valeur du cookie sacré, un levier à la fois, et les combinaisons. Chacune joue 400 parties par colonne,
 en une dizaine de secondes. Le tableau s'affiche dans la console, et le rapport est écrit dans `Captures/equilibrage/`
 (ignoré par Git).
 
@@ -126,39 +126,6 @@ la partie en ligne (`PartieReseau`) :
   écrite. Cet écran passe avant le chargement des réglages de la partie.
 - La simulation tranche avec le même code que le jeu (`ReglesPartie`, valeur du cookie sacré comprise). Les rapports du
   8 décembre se refont à l'identique.
-
-## Le 2v2 (9 décembre 2026, série « equipes »)
-
-Levier `deuxContreDeux` de `VarianteEquilibrage` (mode 2v2 de `Docs/Design/MODES-MATCHMAKING.md`) : 4 joueurs,
-1 et 2 contre 3 et 4 (`ReglesEquipes.Former`), pas de torgnole, de gel, d'onde ni de dash entre alliés, les cookies
-d'une équipe s'additionnent et le cookie sacré la fait gagner. La tête et le meneur à 1:00 et 2:00 se suivent par
-équipe. Mesuré à 1 000 parties par colonne (`dotnet run -c Release -- equipes 1000`) :
-
-| Mesure | 4 joueurs | 2v2 | 4 joueurs, sacré = 5 | 2v2, sacré = 5 |
-|---|---:|---:|---:|---:|
-| Gagnées en portant le cookie sacré | 97 % | 98 % | 0 % | 0 % |
-| Changements de tête par partie | 11,6 | 9,2 | 9,1 | 6,2 |
-| Parties décidées dans les 30 dernières secondes | 95 % | 97 % | 76 % | 46 % |
-| Le meneur à 2:00 gagne | 26 % | 48 % | 58 % | 80 % |
-| Victoires de l'équipe 1 (joueurs 1 et 2) | – | 47 % | – | 56 % |
-| Bot adroit en place 1 (en 2v2 : son équipe) | 29 % | 53 % | 30 % | 61 % |
-| Coups entre alliés | – | 0 | – | 0 |
-
-Constats (des bots, pas des humains ; rien n'est décidé) :
-
-1. **Avec la règle actuelle, le 2v2 ne change pas le problème n° 1** : le cookie sacré décide 98 % des parties,
-   presque toutes dans les 30 dernières secondes.
-2. **Avec le sacré à 5 cookies, le 2v2 se plie plus tôt** : l'équipe qui mène à 2:00 gagne 80 % des parties (58 % à
-   4 chacun pour soi), et moins d'une partie sur deux se décide à la fin. Deux joueurs qui additionnent leurs
-   cookies creusent un écart plus durable. Si l'équipe choisit la proposition A, regarder le 2v2 à part.
-3. **L'équipe 1 gagne 56 % des parties avec le sacré à 5** (écart à 50 % : environ 4 fois l'erreur du tirage, à
-   1 000 parties) et 47 % avec la règle actuelle. Les places 1 et 2 forment une équipe parce que les repères
-   « Apparition d'un joueur » sont dans cet ordre : **quelles places font équipe est une question de level design**,
-   à vérifier par les trajets (Bâtisseur, ③ Équilibre) avant d'en tirer une conclusion.
-4. Garde : aucun coup entre alliés sur 2 000 parties en 2v2.
-
-Limites : « Cookies du gagnant », « Écart premier - dernier » et « Victoires par place » restent comptés par joueur
-(le gagnant est le représentant de l'équipe : le porteur du sacré, sinon celui qui a le plus de cookies).
 
 ## Trouvé en passant (deux défauts du jeu, pas de la simulation)
 

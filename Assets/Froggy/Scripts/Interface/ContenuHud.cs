@@ -11,8 +11,6 @@ namespace Froggy.Interface
         public int Joueur;
         public int Cookies;
         public Color Couleur;
-        /// <summary>Son équipe en 2v2 (1 : Nénuphar, 2 : Lotus) ; ReglesEquipes.Aucune sinon.</summary>
-        public int Equipe;
     }
 
     /// <summary>
@@ -36,12 +34,6 @@ namespace Froggy.Interface
 
         /// <summary>Les joueurs de la partie (PartieCookies), dans l'ordre de leur numéro.</summary>
         public readonly List<JoueurHud> Joueurs = new List<JoueurHud>();
-
-        /// <summary>Les équipes de la partie (ReglesEquipes.Actuelles) : ChacunPourSoi hors 2v2.</summary>
-        public ReglesEquipes Equipes = ReglesEquipes.ChacunPourSoi;
-
-        /// <summary>Vrai en 2v2.</summary>
-        public bool ParEquipes => Equipes != null && Equipes.ParEquipes;
 
         // cookie sacré (PartieCookieSacre, ou le porteur reçu de l'hôte)
         public EtatCookieSacre Sacre = EtatCookieSacre.Absent;
@@ -154,66 +146,7 @@ namespace Froggy.Interface
         {
             if (e.Phase != Phase.EnJeu && e.Phase != Phase.Prolongation) return "";
             if (joueur == PorteurSacreConnu(e)) return "cookie sacré";
-            if (e.ParEquipes)
-            {
-                int equipe = EquipeEnTete(e);
-                return equipe != ReglesEquipes.Aucune && e.Equipes.Equipe(joueur) == equipe ? "en tête" : "";
-            }
             return joueur == EnTete(e) ? "en tête" : "";
-        }
-
-        // ---------------------------------------------------------------- Équipes (2v2)
-
-        /// <summary>Le nom d'une équipe : « Nénuphar » (1), « Lotus » (2). PROPOSITION, à valider par l'équipe.</summary>
-        public static string NomEquipe(int equipe) => equipe == 1 ? "Nénuphar" : equipe == 2 ? "Lotus" : "";
-
-        /// <summary>
-        /// La couleur d'une équipe : bleu pour Nénuphar, orange pour Lotus (PROPOSITION). Jamais seule : l'équipe Lotus a
-        /// aussi un jeton en losange (skill accessibilite).
-        /// </summary>
-        public static Color CouleurEquipe(int equipe) =>
-            equipe == 1 ? new Color(0.25f, 0.55f, 0.95f) : equipe == 2 ? new Color(0.95f, 0.55f, 0.20f) : Color.white;
-
-        /// <summary>L'équipe en tête (ReglesPartie.EnTete par équipes) ; Aucune à égalité ou hors 2v2.</summary>
-        public static int EquipeEnTete(EtatHud e)
-        {
-            if (!e.ParEquipes) return ReglesEquipes.Aucune;
-            int meneur = ReglesPartie.EnTete(Scores(e), PorteurSacreConnu(e), e.ValeurSacre, e.Equipes, out bool egalite);
-            return egalite || meneur == ReglesPartie.Personne ? ReglesEquipes.Aucune : e.Equipes.Equipe(meneur);
-        }
-
-        /// <summary>Les points d'une équipe (ReglesPartie.PointsEquipe).</summary>
-        public static int PointsEquipe(EtatHud e, int equipe) =>
-            ReglesPartie.PointsEquipe(Scores(e), PorteurSacreConnu(e), e.ValeurSacre, e.Equipes, equipe);
-
-        /// <summary>« Nénuphar 6 – 5 Lotus » ; vide hors 2v2.</summary>
-        public static string ScoreEquipes(EtatHud e) =>
-            e.ParEquipes ? $"{NomEquipe(1)} {PointsEquipe(e, 1)} – {PointsEquipe(e, 2)} {NomEquipe(2)}" : "";
-
-        /// <summary>
-        /// Le joueur de cette machine a-t-il gagné ? En 2v2, l'allié du gagnant a gagné aussi
-        /// (ReglesEquipes.Allies(local, gagnant)).
-        /// </summary>
-        public static bool Gagne(EtatHud e)
-        {
-            if (e.Phase != Phase.Finie || e.Gagnant == ReglesPartie.Personne || e.Local == ReglesPartie.Personne) return false;
-            return (e.Equipes ?? ReglesEquipes.ChacunPourSoi).Allies(e.Local, e.Gagnant);
-        }
-
-        // les cookies de toute une équipe (sans le cookie sacré)
-        private static int CookiesEquipe(EtatHud e, int equipe)
-        {
-            int n = 0;
-            foreach (var j in e.Joueurs)
-                if (e.Equipes.Equipe(j.Joueur) == equipe) n += j.Cookies;
-            return n;
-        }
-
-        private static List<(int, int)> Scores(EtatHud e)
-        {
-            var scores = new List<(int, int)>(e.Joueurs.Count);
-            foreach (var j in e.Joueurs) scores.Add((j.Joueur, j.Cookies));
-            return scores;
         }
 
         /// <summary>
@@ -295,16 +228,6 @@ namespace Froggy.Interface
         {
             if (e.Phase != Phase.Finie) return ("", "");
             if (e.Gagnant == ReglesPartie.Personne) return ("Partie finie", "");
-            if (e.ParEquipes)
-            {
-                int equipe = e.Equipes.Equipe(e.Gagnant);
-                string titreEquipe = Gagne(e) ? "Ton équipe a gagné !" : $"L'équipe {NomEquipe(equipe)} gagne";
-                int cookiesEquipe = CookiesEquipe(e, equipe);
-                if (!GagneParLeSacre(e)) return (titreEquipe, "avec " + Cookies(cookiesEquipe));
-                return (titreEquipe, e.ValeurSacre > 0
-                    ? $"avec {Cookies(cookiesEquipe)} et le cookie sacré (+{e.ValeurSacre})"
-                    : "avec le cookie sacré");
-            }
             string titre = e.Gagnant == e.Local ? "Tu as gagné !" : $"Joueur {e.Gagnant} gagne";
 
             int sesCookies = e.CookiesDe(e.Gagnant);
@@ -322,19 +245,6 @@ namespace Froggy.Interface
         {
             if (e.Phase != Phase.Finie || e.Gagnant == ReglesPartie.Personne) return false;
             if (e.PorteurSacre == e.Gagnant) return true;
-            if (e.ParEquipes)
-            {
-                // même règle entre équipes : l'équipe du gagnant n'avait pas seule le plus de cookies
-                int equipe = e.Equipes.Equipe(e.Gagnant);
-                if (e.PorteurSacre != ReglesPartie.Personne && e.Equipes.Equipe(e.PorteurSacre) == equipe) return true;
-                int lesSiens = CookiesEquipe(e, equipe);
-                foreach (var j in e.Joueurs)
-                {
-                    int autre = e.Equipes.Equipe(j.Joueur);
-                    if (autre != equipe && CookiesEquipe(e, autre) >= lesSiens) return true;
-                }
-                return false;
-            }
             int sesCookies = e.CookiesDe(e.Gagnant);
             foreach (var j in e.Joueurs)
                 if (j.Joueur != e.Gagnant && j.Cookies >= sesCookies) return true;
@@ -365,12 +275,9 @@ namespace Froggy.Interface
             liste.Clear();
             liste.AddRange(e.Joueurs);
             int gagnant = e.Gagnant;
-            // en 2v2 : toute l'équipe gagnante d'abord
-            int equipe = e.ParEquipes && gagnant != ReglesPartie.Personne ? e.Equipes.Equipe(gagnant) : ReglesEquipes.Aucune;
-            bool Devant(JoueurHud j) => equipe != ReglesEquipes.Aucune ? e.Equipes.Equipe(j.Joueur) == equipe : j.Joueur == gagnant;
             liste.Sort((a, b) =>
             {
-                if (Devant(a) != Devant(b)) return Devant(a) ? -1 : 1;
+                if ((a.Joueur == gagnant) != (b.Joueur == gagnant)) return a.Joueur == gagnant ? -1 : 1;
                 int c = b.Cookies.CompareTo(a.Cookies);
                 return c != 0 ? c : a.Joueur.CompareTo(b.Joueur);
             });

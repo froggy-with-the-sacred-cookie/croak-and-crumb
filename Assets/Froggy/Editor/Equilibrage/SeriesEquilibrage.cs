@@ -9,7 +9,7 @@ namespace Froggy.Equilibrage
     /// </summary>
     public static class SeriesEquilibrage
     {
-        public static readonly string[] Noms = { "diagnostic", "sacre", "leviers", "combos", "equipes" };
+        public static readonly string[] Noms = { "diagnostic", "sacre", "leviers", "combos" };
 
         public static string Description(string nom)
         {
@@ -19,7 +19,6 @@ namespace Froggy.Equilibrage
                 case "sacre": return "Ce que vaut le cookie sacré : gagne d'office, 3, 5, 8 cookies, pas de gobelin";
                 case "leviers": return "Un levier à la fois, à partir du cookie sacré à 5 cookies";
                 case "combos": return "Les combinaisons retenues le 8 décembre 2026";
-                case "equipes": return "Le 2v2 (MODES-MATCHMAKING) : 4 joueurs chacun pour soi contre 2v2, gagne d'office puis sacré à 5 cookies";
                 default: return "";
             }
         }
@@ -80,15 +79,6 @@ namespace Froggy.Equilibrage
                     l.Add(Avec(b, "idem + porteur −4 %", v => v.ralentissementParCookie = 0.04f));
                     l.Add(Avec(b, "idem + 12 cookies", v => v.cookiesEnJeu = 12));
                     l.Add(Avec(b, "idem + gobelin à 45 s", v => v.sacreMoment = 45f));
-                    break;
-                }
-                case "equipes":
-                {
-                    l.Add(jeu);
-                    var deux = Avec(jeu, "2v2", v => v.deuxContreDeux = true);
-                    l.Add(deux);
-                    l.Add(Avec(jeu, "4 joueurs, sacré = 5", v => { v.sacre = RegleSacre.Bonus; v.valeurSacre = 5; }));
-                    l.Add(Avec(deux, "2v2, sacré = 5", v => { v.sacre = RegleSacre.Bonus; v.valeurSacre = 5; }));
                     break;
                 }
                 default:

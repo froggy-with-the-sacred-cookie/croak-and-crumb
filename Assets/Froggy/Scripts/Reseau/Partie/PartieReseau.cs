@@ -13,8 +13,6 @@ namespace Froggy.Reseau
     {
         public int Joueur;
         public int Cookies;
-        /// <summary>Son équipe en 2v2 (ReglesEquipes.Aucune sinon) : les autres joueurs en refont les équipes.</summary>
-        public int Equipe;
     }
 
     /// <summary>Un cookie lâché, au sol, recopié chez tous.</summary>
@@ -54,7 +52,6 @@ namespace Froggy.Reseau
         private readonly List<bool> lusPresents = new();
         private readonly List<(int, Vector3)> lusAuSol = new();
         private readonly List<(int, int)> lusScores = new();
-        private readonly List<(int, int)> lusEquipes = new();
 
         /// <summary>Celle de la partie en cours, ou null.</summary>
         public static PartieReseau Actuelle { get; private set; }
@@ -111,19 +108,15 @@ namespace Froggy.Reseau
 
         // ---------------------------------------------------------------- Hôte
 
-        /// <summary>
-        /// Hôte : commence la partie avec ces joueurs, déjà numérotés par le salon. « equipes » : les équipes formées par
-        /// l'hôte (2v2) ; sans elles, chacun pour soi (le mode choisi pour le Solo ne compte pas en ligne).
-        /// </summary>
+        /// <summary>Hôte : commence la partie avec ces joueurs, déjà numérotés par le salon.</summary>
         [Server]
-        public void Commencer(IEnumerable<PorteurCookies> joueurs, ReglesEquipes equipes = null) =>
-            StartCoroutine(CommencerApresStart(new List<PorteurCookies>(joueurs), equipes ?? ReglesEquipes.ChacunPourSoi));
+        public void Commencer(IEnumerable<PorteurCookies> joueurs) =>
+            StartCoroutine(CommencerApresStart(new List<PorteurCookies>(joueurs)));
 
         // DeroulementPartie.Start() remet la partie à zéro : on attend qu'il soit passé (une image).
-        private System.Collections.IEnumerator CommencerApresStart(List<PorteurCookies> joueurs, ReglesEquipes equipes)
+        private System.Collections.IEnumerator CommencerApresStart(List<PorteurCookies> joueurs)
         {
             yield return null;
-            deroulement.EquipesImposees = equipes;
             cookies.Miroir = false;
             deroulement.Miroir = false;
             // la Froggy en ligne (P2-02) porte les cookies sur sa copie visible, pas sur l'objet réseau que le salon
@@ -196,10 +189,9 @@ namespace Froggy.Reseau
             foreach (var p in cookies.Porteurs)
             {
                 if (p == null) continue;
-                int equipe = deroulement.Regles != null ? deroulement.Regles.Equipes.Equipe(p.Joueur) : ReglesEquipes.Aucune;
-                var s = new ScoreReseau { Joueur = p.Joueur, Cookies = regles.Portes(p.Joueur), Equipe = equipe };
+                var s = new ScoreReseau { Joueur = p.Joueur, Cookies = regles.Portes(p.Joueur) };
                 if (n >= scores.Count) scores.Add(s);
-                else if (scores[n].Joueur != s.Joueur || scores[n].Cookies != s.Cookies || scores[n].Equipe != s.Equipe) scores[n] = s;
+                else if (scores[n].Joueur != s.Joueur || scores[n].Cookies != s.Cookies) scores[n] = s;
                 n++;
             }
             while (scores.Count > n) scores.RemoveAt(scores.Count - 1);
@@ -253,21 +245,7 @@ namespace Froggy.Reseau
                 deroulement.Refleter(Phase.Finie, 0f, prolonge.Value, finEnAvance.Value.gagnant);
             else
                 deroulement.Refleter(phase.Value, reste.Value, prolonge.Value, gagnant.Value);
-            RefleterEquipes();
             if (enAvance.Count > 0 || finEnAvance.HasValue) aRefleter = true;   // revoir à l'image suivante
-        }
-
-        // les équipes de l'hôte, refaites depuis les scores reçus (après deroulement.Refleter, qui peut préparer la partie) ;
-        // recopiées seulement quand elles changent. Avant la première copie : chacun pour soi.
-        private void RefleterEquipes()
-        {
-            lusEquipes.Clear();
-            foreach (var s in scores)
-                if (s.Equipe != ReglesEquipes.Aucune) lusEquipes.Add((s.Joueur, s.Equipe));
-            var recues = new ReglesEquipes(lusEquipes);
-            if (recues.MemesQue(ReglesEquipes.Actuelles)) return;
-            ReglesEquipes.Actuelles = recues;
-            deroulement.EquipesImposees = recues;   // une partie préparée plus tard ici garde les mêmes
         }
 
         /// <summary>

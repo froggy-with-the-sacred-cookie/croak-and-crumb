@@ -11,7 +11,7 @@ namespace Froggy.Interface
     public static class FormesHud
     {
         private const int Taille = 128;
-        private static Sprite disque, losange;
+        private static Sprite disque;
         private static readonly Dictionary<int, Sprite> anneaux = new Dictionary<int, Sprite>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -50,12 +50,6 @@ namespace Froggy.Interface
         /// <summary>Un disque plein, 128 px.</summary>
         public static Sprite Disque => disque != null ? disque : disque = Dessiner("HUD_Disque", 0f);
 
-        /// <summary>
-        /// Un losange plein, 128 px : le jeton de l'équipe Lotus en 2v2 (la couleur d'équipe ne suffit pas, skill
-        /// accessibilite). Même dessin que le disque, avec la distance |dx| + |dy|.
-        /// </summary>
-        public static Sprite Losange => losange != null ? losange : losange = Dessiner("HUD_Losange", 0f, true);
-
         /// <summary>Un anneau, épaisseur en pixels sur 128 (8 : un trait de 5 px pour un bouton de 80 px).</summary>
         public static Sprite Anneau(int epaisseur)
         {
@@ -65,7 +59,7 @@ namespace Froggy.Interface
             return s;
         }
 
-        private static Sprite Dessiner(string nom, float epaisseur, bool enLosange = false)
+        private static Sprite Dessiner(string nom, float epaisseur)
         {
             var texture = new Texture2D(Taille, Taille, TextureFormat.RGBA32, false)
             {
@@ -76,8 +70,7 @@ namespace Froggy.Interface
             for (int y = 0; y < Taille; y++)
             for (int x = 0; x < Taille; x++)
             {
-                float dx = x + .5f - centre, dy = y + .5f - centre;
-                float d = enLosange ? Mathf.Abs(dx) + Mathf.Abs(dy) : Mathf.Sqrt(dx * dx + dy * dy);
+                float d = Vector2.Distance(new Vector2(x + .5f, y + .5f), new Vector2(centre, centre));
                 float a = Mathf.Clamp01(r - d);
                 if (epaisseur > 0f) a *= Mathf.Clamp01(d - (r - epaisseur));
                 pixels[y * Taille + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
