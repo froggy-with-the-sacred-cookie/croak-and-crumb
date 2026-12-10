@@ -66,7 +66,8 @@ tard. Le joueur retrouve toujours sa progression, sans limite de durée (décid�
 ## 3. Contraintes
 
 - Base en ligne : **Unity Gaming Services** (décidé le 9 décembre). Le projet est relié à Unity Cloud
-  (`cloudProjectId` 81a96fcf-…). La connexion anonyme existe déjà, mais seulement pour le relais
+  (`cloudProjectId` 64268eee-…, organisation studioflow, choisie par Florent le 10 décembre ; avant : 81a96fcf-…).
+  La connexion anonyme existe déjà, mais seulement pour le relais
   (`Scripts/Reseau/Salon/RelaisSalon.cs`).
 - Paquets installés : `com.unity.services.authentication` 3.8.0, `core` 1.18.0, `multiplayer` 2.4.1, `deployment`.
   **Non installés :** Cloud Save, Cloud Code, Remote Config, et l'outillage pour l'Access Control (Services Tooling).

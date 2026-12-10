@@ -26,8 +26,10 @@ et 5 bis : s'ils ont changé de nom, chercher le mot en gras.
 
 Dans l'éditeur : **Edit ▸ Project Settings ▸ Services**.
 
-On doit voir : le nom du projet Froggy et son organisation. S'il propose de créer un projet, ne pas le faire : relier
-au projet qui existe (le relais en ligne s'en sert déjà).
+On doit voir : le projet « Froggy à la recherche du cookie sacré » et l'organisation **studioflow** (choisie par
+Florent le 10 décembre). S'il propose de créer un projet, ne pas le faire : relier au projet qui existe (le relais en
+ligne s'en sert aussi). Ce projet a remplacé le premier (81a96fcf-…) : vérifier que **Relay** y est activé, sinon le
+salon en ligne ne marche plus (`Docs/Reseau/GUIDE.md`, « Relier le projet à Unity Cloud »).
 
 ## 2. Créer l'environnement `development`
 
