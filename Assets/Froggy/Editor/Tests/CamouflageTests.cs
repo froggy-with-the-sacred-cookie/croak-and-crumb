@@ -1,10 +1,8 @@
 using Froggy.Meteo;
 using Froggy.Objets;
-using Froggy.Regles;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace Froggy.Outils.Tests
@@ -34,49 +32,6 @@ namespace Froggy.Outils.Tests
             if (scene.IsValid()) EditorSceneManager.ClosePreviewScene(scene);
             Object.DestroyImmediate(reglages);
             Object.DestroyImmediate(pluie);
-            ReglesEquipes.Actuelles = null;
-        }
-
-        [Test]
-        public void LAllieCamoufleResteAMoitieVisible()
-        {
-            var (allie, adversaire, effet) = DeuxContreDeux(joueurLocal: true);
-            Assert.That(effet.Camoufler(allie) && effet.Camoufler(adversaire), Is.True);
-            for (int i = 0; i < 20; i++) effet.Dessiner(0.1f, i * 0.1f);
-            Assert.That(effet.Opacite(allie), Is.GreaterThanOrEqualTo(EffetCamouflage.OpaciteAllie), "on voit son allié");
-            Assert.That(effet.Opacite(adversaire), Is.LessThan(0.5f), "l'adversaire reste caché");
-        }
-
-        [Test]
-        public void SansJoueurLocalPersonneNEstGardeVisible()   // point à surveiller 4
-        {
-            var (allie, _, effet) = DeuxContreDeux(joueurLocal: false);
-            Assert.That(effet.Camoufler(allie), Is.True);
-            for (int i = 0; i < 20; i++) effet.Dessiner(0.1f, i * 0.1f);
-            Assert.That(effet.Opacite(allie), Is.LessThan(0.5f));
-        }
-
-        // 2v2 : le joueur 1 (de cette machine si « joueurLocal »), son allié 2 et l'adversaire 3, immobiles
-        private (GameObject allie, GameObject adversaire, EffetCamouflage effet) DeuxContreDeux(bool joueurLocal)
-        {
-            ReglesEquipes.Actuelles = ReglesEquipes.Former(ModeDeJeu.DeuxContreDeux);
-            var (moi, effet) = Preparer1();
-            moi.name = "Joueur 1";
-            moi.AddComponent<PorteurCookies>().Numeroter(1);
-            if (joueurLocal) moi.AddComponent<PlayerInput>();
-            GameObject Autre(string nom, int numero, float x)
-            {
-                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                SceneManager.MoveGameObjectToScene(go, scene);
-                go.name = nom;
-                go.transform.position = new Vector3(x, 0f, 0f);
-                go.AddComponent<PorteurCookies>().Numeroter(numero);
-                return go;
-            }
-            var allie = Autre("Allié 2", 2, 3f);
-            var adversaire = Autre("Adversaire 3", 3, 6f);
-            effet.Regler(reglages, new[] { moi, allie, adversaire });   // FindObjectsByType ne voit pas une scène de test
-            return (allie, adversaire, effet);
         }
 
         [Test]

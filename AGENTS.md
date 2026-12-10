@@ -58,17 +58,6 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   fin partent en événements du socle (`PartieCommencee`, `PartieFinie`). En fin de partie, « Rejouer » (bouton ou R,
   provisoire en attendant le salon) appelle `DeroulementPartie.Rejouer()` ; à côté, « Retour au menu » (« Quitter la
   partie » en ligne) fait comme celui de la pause (`MenuPause.RetourAuMenu`).
-- Modes et équipes (`Scripts/Regles/ModeDeJeu.cs` et `ReglesEquipes.cs`, 9 décembre 2026, design
-  `Docs/Design/MODES-MATCHMAKING.md`) : 1v1, 2v2, 3 joueurs, 4 joueurs. « Solo » ouvre `EcranSolo` (le mode, puis
-  l'espèce) ; `Modes.Choisi` garde le mode (null : la partie d'avant, avec le `nombreDeBots` de `BotsPartie`), et
-  `BotsPartie.BotsVoulus` en tire le nombre de bots. `DeroulementPartie` forme les équipes au lancement
-  (`ReglesEquipes.Former` ; 2v2 : places 1 et 2 contre 3 et 4) et les pose dans `ReglesEquipes.Actuelles` ; les
-  cookies d'une équipe s'additionnent (`ReglesPartie.EnTete`). **Un coup, un effet ou un bot nouveau demande
-  `PorteurCookies.Allies(a, b)` (ou `ReglesEquipes.Actuelles.Allies`) avant de toucher un joueur**, comme la
-  torgnole, le gel, l'onde, le dash et les bots. HUD : équipe Nénuphar (bleu, jeton rond) et Lotus (orange, jeton en
-  losange), score des équipes ; l'allié camouflé reste à moitié visible. En ligne, `PartieReseau.Commencer(joueurs,
-  equipes)` envoie les équipes (`ScoreReseau.Equipe`), mais le salon ne choisit pas encore de mode (étape 3 du
-  design). Simulateur : levier `deuxContreDeux`, série « equipes ».
 - Objets (`Assets/Froggy/Scripts/Objets/`) : `ReglesObjets` porte les règles en C# pur (boîtes, tirage, recharge) ;
   `PartieObjets` les fait vivre dans une scène à partir des repères « Boîte à objets » du Bâtisseur ; `PorteurObjet`
   donne l'emplacement d'objet d'une Froggy. Un objet = une `FicheObjet`, listée dans `ReglagesObjets`. L'effet d'un
@@ -167,21 +156,6 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   Chez son propriétaire, elle garde contrôleur, caméra et touches ; chez les autres, elle suit la position reçue, corps
   cinématique, animée par `FroggyApparence.VitesseExterne` / `AuSolExterne`. Elle porte les cookies sous le numéro du
   joueur dans le salon. Revenir aux capsules de test : `prefabJoueur` du `Salon.prefab` sur `CapsuleReseau`.
-- Espèces (`Assets/Froggy/Scripts/Especes/`, 9 décembre 2026, design `Docs/Design/RETENTION.md` § 4) : Froggy,
-  Ouaouaron, Rainette du Japon, Dendrobate. `Espece` part sur le réseau (une valeur nouvelle s'ajoute **à la fin**),
-  `ContenuEspeces` porte les fiches en C# pur (nom, rôle, don, geste, défaut, taille, teintes), `ChoixEspece.Locale`
-  le choix du joueur (pour la session, pas encore enregistré). L'écran « Choisis ta grenouille » (`EcranEspeces`,
-  `Ecran.Especes`) vient après « Solo » et s'ouvre aussi depuis la salle d'attente (« Changer d'espèce ») ; en salon,
-  le choix part à l'hôte (`Salon.ChoisirEspece`, `MembreSalon.Espece`, doublons permis) et `FroggyReseau` l'applique ;
-  les bots tirent la leur au hasard. `FroggyApparence.Espece` habille la Froggy avec le modèle de son espèce
-  (`ModelesEspeces`, fiche `Personnages/Resources/ModelesEspeces.asset`, remplie par **Froggy ▸ Espèces ▸ Brancher
-  les modèles**) : modèles Meshy dans `Personnages/<Espece>/`, armés du squelette de P par
-  `Tools/blender/especes_squelette.py` (repères mesurés, poids, contour), importés en humanoïde, qui rejouent les
-  gestes de P (`FroggyP.controller`). L'ancienne version (P à la taille de l'espèce et reteinte) revient par
-  **Froggy ▸ Espèces ▸ Froggy P teinte** (`VersionEspeces`, pour cet éditeur) ; un build montre les modèles. GLB,
-  planches et rendus de contrôle hors dépôt (`Captures/especes/`). Une espèce nouvelle a son portrait
-  `Interface/Resources/Especes/<Espece>.png` et son modèle dans la fiche ; un test échoue sinon. Les dons ne sont pas
-  encore en jeu.
 - Partie en ligne (`Prefabs/Reseau/PartieReseau`, scripts dans `Scripts/Reseau/Partie/`, #128) : **l'hôte décide,
   les autres montrent** (leurs composants passent en « Miroir »). `PartieReseau` (cookies, temps, gagnant),
   `MeteoReseau`, `CookieSacreReseau`, `TorgnoleReseau` (la touche demande le coup à l'hôte ; le recul part chez le

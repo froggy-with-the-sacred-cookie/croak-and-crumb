@@ -107,7 +107,6 @@ namespace Froggy.Objets
             foreach (var c in cibles)
             {
                 if (c == null || c.gameObject == auteur || c.isKinematic) continue;
-                if (PorteurCookies.Allies(auteur, c.gameObject)) continue;   // 2v2 : l'onde épargne les alliés
                 var cookies = c.GetComponent<PorteurCookies>();
                 if (cookies != null && cookies.Intouchable) continue;
                 corps.Add(c);

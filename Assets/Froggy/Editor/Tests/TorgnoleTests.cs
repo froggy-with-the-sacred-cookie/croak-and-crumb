@@ -26,7 +26,6 @@ namespace Froggy.Outils.Tests
             if (scene.IsValid()) EditorSceneManager.ClosePreviewScene(scene);
             foreach (var o in aDetruire) if (o != null) Object.DestroyImmediate(o);
             aDetruire.Clear();
-            ReglesEquipes.Actuelles = null;
         }
 
         private static ReglesTorgnole Regles() => new ReglesTorgnole(5f, 1.6f, 60f, 1.2f);
@@ -137,43 +136,6 @@ namespace Froggy.Outils.Tests
                 Assert.That(recus.Count, Is.EqualTo(2));
             }
             finally { EvenementsPartie.Emis -= ecoute; }
-        }
-
-        [Test]
-        public void PasDeTorgnoleEntreAllies()
-        {
-            ReglesEquipes.Actuelles = ReglesEquipes.Former(ModeDeJeu.DeuxContreDeux);
-            var reglagesCookies = ScriptableObject.CreateInstance<ReglagesCookies>();
-            var reglages = ScriptableObject.CreateInstance<ReglagesTorgnole>();
-            aDetruire.Add(reglagesCookies);
-            aDetruire.Add(reglages);
-            scene = EditorSceneManager.NewPreviewScene();
-
-            var cookie = Objet("Cookie", new Vector3(5f, 0f, 1f)).AddComponent<RepereArene>();
-            cookie.sorte = RepereArene.Sorte.Cookie;
-            var frappeur = Porteur("Froggy 1", new Vector3(0f, 0.5f, 0f), 1);   // tournée vers +z
-            var allie = Porteur("Allié 2", new Vector3(5f, 0.5f, 1f), 2);       // sur le cookie
-            var adversaire = Porteur("Adversaire 3", new Vector3(-5f, 0.5f, 0f), 3);
-            var cookies = Objet("Cookies", Vector3.zero).AddComponent<PartieCookies>();
-            cookies.Regler(reglagesCookies);
-            cookies.DemarrerNumerotes(new[] { cookie }, new[] { frappeur, allie, adversaire });
-            var torgnoles = Objet("Torgnoles", Vector3.zero).AddComponent<PartieTorgnoles>();
-            torgnoles.Regler(reglages, cookies);
-
-            cookies.Pas(Dt);
-            Assert.That(allie.Nombre, Is.EqualTo(1), "l'allié a ramassé le cookie");
-            allie.transform.position = new Vector3(0f, 0.5f, 0.8f);         // le plus proche, dans le cône
-            adversaire.transform.position = new Vector3(0.4f, 0.5f, 1.4f);  // plus loin, à portée
-
-            Assert.That(torgnoles.Frapper(frappeur), Is.SameAs(adversaire), "le coup passe l'allié et touche l'adversaire");
-            Assert.That(allie.Nombre, Is.EqualTo(1), "l'allié garde son cookie");
-        }
-
-        private PorteurCookies Porteur(string nom, Vector3 position, int numero)
-        {
-            var p = Objet(nom, position).AddComponent<PorteurCookies>();
-            p.Numeroter(numero);
-            return p;
         }
 
         private GameObject Objet(string nom, Vector3 position)

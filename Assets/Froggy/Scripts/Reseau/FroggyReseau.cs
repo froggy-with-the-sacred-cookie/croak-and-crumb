@@ -1,6 +1,5 @@
 using FishNet.Object;
 using Froggy.Deplacement;
-using Froggy.Especes;
 using Froggy.Personnages;
 using Froggy.Regles;
 using UnityEngine;
@@ -18,8 +17,7 @@ namespace Froggy.Reseau
     /// - chez les autres, elle n'a ni caméra ni touches, son corps ne bouge plus seul, elle suit l'objet réseau et
     ///   s'anime d'après sa vitesse et le sol sous elle (FroggyApparence.VitesseExterne / AuSolExterne).
     /// La copie porte les cookies sous le numéro du joueur dans le salon (PorteurCookies) : l'hôte décide avec elle.
-    /// Chaque copie prend l'espèce choisie par son joueur dans le salon (MembreSalon.Espece).
-    /// Pas encore : la prédiction (l'hôte qui fait foi), les coups et les objets en réseau (#128).
+    /// Pas encore : la prédiction (l'hôte qui fait foi), les coups et les objets en réseau (#128), l'apparence choisie.
     /// </summary>
     public class FroggyReseau : NetworkBehaviour
     {
@@ -165,11 +163,6 @@ namespace Froggy.Reseau
                     apparence.AuSolExterne = () => auSol;
                 }
             }
-
-            // l'espèce de ce joueur, choisie dans le salon, chez tout le monde (lui compris)
-            var habit = copie.GetComponent<FroggyApparence>();
-            if (habit != null && Salon.Local != null && Salon.Local.EspeceDe(OwnerId, out Espece espece))
-                habit.Espece = espece;
 
             var porteur = copie.GetComponent<PorteurCookies>();
             if (porteur == null) porteur = copie.AddComponent<PorteurCookies>();

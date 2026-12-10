@@ -39,7 +39,6 @@ namespace Froggy.Equilibrage
         [MenuItem("Froggy/Équilibrage/Simuler : valeur du cookie sacré", false, 52)] private static void MenuSacre() => Simuler("sacre", 400);
         [MenuItem("Froggy/Équilibrage/Simuler : un levier à la fois", false, 53)] private static void MenuLeviers() => Simuler("leviers", 400);
         [MenuItem("Froggy/Équilibrage/Simuler : combinaisons", false, 54)] private static void MenuCombos() => Simuler("combos", 400);
-        [MenuItem("Froggy/Équilibrage/Simuler : 2v2", false, 55)] private static void MenuEquipes() => Simuler("equipes", 400);
 
         /// <summary>Joue une série sur l'arène de la partie et écrit son rapport ; rend le chemin du rapport.</summary>
         public static string Simuler(string serie, int parties)

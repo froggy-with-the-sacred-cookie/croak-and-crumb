@@ -19,20 +19,6 @@ namespace Froggy.Outils.Tests
         private static PhotoMusique Fin(int gagnant, int local) =>
             new PhotoMusique { PartieConnue = true, Phase = Phase.Finie, Gagnant = gagnant, Local = local };
 
-        // ---------------------------------------------------------------- 2v2
-
-        [Test]
-        public void LAllieDuGagnantEntendLaVictoire()
-        {
-            var equipes = ReglesEquipes.Former(ModeDeJeu.DeuxContreDeux);
-            var allie = Fin(gagnant: 1, local: 2);
-            allie.Equipes = equipes;
-            var adversaire = Fin(gagnant: 1, local: 3);
-            adversaire.Equipes = equipes;
-            Assert.That(new ReglesMusique(Seuil, Marge).Decider(allie), Is.EqualTo(EtatMusique.Victoire));
-            Assert.That(new ReglesMusique(Seuil, Marge).Decider(adversaire), Is.EqualTo(EtatMusique.Defaite));
-        }
-
         // ---------------------------------------------------------------- ce qui joue
 
         [Test]

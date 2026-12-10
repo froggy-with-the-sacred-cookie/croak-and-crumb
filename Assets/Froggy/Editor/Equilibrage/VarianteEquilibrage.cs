@@ -25,9 +25,6 @@ namespace Froggy.Equilibrage
 
         // la partie
         public int joueurs = 4;
-        /// <summary>2v2 (MODES-MATCHMAKING) : 4 joueurs, 1 et 2 contre 3 et 4 ; pas de coup entre alliés, les cookies
-        /// d'une équipe s'additionnent. Impose 4 joueurs.</summary>
-        public bool deuxContreDeux = false;
         public float decompte = 3f, duree = 180f;
 
         // les cookies (ReglagesCookies)

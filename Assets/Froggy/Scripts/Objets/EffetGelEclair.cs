@@ -134,7 +134,6 @@ namespace Froggy.Objets
                 foreach (var j in joueurs)
                 {
                     if (j == null || j == p.auteur || !j.activeInHierarchy) continue;
-                    if (PorteurCookies.Allies(p.auteur, j)) continue;   // 2v2 : le projectile traverse un allié
                     int n = Numero(j);
                     if (Regles.EstGele(n)) continue;
                     cibles.Add((n, j.transform.position, Intouchable(j)));
