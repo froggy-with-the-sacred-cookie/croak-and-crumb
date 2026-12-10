@@ -1,6 +1,8 @@
 using Froggy.Especes;
+using Froggy.Progression;
 using Froggy.Reseau;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Froggy.Interface
@@ -12,6 +14,9 @@ namespace Froggy.Interface
     /// portrait, nom, rôle (couleur de l'espèce doublée d'un mot, skill accessibilite), don, geste et défaut.
     /// Les capacités ne sont pas encore en jeu : l'écran le dit. Plusieurs joueurs peuvent prendre la même espèce
     /// (choix de Florent du 9 décembre 2026). Textes : ContenuEspeces.
+    /// Progression (PROGRESSION.md, section 5) : une espèce verrouillée se regarde mais ne se choisit pas ; sa carte a un
+    /// cadenas (une forme, pas seulement une couleur), son prix et « Débloquer », qui demande une confirmation puis
+    /// appelle le serveur. Les espèces libres (VersionProgression) n'ont pas de cadenas.
     /// </summary>
     public sealed class EcranEspeces : EcranMenu
     {
@@ -22,7 +27,14 @@ namespace Froggy.Interface
             public Image Fond;
             public Image Choisie;
             public Text TexteChoisie;
+            // verrouillée : un voile sur le portrait, le cadenas, le prix et « Débloquer »
+            public GameObject Voile, Verrou, Prix;
+            public Text TextePrix;
+            public Button Debloquer;
         }
+
+        /// <summary>Ce que le joueur peut choisir (un test le remplace) : AccesEspeces.Possede.</summary>
+        public static System.Func<Espece, bool> Acces = AccesEspeces.Possede;
 
         private static readonly Color FondCarte = FabriqueMenu.NuitProfonde;
         private static readonly Color FondCarteChoisie = new Color32(34, 86, 112, 250);
@@ -30,6 +42,18 @@ namespace Froggy.Interface
         private readonly Carte[] cartes = new Carte[ContenuEspeces.Nombre];
         private Button principal;
         private bool ouvertDansUnSalon;
+        private Text solde, message, texteConfirmation;
+        private RectTransform confirmation;
+        private Button annuler, confirmer;
+        private Espece aDebloquer;
+        private bool enCours;
+
+        /// <summary>Cette espèce a son cadenas.</summary>
+        public bool Verrouillee(Espece e) => !Acces(e);
+
+        public bool ConfirmationOuverte => confirmation != null && confirmation.gameObject.activeSelf;
+        public string TexteConfirmation => texteConfirmation != null ? texteConfirmation.text : "";
+        public string TexteMessage => message != null ? message.text : "";
 
         public override Selectable PremierFocus => cartes[(int)ChoixEspece.Locale].Bouton;
 
@@ -45,7 +69,8 @@ namespace Froggy.Interface
 
         public override bool Retour()
         {
-            Revenir();
+            if (ConfirmationOuverte) Fermer();
+            else Revenir();
             return true;
         }
 
@@ -67,6 +92,31 @@ namespace Froggy.Interface
                 new Vector2(0f, -268f), new Vector2(1500f, 40f));
             f.Pilule("Retour", panneau, new Vector2(-560f, -355f), new Vector2(300f, 80f), Revenir);
             principal = f.Feuille("Jouer", panneau, true, new Vector2(540f, -355f), new Vector2(460f, 112f), Valider);
+
+            // la progression : les cookies du joueur, et ce que dit le serveur (refus, déblocage réussi)
+            solde = f.Texte("", panneau, 28, FabriqueMenu.Ivoire, TextAnchor.MiddleRight, new Vector2(560f, 380f), new Vector2(500f, 44f));
+            message = f.Texte("", panneau, 26, FabriqueMenu.Corail, TextAnchor.MiddleCenter, new Vector2(0f, -318f), new Vector2(560f, 40f));
+            ConstruireConfirmation(f);
+        }
+
+        // « Débloquer X pour 2000 cookies ? » par-dessus l'écran, « Annuler » prend le focus (on ne dépense pas par mégarde)
+        private void ConstruireConfirmation(FabriqueMenu f)
+        {
+            var voile = new GameObject("Confirmation", typeof(RectTransform), typeof(Image));
+            voile.transform.SetParent(transform, false);
+            confirmation = (RectTransform)voile.transform;
+            FabriqueMenu.Etirer(confirmation);
+            Image fond = voile.GetComponent<Image>();
+            fond.color = new Color(.02f, .07f, .11f, .6f);
+            fond.raycastTarget = true;   // rien derrière ne reçoit de clic
+            RectTransform boite = FabriqueMenu.Panneau("Boîte", confirmation, Vector2.zero, new Vector2(960f, 320f),
+                FabriqueMenu.Nuit, FabriqueMenu.Turquoise);
+            texteConfirmation = f.Texte("", boite, 32, FabriqueMenu.Ivoire, TextAnchor.MiddleCenter, new Vector2(0f, 60f), new Vector2(880f, 120f));
+            annuler = f.Pilule("Annuler", boite, new Vector2(-210f, -90f), new Vector2(320f, 80f), Fermer);
+            confirmer = f.Pilule("Débloquer", boite, new Vector2(210f, -90f), new Vector2(320f, 80f), Confirmer);
+            annuler.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = confirmer };
+            confirmer.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = annuler };
+            voile.SetActive(false);
         }
 
         private Carte ConstruireCarte(FabriqueMenu f, Transform parent, FicheEspece fiche, Vector2 position, Vector2 taille)
@@ -136,6 +186,31 @@ namespace Froggy.Interface
             c.TexteChoisie = f.Puce("Choisie", c.Fond.transform, new Vector2(0f, taille.y * 0.5f - 4f),
                 new Vector2(150f, 40f), FabriqueMenu.Anis, FabriqueMenu.Encre, 24);
             c.Choisie = c.TexteChoisie.transform.parent.GetComponent<Image>();
+
+            // verrouillée : voile sur le portrait, cadenas dessiné, prix, et « Débloquer »
+            Image voile = FabriqueMenu.Arrondi("Voile", c.Fond.transform, true, new Color(.05f, .16f, .25f, .62f), 0.2f);
+            FabriqueMenu.Placer(voile.rectTransform, new Vector2(0f, 150f), new Vector2(236f, 236f));
+            c.Voile = voile.gameObject;
+            c.Verrou = Cadenas(c.Fond.transform, new Vector2(0f, 192f), 74f).gameObject;
+            c.TextePrix = f.Puce("", c.Fond.transform, new Vector2(0f, 122f), new Vector2(220f, 42f), FabriqueMenu.NuitProfonde,
+                FabriqueMenu.Ivoire, 24);
+            c.Prix = c.TextePrix.transform.parent.gameObject;
+            c.Debloquer = f.Pilule("Débloquer", c.Fond.transform, new Vector2(0f, 66f), new Vector2(220f, 50f), () => Demander(espece));
+            return c;
+        }
+
+        // un cadenas en trois formes (anse, corps, serrure) : la police du menu n'a pas « 🔒 »
+        private static RectTransform Cadenas(Transform parent, Vector2 position, float taille)
+        {
+            var c = new GameObject("Cadenas", typeof(RectTransform)).GetComponent<RectTransform>();
+            c.SetParent(parent, false);
+            FabriqueMenu.Placer(c, position, new Vector2(taille, taille));
+            Image anse = FabriqueMenu.Arrondi("Anse", c, false, FabriqueMenu.Ivoire, 2.2f);
+            FabriqueMenu.Placer(anse.rectTransform, new Vector2(0f, taille * .2f), new Vector2(taille * .56f, taille * .66f));
+            Image corps = FabriqueMenu.Arrondi("Corps", c, true, FabriqueMenu.Ivoire, 3f);
+            FabriqueMenu.Placer(corps.rectTransform, new Vector2(0f, -taille * .18f), new Vector2(taille * .82f, taille * .58f));
+            Image serrure = FabriqueMenu.Arrondi("Serrure", corps.transform, true, FabriqueMenu.Encre, 8f);
+            FabriqueMenu.Placer(serrure.rectTransform, Vector2.zero, new Vector2(taille * .14f, taille * .24f));
             return c;
         }
 
@@ -143,10 +218,19 @@ namespace Froggy.Interface
         {
             ouvertDansUnSalon = DansUnSalon;
             ChoixEspece.Change += Rafraichir;
+            ProfilJoueur.Change += Rafraichir;
+            VersionProgression.Change += Rafraichir;
+            if (message != null) message.text = "";
+            if (confirmation != null) confirmation.gameObject.SetActive(false);
             Rafraichir();
         }
 
-        private void OnDisable() => ChoixEspece.Change -= Rafraichir;
+        private void OnDisable()
+        {
+            ChoixEspece.Change -= Rafraichir;
+            ProfilJoueur.Change -= Rafraichir;
+            VersionProgression.Change -= Rafraichir;
+        }
 
         private void Update()
         {
@@ -154,11 +238,63 @@ namespace Froggy.Interface
             if (ouvertDansUnSalon && !DansUnSalon) Menu.Afficher(Ecran.Salons);
         }
 
-        private void Choisir(Espece espece)
+        /// <summary>Choisit cette espèce ; verrouillée, propose de la débloquer (en ligne) ou dit pourquoi pas.</summary>
+        public void Choisir(Espece espece)
         {
+            if (!Acces(espece))
+            {
+                Demander(espece);
+                return;
+            }
+            if (message != null) message.text = "";
             ChoixEspece.Locale = espece;
             if (DansUnSalon) Salon.Local.ChoisirEspece(espece);
             Rafraichir();
+        }
+
+        // « Débloquer » : la confirmation, en ligne seulement (le serveur décide et prend les cookies)
+        private void Demander(Espece espece)
+        {
+            ReponseProfil r = ProfilJoueur.Actuel;
+            string nom = ContenuEspeces.De(espece).Nom;
+            if (r?.Profil == null)
+            {
+                message.text = $"{nom} est verrouillée : hors ligne, elle ne se débloque pas";
+                return;
+            }
+            aDebloquer = espece;
+            int manque = r.PrixEspece - r.Profil.Cookies;
+            texteConfirmation.text = $"Débloquer {nom} pour {r.PrixEspece} cookies ?\n"
+                + (manque > 0 ? $"Il t'en manque {manque}." : $"Tu en as {r.Profil.Cookies}.");
+            confirmation.gameObject.SetActive(true);
+            FabriqueMenu.Activer(confirmer, manque <= 0 && !enCours);
+            if (EventSystem.current != null) annuler.Select();
+        }
+
+        private void Fermer()
+        {
+            confirmation.gameObject.SetActive(false);
+            if (EventSystem.current != null) cartes[(int)aDebloquer].Bouton.Select();
+        }
+
+        private async void Confirmer()
+        {
+            if (enCours) return;
+            enCours = true;
+            FabriqueMenu.Activer(confirmer, false);
+            Espece espece = aDebloquer;
+            ReponseProfil r = await ClientProgression.DebloquerEspece(espece.ToString());
+            enCours = false;
+            if (this == null) return;   // l'écran est parti pendant l'attente
+            Fermer();
+            ProfilJoueur.Recevoir(r);
+            if (r == null) message.text = ContenuProgression.HorsLigneAccueil;
+            else if (!string.IsNullOrEmpty(r.Erreur)) message.text = r.Erreur;
+            else
+            {
+                Choisir(espece);
+                message.text = $"{ContenuEspeces.De(espece).Nom} débloquée !";
+            }
         }
 
         private void Valider()
@@ -169,16 +305,31 @@ namespace Froggy.Interface
 
         private void Revenir() => Menu.Afficher(DansUnSalon ? Ecran.SalleAttente : Ecran.Solo);   // solo : retour au choix du mode
 
-        private void Rafraichir()
+        /// <summary>
+        /// Redessine les cartes (choix, cadenas, prix, solde). En jeu, le choix, le profil et les bascules le déclenchent
+        /// d'eux-mêmes ; un test l'appelle (hors jeu, Unity n'appelle pas OnEnable).
+        /// </summary>
+        public void Rafraichir()
         {
+            // l'espèce choisie n'est plus à soi (profil changé, espèces plus libres) : retour à Froggy
+            if (!Acces(ChoixEspece.Locale)) ChoixEspece.Locale = Espece.Froggy;
             Espece choisie = ChoixEspece.Locale;
+            ReponseProfil r = ProfilJoueur.Actuel;
+            bool enLigne = r?.Profil != null;
             foreach (Carte c in cartes)
             {
                 if (c == null) continue;
                 bool oui = c.Espece == choisie;
                 c.Fond.color = oui ? FondCarteChoisie : FondCarte;
                 c.Choisie.gameObject.SetActive(oui);
+                bool verrou = !Acces(c.Espece);
+                c.Voile.SetActive(verrou);
+                c.Verrou.SetActive(verrou);
+                c.Prix.SetActive(verrou);
+                c.TextePrix.text = enLigne && r.PrixEspece > 0 ? $"{r.PrixEspece} cookies" : "Verrouillée";
+                c.Debloquer.gameObject.SetActive(verrou && enLigne);
             }
+            if (solde != null) solde.text = enLigne ? $"{r.Profil.Cookies} cookies" : "";
             FabriqueMenu.Libeller(principal, DansUnSalon ? "Valider" : "Jouer");
         }
 
