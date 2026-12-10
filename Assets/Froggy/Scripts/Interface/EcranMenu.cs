@@ -9,7 +9,9 @@ namespace Froggy.Interface
         Accueil,
         Parametres,
         Salons,
-        SalleAttente
+        SalleAttente,
+        /// <summary>« Solo » : le mode de la partie contre les bots (1v1, 2v2, 3 ou 4 joueurs).</summary>
+        Solo
     }
 
     /// <summary>

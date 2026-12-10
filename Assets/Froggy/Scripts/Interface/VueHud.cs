@@ -13,6 +13,8 @@ namespace Froggy.Interface
         public Color Couleur;
         /// <summary>Le haut de sa tête, dans le monde.</summary>
         public Vector3 Tete;
+        /// <summary>Son équipe en 2v2 (ReglesEquipes.Aucune sinon) : l'équipe 2 a un jeton en losange.</summary>
+        public int Equipe;
     }
 
     /// <summary>Ce que la vue lit en plus de l'état : les icônes des touches et de l'objet, les messages courts, les Froggy.</summary>
@@ -99,7 +101,7 @@ namespace Froggy.Interface
         private readonly Etiquette[] etiquettes = new Etiquette[2];
         private readonly List<Repere> reperes = new List<Repere>();
         private RectTransform haut, bas, fin, barre, barrePleine, meteo, repere, repereAxe;
-        private Text minuteur, sousMinuteur, decompte, decompteSous, meteoTexte, message, finTitre, finRaison;
+        private Text minuteur, sousMinuteur, scoreEquipes, decompte, decompteSous, meteoTexte, message, finTitre, finRaison;
         private Image meteoIcone;
         private Bouton dash, torgnole, objet;
         private RectTransform finPanneau, finBouton, finMenu, finTrait;
@@ -229,6 +231,8 @@ namespace Froggy.Interface
             barrePleine.anchorMin = barrePleine.anchorMax = new Vector2(0f, .5f);
             barrePleine.pivot = new Vector2(0f, .5f);
             sousMinuteur = Ecrire("Sous le minuteur", haut, "", 24, Or, TextAnchor.UpperCenter, new Vector2(.5f, 1f), new Vector2(0f, -Marge - 88f), new Vector2(600f, 32f), 3f);
+            // 2v2 : « Nénuphar 6 – 5 Lotus », une ligne de plus sous « Dernière minute » (jamais à sa place)
+            scoreEquipes = Ecrire("Score des équipes", haut, "", 24, Creme, TextAnchor.UpperCenter, new Vector2(.5f, 1f), new Vector2(0f, -Marge - 120f), new Vector2(600f, 32f), 3f);
 
             meteo = Rect("Météo", haut, new Vector2(.5f, 1f), new Vector2(0f, .5f), new Vector2(110f, -Marge - 30f), new Vector2(108f, 44f));
             Pilule("Fond", meteo, FondSombre, true);
@@ -498,6 +502,7 @@ namespace Froggy.Interface
         {
             bool enJeu = e.Phase == Phase.EnJeu || e.Phase == Phase.Prolongation;
             int meneur = enJeu ? ContenuHud.EnTete(e) : ReglesPartie.Personne;
+            int equipeEnTete = enJeu && e.ParEquipes ? ContenuHud.EquipeEnTete(e) : ReglesEquipes.Aucune;
             int porteur = e.Sacre == EtatCookieSacre.Porte ? e.PorteurSacre : ReglesPartie.Personne;
             Couronne = ReglesPartie.Personne;
             PastillesVisibles = Mathf.Min(e.Joueurs.Count, pastilles.Count);
@@ -509,6 +514,7 @@ namespace Froggy.Interface
                 if (!la) continue;
                 JoueurHud j = e.Joueurs[i];
                 p.Jeton.color = j.Couleur;
+                Former(p.Jeton, e.ParEquipes && j.Equipe == 2);
                 Texte(p.Numero, j.Joueur.ToString());
                 if (j.Cookies > p.Vu && p.Vu >= 0) p.Pop = Time.unscaledTime;
                 p.Vu = j.Cookies;
@@ -518,8 +524,11 @@ namespace Froggy.Interface
                 bool local = j.Joueur == e.Local;
                 p.Contour.enabled = local;
                 p.Toi.gameObject.SetActive(local);
-                p.Couronne.enabled = j.Joueur == meneur;
-                if (p.Couronne.enabled) Couronne = j.Joueur;
+                // 2v2 : la couronne va aux deux joueurs de l'équipe en tête
+                p.Couronne.enabled = e.ParEquipes
+                    ? equipeEnTete != ReglesEquipes.Aucune && j.Equipe == equipeEnTete
+                    : j.Joueur == meneur;
+                if (p.Couronne.enabled && Couronne == ReglesPartie.Personne) Couronne = j.Joueur;
             }
         }
 
@@ -545,6 +554,14 @@ namespace Froggy.Interface
                 minuteur.rectTransform.localScale = Vector3.one * pouls;
                 Texte(sousMinuteur, ContenuHud.SousMinuteur(e));
             }
+            string score = enJeu ? ContenuHud.ScoreEquipes(e) : "";
+            scoreEquipes.gameObject.SetActive(score.Length > 0);
+            if (score.Length > 0)
+            {
+                Texte(scoreEquipes, score);
+                bool sousLa = !string.IsNullOrEmpty(sousMinuteur.text);
+                scoreEquipes.rectTransform.anchoredPosition = new Vector2(0f, sousLa ? -Marge - 120f : -Marge - 90f);
+            }
             bool barreLa = enJeu && e.Phase == Phase.EnJeu && e.Duree > 0f && string.IsNullOrEmpty(sousMinuteur.text);
             barre.gameObject.SetActive(barreLa);
             if (barreLa) barrePleine.sizeDelta = new Vector2(140f * Mathf.Clamp01(e.Reste / e.Duree), 7f);
@@ -569,6 +586,7 @@ namespace Froggy.Interface
             // sous « Dernière minute » ou « Prolongation » quand ils sont là, sinon juste sous la barre de temps
             bool sous = sousMinuteur.gameObject.activeInHierarchy && !string.IsNullOrEmpty(sousMinuteur.text);
             float y = sous ? -Marge - 168f : -Marge - 130f;
+            if (scoreEquipes.gameObject.activeInHierarchy) y -= 34f;   // 2v2 : sous le score des équipes
             string sacre = ContenuHud.CookieSacre(e);
             if (sacre.Length > 0) { Etiqueter(etiquettes[n], sacre, "cookie_sacre", y - n * 62f); n++; }
             if (e.MeteoAnnoncee && !string.IsNullOrEmpty(e.Meteo))
@@ -695,6 +713,7 @@ namespace Froggy.Interface
                     r.Rect.anchoredPosition = SansChevauchement(new Vector2(vp.x * taille.x, vp.y * taille.y + 10f), n - 1);
                     r.Contour.color = f.Couleur;
                     r.Jeton.color = f.Couleur;
+                    Former(r.Jeton, e.ParEquipes && f.Equipe == 2);
                     Texte(r.Numero, f.Joueur.ToString());
                     Texte(r.Score, f.Cookies.ToString());
                 }
@@ -764,7 +783,7 @@ namespace Froggy.Interface
         {
             var (titre, raison) = ContenuHud.Fin(e);
             Texte(finTitre, titre);
-            finTitre.color = e.Gagnant == e.Local ? Or : Creme;
+            finTitre.color = ContenuHud.Gagne(e) ? Or : Creme;   // en 2v2, l'allié du gagnant a gagné aussi
             Texte(finRaison, raison);
             // les traits verts en éventail de part et d'autre du titre (comme le logo et les titres de Julien)
             float demi = finTitre.preferredWidth * .5f + 36f;
@@ -827,6 +846,7 @@ namespace Froggy.Interface
         {
             Texte(c.Rang, ContenuHud.Rang(rang));
             c.Jeton.color = j.Couleur;
+            Former(c.Jeton, e.ParEquipes && j.Equipe == 2);
             Texte(c.Numero, j.Joueur.ToString());
             Texte(c.Nom, ContenuHud.Nom(e, j.Joueur));
             c.Nom.color = j.Joueur == e.Local ? Or : Creme;
@@ -938,6 +958,16 @@ namespace Froggy.Interface
             Image jeton = Disque("Couleur", r, Color.white, rayon * 2f - 7f);
             numero = Ecrire("Numéro", r, "", taille, Encre, TextAnchor.MiddleCenter, new Vector2(.5f, .5f), new Vector2(0f, 1f), new Vector2(rayon * 2f, rayon * 2f), 0f);
             return jeton;
+        }
+
+        // un jeton (et son bord) en disque, ou en losange pour l'équipe 2 en 2v2
+        private static void Former(Image jeton, bool enLosange)
+        {
+            Sprite forme = enLosange ? FormesHud.Losange : FormesHud.Disque;
+            if (jeton.sprite == forme) return;
+            jeton.sprite = forme;
+            var bord = jeton.transform.parent != null ? jeton.transform.parent.Find("Bord") : null;
+            if (bord != null && bord.TryGetComponent(out Image image)) image.sprite = forme;
         }
 
         private Image Icone(string nom, RectTransform parent, Vector2 ancre, Vector2 position, float taille)

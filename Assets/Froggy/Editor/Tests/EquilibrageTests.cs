@@ -139,5 +139,34 @@ namespace Froggy.Outils.Tests
             Assert.Greater(r.rencontres, 0);
             Assert.GreaterOrEqual(r.plusPetitEcart, 0.5f, "deux Froggy ne se superposent pas");
         }
+
+        // ---------------------------------------------------------------- 2v2 (MODES-MATCHMAKING, étape 1)
+
+        [Test]
+        public void En2v2PersonneNeFrappeSonAllieEtUneEquipeGagne()
+        {
+            var v = Courte();
+            v.deuxContreDeux = true;
+            for (int graine = 1; graine <= 5; graine++)
+            {
+                CompteRendu bilan = new SimulationPartie(Arene(), v, Bot(false), null, graine).Jouer();
+                Assert.That(bilan.joueurs, Is.EqualTo(4), "le 2v2 se joue à 4");
+                Assert.That(bilan.coupsEntreAllies, Is.EqualTo(0));
+                Assert.That(bilan.equipeGagnante, Is.EqualTo(1).Or.EqualTo(2));
+            }
+        }
+
+        [Test]
+        public void En2v2LeBotAdroitGagneAvecSonEquipe()
+        {
+            // son coéquipier (joueur 2) est le représentant du camp gagnant : c'est une victoire du bot adroit (joueur 1)
+            var r = new CompteRendu
+            {
+                joueurs = 4, enEquipes = true, gagnant = 2, equipeGagnante = 1, equipeDe = new[] { 1, 1, 2, 2 },
+                scores = new int[4], partSansCookie = new float[4], distance = new float[4], duree = 180f,
+            };
+            var bilan = new BilanParties("2v2", new List<CompteRendu> { r }, joueurFort: 1);
+            Assert.That(bilan["fort"], Is.EqualTo(1f));
+        }
     }
 }

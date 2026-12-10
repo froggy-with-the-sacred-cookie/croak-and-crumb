@@ -1,3 +1,4 @@
+using Froggy.Regles;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -38,6 +39,7 @@ namespace Froggy.Interface
         private EcranParametres ecranParametres;
         private EcranSalons ecranSalons;
         private EcranSalleAttente ecranSalle;
+        private EcranSolo ecranSolo;
         private Ecran ecran = Ecran.Accueil;
 
         /// <summary>L'écran affiché.</summary>
@@ -113,7 +115,11 @@ namespace Froggy.Interface
 
         private void OnDestroy() => ReglagesJoueur.Change -= AppliquerVolumes;
 
-        private void Start() => Afficher(Ecran.Accueil);
+        private void Start()
+        {
+            Modes.Oublier();   // retour d'une partie solo (la scène Menu est rechargée) : rien n'est choisi
+            Afficher(Ecran.Accueil);
+        }
 
         /// <summary>
         /// Le menu se montre seul dans sa scène : caché pendant une partie (chargée par-dessus par le salon) ou en solo
@@ -128,6 +134,7 @@ namespace Froggy.Interface
                 if (visible)
                 {
                     AssurerEventSystem();
+                    Modes.Oublier();   // le mode du Solo ne survit pas au retour du menu (MODES-MATCHMAKING, point 1)
                     CacherPanneauProvisoire();   // au retour d'une partie solo, le salon de la scène Menu est neuf
                     Afficher(ecran);
                     if (ambiance.clip != null && !ambiance.isPlaying) ambiance.Play();
@@ -191,6 +198,7 @@ namespace Froggy.Interface
             if (ecranParametres != null) ecranParametres.gameObject.SetActive(cible == Ecran.Parametres);
             if (ecranSalons != null) ecranSalons.gameObject.SetActive(cible == Ecran.Salons);
             if (ecranSalle != null) ecranSalle.gameObject.SetActive(cible == Ecran.SalleAttente);
+            if (ecranSolo != null) ecranSolo.gameObject.SetActive(cible == Ecran.Solo);
 
             EcranMenu actuel = Actuel();
             Selectionner(actuel != null ? actuel.PremierFocus : etang != null ? etang.Rejoindre : null);
@@ -201,6 +209,7 @@ namespace Froggy.Interface
             Ecran.Parametres => ecranParametres,
             Ecran.Salons => ecranSalons,
             Ecran.SalleAttente => ecranSalle,
+            Ecran.Solo => ecranSolo,
             _ => null
         };
 
@@ -225,7 +234,7 @@ namespace Froggy.Interface
         /// coupe le joueur local du décor (CoupeJoueurLocal, utile seulement en réseau) : hors de tout salon, on le
         /// ferme d'abord, pour que la partie soit la même que lancée seule (sinon, ni joueur ni bots).
         /// </summary>
-        private static void LancerSolo()
+        internal static void LancerSolo()
         {
             Reseau.Salon salon = Reseau.Salon.Local;
             if (salon != null && !salon.Connecte && !salon.Occupe) Destroy(salon.gameObject);
@@ -239,6 +248,7 @@ namespace Froggy.Interface
             ecranParametres = EcranMenu.Creer<EcranParametres>("Écran - Paramètres", parent, this, fabrique);
             ecranSalons = EcranMenu.Creer<EcranSalons>("Écran - Salons", parent, this, fabrique);
             ecranSalle = EcranMenu.Creer<EcranSalleAttente>("Écran - Salle d'attente", parent, this, fabrique);
+            ecranSolo = EcranMenu.Creer<EcranSolo>("Écran - Solo", parent, this, fabrique);
         }
 
         private void ConstruireInterface()
@@ -281,7 +291,7 @@ namespace Froggy.Interface
             menuPrincipal = etang.Centre;
             etang.Rejoindre.onClick.AddListener(() => Afficher(Ecran.Salons));
             etang.Parametres.onClick.AddListener(() => Afficher(Ecran.Parametres));
-            etang.Solo.onClick.AddListener(LancerSolo);
+            etang.Solo.onClick.AddListener(() => Afficher(Ecran.Solo));   // le mode, puis « Jouer »
             if (AccueilTableau) PoserTableau();
             ConstruireEcrans(etang.transform);
         }
@@ -379,7 +389,7 @@ namespace Froggy.Interface
                 new Vector2(0.5f, 0.415f), new Vector2(740f, 170f), () => Afficher(Ecran.Parametres));
             BoutonPeint("Solo", menuPrincipal, "Bouton_Solo",
                 new Vector2(0.5f, 0.205f), new Vector2(710f, 179f),
-                LancerSolo);
+                () => Afficher(Ecran.Solo));
 
             ConstruireEcrans(fond);
         }

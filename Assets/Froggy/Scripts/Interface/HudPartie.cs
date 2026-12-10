@@ -255,7 +255,11 @@ namespace Froggy.Interface
             if (cookies != null)
                 foreach (var p in cookies.Porteurs)
                     if (p != null)
-                        d.Froggy.Add(new FroggyHud { Joueur = p.Joueur, Cookies = p.Nombre, Couleur = CouleurDe(p.Joueur), Tete = Tete(p.transform) });
+                        d.Froggy.Add(new FroggyHud
+                        {
+                            Joueur = p.Joueur, Cookies = p.Nombre, Couleur = CouleurJoueur(p.Joueur), Tete = Tete(p.transform),
+                            Equipe = ReglesEquipes.Actuelles.Equipe(p.Joueur),
+                        });
             PhotographierRepere(d);
             vue.Montrer(etat, d);
         }
@@ -341,6 +345,7 @@ namespace Froggy.Interface
         {
             var e = etat;
             e.Local = JoueurLocal();
+            e.Equipes = ReglesEquipes.Actuelles;
 
             e.PartieConnue = deroulement != null && deroulement.Regles != null;
             if (e.PartieConnue)
@@ -366,7 +371,11 @@ namespace Froggy.Interface
             e.Joueurs.Clear();
             if (cookies != null && cookies.Regles != null)
                 foreach (var p in cookies.Porteurs)
-                    if (p != null) e.Joueurs.Add(new JoueurHud { Joueur = p.Joueur, Cookies = p.Nombre, Couleur = CouleurDe(p.Joueur) });
+                    if (p != null)
+                        e.Joueurs.Add(new JoueurHud
+                        {
+                            Joueur = p.Joueur, Cookies = p.Nombre, Couleur = CouleurJoueur(p.Joueur), Equipe = ReglesEquipes.Actuelles.Equipe(p.Joueur),
+                        });
             e.Joueurs.Sort(ParNumero);
 
             PhotographierSacre(e);
@@ -466,6 +475,16 @@ namespace Froggy.Interface
         {
             return froggy != null && froggy.TryGetComponent(out PlayerInput entree) && entree.enabled
                    && !froggy.TryGetComponent(out Bots.CerveauBot _);
+        }
+
+        /// <summary>
+        /// La couleur d'un joueur à l'écran : en 2v2, celle de son équipe (doublée d'une forme, VueHud) ; sinon la sienne.
+        /// </summary>
+        private static Color CouleurJoueur(int joueur)
+        {
+            var equipes = ReglesEquipes.Actuelles;
+            int equipe = equipes.Equipe(joueur);
+            return equipes.ParEquipes && equipe != ReglesEquipes.Aucune ? ContenuHud.CouleurEquipe(equipe) : CouleurDe(joueur);
         }
 
         /// <summary>La couleur du joueur : celle choisie au salon en réseau, sinon celle de son repère d'apparition.</summary>

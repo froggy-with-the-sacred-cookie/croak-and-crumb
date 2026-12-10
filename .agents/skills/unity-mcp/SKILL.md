@@ -92,6 +92,10 @@ Pièges :
   fenêtres Multiplayer Play Mode) : déplacer l'image hors du projet, puis `AssetDatabase.DeleteAsset("Assets/Temp")`
   pour ne pas laisser de `Assets/Temp.meta` dans `git status`. Sur macOS (18 novembre 2026, HUD P6-02), un chemin
   **absolu** `<projet>/Captures/x.png` atterrit aussi dans `Assets/Captures/` : même remède.
+- **En pause, `capture game_view` rend une image vieille** (Froggy, 9 décembre 2026, macOS, écran Solo) : après
+  `Step()` et même `RepaintAllViews()`, la capture montrait encore l'écran d'avant, alors que le nouvel écran était
+  actif. Enlever la pause (`isPaused = false`), laisser passer une ou deux secondes (deux appels `eval`), puis capturer.
+  Pour aller à la fin d'une partie sans attendre 3 minutes : `DeroulementPartie.Pas(175f)` dans un appel.
 - **Un fond IMGUI semi-transparent paraît bien plus clair qu'attendu** (Froggy, 18 novembre 2026, HUD) : le projet
   mélange en espace linéaire ; un fond sombre à 0,84 d'opacité semblait à moitié transparent. Monter vers 0,94.
 - **Poser un clip humanoïde sans jouer** (Froggy, 18 novembre 2026, gestes de Froggy P) : en mode édition,

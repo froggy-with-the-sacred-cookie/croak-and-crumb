@@ -207,6 +207,7 @@ namespace Froggy.Regles
                 {
                     var b = froggys[j];
                     if (j == i || b == null || !b.isActiveAndEnabled) continue;
+                    if (PorteurCookies.Allies(a, b)) continue;   // 2v2 : on traverse un allié, une autre Froggy reste percutable
                     Vector3 entre = b.transform.position - a.transform.position;
                     entre.y = 0f;
                     if (entre.magnitude > reglages.rayonChoc) continue;

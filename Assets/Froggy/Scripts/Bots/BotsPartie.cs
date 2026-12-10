@@ -41,6 +41,12 @@ namespace Froggy.Bots
 
         public IReadOnlyList<CerveauBot> Bots => bots;
 
+        /// <summary>
+        /// Les bots à créer : ceux du mode choisi au menu (1v1 : 1, 3 joueurs : 2, 2v2 et 4 joueurs : 3), sinon le réglage
+        /// de la scène (« nombreDeBots »).
+        /// </summary>
+        public int BotsVoulus => Modes.Choisi.HasValue ? Modes.BotsEnSolo(Modes.Choisi.Value) : nombreDeBots;
+
         private void OnEnable() => SceneManager.sceneLoaded += QuandUneSceneArrive;
 
         private void OnDisable()
@@ -51,7 +57,7 @@ namespace Froggy.Bots
 
         private void Start() => Peupler();
         private void QuandUneSceneArrive(Scene scene, LoadSceneMode mode) => Peupler();
-        private void FixedUpdate() { if (bots.Count < nombreDeBots) Peupler(); }
+        private void FixedUpdate() { if (bots.Count < BotsVoulus) Peupler(); }
 
         /// <summary>Le joueur humain : la Froggy qui a un PlayerInput allumé.</summary>
         public static DeplacementWow Humain() =>
@@ -65,13 +71,13 @@ namespace Froggy.Bots
         public void Peupler()
         {
             bots.RemoveAll(b => b == null);
-            if (bots.Count >= nombreDeBots) return;
+            if (bots.Count >= BotsVoulus) return;
             var humain = Humain();
             if (humain == null) return;   // le décor n'est pas encore là
 
             var reperes = RepereArene.Actifs(RepereArene.Sorte.Joueur)
                 .OrderBy(r => r.joueur).Select(r => r.transform.position).ToList();
-            while (bots.Count < nombreDeBots)
+            while (bots.Count < BotsVoulus)
             {
                 int n = bots.Count + 1;
                 Vector3 place = n < reperes.Count ? reperes[n] + Vector3.up * 0.6f : humain.transform.position + Vector3.right * 2f * n;

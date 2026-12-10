@@ -59,12 +59,21 @@ namespace Froggy.Regles
             if (lancerAuDepart) Lancer();
         }
 
+        /// <summary>
+        /// Les équipes imposées (en ligne, l'hôte les forme d'après le salon). Vide : celles du mode choisi (Modes.Choisi),
+        /// sinon chacun pour soi.
+        /// </summary>
+        public ReglesEquipes EquipesImposees { get; set; }
+
         /// <summary>Remet la partie à zéro, pas encore lancée : les cookies attendent.</summary>
         public void Preparer()
         {
             if (reglages == null) reglages = ScriptableObject.CreateInstance<ReglagesPartie>();
             Liberer();
-            Regles = new ReglesPartie(reglages.decompte, reglages.duree, reglages.valeurCookieSacre);
+            var equipes = EquipesImposees
+                ?? (Modes.Choisi.HasValue ? ReglesEquipes.Former(Modes.Choisi.Value) : ReglesEquipes.ChacunPourSoi);
+            Regles = new ReglesPartie(reglages.decompte, reglages.duree, reglages.valeurCookieSacre, equipes);
+            ReglesEquipes.Actuelles = equipes;   // ce que lisent les coups, les bots et le HUD
             Gagnant = null;
             if (cookies != null) cookies.EnPause = true;
         }

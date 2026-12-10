@@ -43,6 +43,7 @@ namespace Froggy.Outils.Tests
             Object.DestroyImmediate(reglages);
             foreach (var o in aDetruire) if (o != null) Object.DestroyImmediate(o);
             aDetruire.Clear();
+            ReglesEquipes.Actuelles = null;
         }
 
         // ---------------------------------------------------------------- Règles
@@ -179,6 +180,32 @@ namespace Froggy.Outils.Tests
             Assert.That(a.EnDash, Is.False, "le dash de A s'arrête sur B");
             Assert.That(b.GetComponent<Rigidbody>().linearVelocity.z, Is.GreaterThan(5f), "B recule dans le sens du dash");
             Assert.That(dash.Assommements, Is.Zero);
+        }
+
+        [Test]
+        public void UnDashNeBousculePasLAllie()
+        {
+            ReglesEquipes.Actuelles = ReglesEquipes.Former(ModeDeJeu.DeuxContreDeux);
+            var physique = Terrain();
+            var a = Froggy("A 1", Vector3.zero, 0f, physique);
+            // l'allié frôle la trajectoire (à portée de choc, sans contact physique), l'adversaire est droit devant, plus loin
+            var allie = Froggy("Allié 2", new Vector3(0.75f, 0f, 1.6f), 0f, physique);
+            allie.GetComponent<BoxCollider>().size = new Vector3(0.4f, 1f, 0.4f);
+            var adversaire = Froggy("Adversaire 3", new Vector3(0f, 0f, 3.5f), 0f, physique);
+            a.gameObject.AddComponent<PorteurCookies>().Numeroter(1);
+            allie.gameObject.AddComponent<PorteurCookies>().Numeroter(2);
+            adversaire.gameObject.AddComponent<PorteurCookies>().Numeroter(3);
+            var dash = Partie(a, allie, adversaire);
+            float dt = 1f / 50f;
+            for (int i = 0; i < 25; i++) Pas(dash, physique, dt, a, allie, adversaire);
+
+            Assert.That(dash.Dasher(a), Is.True);
+            for (int i = 0; i < 15 && dash.Bousculades == 0; i++) Pas(dash, physique, dt, a, allie, adversaire);
+            Assert.That(dash.Bousculades, Is.EqualTo(1), "un seul choc : l'adversaire");
+            Vector3 v = allie.GetComponent<Rigidbody>().linearVelocity;
+            Assert.That(new Vector2(v.x, v.z).magnitude, Is.LessThan(1f), "l'allié n'est pas bousculé");
+            Assert.That(adversaire.GetComponent<Rigidbody>().linearVelocity.z, Is.GreaterThan(5f),
+                "le dash a continué après l'allié et percute l'adversaire");
         }
 
         [Test]

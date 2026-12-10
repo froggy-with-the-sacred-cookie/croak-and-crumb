@@ -58,6 +58,17 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   fin partent en événements du socle (`PartieCommencee`, `PartieFinie`). En fin de partie, « Rejouer » (bouton ou R,
   provisoire en attendant le salon) appelle `DeroulementPartie.Rejouer()` ; à côté, « Retour au menu » (« Quitter la
   partie » en ligne) fait comme celui de la pause (`MenuPause.RetourAuMenu`).
+- Modes et équipes (`Scripts/Regles/ModeDeJeu.cs` et `ReglesEquipes.cs`, 9 décembre 2026, design
+  `Docs/Design/MODES-MATCHMAKING.md`) : 1v1, 2v2, 3 joueurs, 4 joueurs. « Solo » ouvre `EcranSolo` (le mode, puis
+  « Jouer ») ; `Modes.Choisi` garde le mode (null : la partie d'avant, avec le `nombreDeBots` de `BotsPartie`), et
+  `BotsPartie.BotsVoulus` en tire le nombre de bots. `DeroulementPartie` forme les équipes au lancement
+  (`ReglesEquipes.Former` ; 2v2 : places 1 et 2 contre 3 et 4) et les pose dans `ReglesEquipes.Actuelles` ; les
+  cookies d'une équipe s'additionnent (`ReglesPartie.EnTete`). **Un coup, un effet ou un bot nouveau demande
+  `PorteurCookies.Allies(a, b)` (ou `ReglesEquipes.Actuelles.Allies`) avant de toucher un joueur**, comme la
+  torgnole, le gel, l'onde, le dash et les bots. HUD : équipe Nénuphar (bleu, jeton rond) et Lotus (orange, jeton en
+  losange), score des équipes ; l'allié camouflé reste à moitié visible. En ligne, `PartieReseau.Commencer(joueurs,
+  equipes)` envoie les équipes (`ScoreReseau.Equipe`), mais le salon ne choisit pas encore de mode (étape 3 du
+  design). Simulateur : levier `deuxContreDeux`, série « equipes ».
 - Objets (`Assets/Froggy/Scripts/Objets/`) : `ReglesObjets` porte les règles en C# pur (boîtes, tirage, recharge) ;
   `PartieObjets` les fait vivre dans une scène à partir des repères « Boîte à objets » du Bâtisseur ; `PorteurObjet`
   donne l'emplacement d'objet d'une Froggy. Un objet = une `FicheObjet`, listée dans `ReglagesObjets`. L'effet d'un

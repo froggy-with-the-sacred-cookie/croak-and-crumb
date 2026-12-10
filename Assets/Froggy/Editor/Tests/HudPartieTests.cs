@@ -208,6 +208,48 @@ namespace Froggy.Outils.Tests
             Assert.That(ContenuHud.Fin(deux).titre, Is.EqualTo("Tu as gagné !"));
         }
 
+        // ---------------------------------------------------------------- Équipes (2v2)
+
+        private static EtatHud Deux(int local, int gagnant)
+        {
+            var e = new EtatHud
+            {
+                Local = local, Phase = Phase.Finie, Gagnant = gagnant,
+                Equipes = ReglesEquipes.Former(ModeDeJeu.DeuxContreDeux),
+            };
+            e.Joueurs.Add(new JoueurHud { Joueur = 1, Cookies = 4, Equipe = 1 });
+            e.Joueurs.Add(new JoueurHud { Joueur = 2, Cookies = 2, Equipe = 1 });
+            e.Joueurs.Add(new JoueurHud { Joueur = 3, Cookies = 5, Equipe = 2 });
+            e.Joueurs.Add(new JoueurHud { Joueur = 4, Cookies = 0, Equipe = 2 });
+            return e;
+        }
+
+        [Test]
+        public void LaFinParleDeLEquipe()
+        {
+            Assert.That(ContenuHud.Fin(Deux(2, 1)), Is.EqualTo(("Ton équipe a gagné !", "avec 6 cookies")));
+            Assert.That(ContenuHud.Fin(Deux(3, 1)).titre, Is.EqualTo("L'équipe Nénuphar gagne"));
+            Assert.That(ContenuHud.Gagne(Deux(2, 1)), Is.True, "l'allié du gagnant a gagné aussi");
+        }
+
+        [Test]
+        public void LeScoreDesEquipes()
+        {
+            var e = Deux(1, ReglesPartie.Personne);
+            e.Phase = Phase.EnJeu;
+            Assert.That(ContenuHud.ScoreEquipes(e), Is.EqualTo("Nénuphar 6 – 5 Lotus"));
+            Assert.That(ContenuHud.EquipeEnTete(e), Is.EqualTo(1));
+            e.Equipes = ReglesEquipes.ChacunPourSoi;
+            Assert.That(ContenuHud.ScoreEquipes(e), Is.Empty);
+        }
+
+        [Test]
+        public void LeClassementMetLEquipeGagnanteDevant()
+        {
+            var c = ContenuHud.Classement(Deux(1, 1));
+            Assert.That(c.ConvertAll(j => j.Joueur), Is.EqualTo(new[] { 1, 2, 3, 4 }));
+        }
+
         // ---------------------------------------------------------------- Dans une scène
 
         [TestCase(2)]
