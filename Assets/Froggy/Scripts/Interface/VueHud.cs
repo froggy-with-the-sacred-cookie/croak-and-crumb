@@ -31,6 +31,12 @@ namespace Froggy.Interface
         // la sortie de l'écran de fin : retour au menu (solo) ou quitter la partie (en ligne)
         public System.Action RetourMenu;
         public string LibelleRetour = MenuPause.LibelleQuitter(true);
+
+        // la progression (PROGRESSION.md, section 5) : ce que la partie a rapporté ; GainsSuivis faux (personne ne suit la
+        // partie, scène d'essai) : pas de panneau des gains
+        public bool GainsSuivis;
+        public Progression.EtatGains Gains;
+        public Progression.GainsPartie GainsRecus;
     }
 
     /// <summary>
@@ -106,6 +112,10 @@ namespace Froggy.Interface
         private Bouton dash, torgnole, objet;
         private RectTransform finPanneau, finBouton, finMenu, finTrait;
         private Text finMenuTexte;
+        private Text finGains;
+        // le panneau des gains : toujours ses rangées entières, pour que rien ne bouge quand la réponse arrive
+        private const int RangeesGains = 4;
+        private const float LigneGains = 34f;
         private readonly List<RectTransform> finTirets = new List<RectTransform>();
         private readonly List<Carte> podium = new List<Carte>();
         private Carte quatrieme, tonRang;
@@ -138,6 +148,9 @@ namespace Froggy.Interface
         /// <summary>Écran de fin : « Rejouer » à l'écran, et le libellé du bouton de sortie (vide s'il n'est pas montré).</summary>
         public bool RejouerVisible => finBouton != null && finBouton.gameObject.activeInHierarchy;
         public string TexteSortie => finMenu != null && finMenu.gameObject.activeInHierarchy ? finMenuTexte.text : "";
+        /// <summary>Écran de fin : le texte du panneau des gains (vide s'il n'est pas montré), et la place de « Rejouer ».</summary>
+        public string TexteGains => finGains != null && finGains.gameObject.activeInHierarchy ? finGains.text : "";
+        public Vector2 PlaceRejouer => finBouton != null ? finBouton.anchoredPosition : Vector2.zero;
         /// <summary>Le nombre de marches du podium affichées (1 à 3).</summary>
         public int PodiumVisible { get; private set; }
         /// <summary>Le rang du joueur local au classement de fin (« 2e »), ou vide s'il n'y est pas.</summary>
@@ -380,6 +393,10 @@ namespace Froggy.Interface
                 finTirets.Add((RectTransform)FabriqueMenu.Arrondi("Tiret", finPanneau, true, FabriqueMenu.Anis, 4f).transform);
             finRaison = Ecrire("Raison", finPanneau, "", 30, FabriqueMenu.Turquoise, TextAnchor.MiddleCenter, new Vector2(.5f, 1f), new Vector2(0f, -160f), new Vector2(800f, 40f), 0f);
             finRaison.rectTransform.pivot = new Vector2(.5f, .5f);
+            // ce que la partie a rapporté (progression), sous la raison : une rangée par ligne, centrées
+            finGains = Ecrire("Gains", finPanneau, "", 26, FabriqueMenu.Ivoire, TextAnchor.UpperCenter, new Vector2(.5f, 1f),
+                new Vector2(0f, -192f), new Vector2(820f, RangeesGains * LigneGains), 0f);
+            finGains.lineSpacing = LigneGains / 26f / 1.3f;
 
             podium.Add(CreerCarte("1er", new Vector2(240f, 190f), Or));
             podium.Add(CreerCarte("2e", new Vector2(220f, 160f), FabriqueMenu.Turquoise));
@@ -794,10 +811,13 @@ namespace Froggy.Interface
                 finTirets[k].localEulerAngles = new Vector3(0f, 0f, -cote * i * 28f);
             }
 
+            // les gains (progression), sous la raison : ils poussent le classement vers le bas, toujours de la même hauteur
+            float gains = MontrerGains();
+
             ContenuHud.Classement(e, classement);
             bool parLeSacre = ContenuHud.GagneParLeSacre(e);
             // le podium : le 1er au centre, plus haut ; le 2e à gauche, le 3e à droite
-            Vector2[] places = { new Vector2(0f, -300f), new Vector2(-262f, -316f), new Vector2(262f, -316f) };
+            Vector2[] places = { new Vector2(0f, -300f - gains), new Vector2(-262f, -316f - gains), new Vector2(262f, -316f - gains) };
             PodiumVisible = Mathf.Min(3, classement.Count);
             for (int i = 0; i < podium.Count; i++)
             {
@@ -808,7 +828,7 @@ namespace Froggy.Interface
                 Remplir(podium[i], classement[i], i + 1, e, parLeSacre);
             }
 
-            float y = -446f;
+            float y = -446f - gains;
             quatrieme.Rect.gameObject.SetActive(classement.Count >= 4);
             if (classement.Count >= 4)
             {
@@ -840,6 +860,33 @@ namespace Froggy.Interface
             AssurerSaisie();
             finPanneau.sizeDelta = new Vector2(900f, -y + 34f);
             finPanneau.anchoredPosition = new Vector2(0f, 6f);
+            // grand HUD (jusqu'à 150 %) et gains montrés : le panneau rapetisse plutôt que de sortir de l'écran
+            float dispo = fin.rect.height - 40f;
+            float tient = dispo > 0f ? Mathf.Min(1f, dispo / finPanneau.sizeDelta.y) : 1f;
+            finPanneau.localScale = new Vector3(tient, tient, 1f);
+        }
+
+        // le panneau des gains de l'écran de fin ; rend la hauteur qu'il prend (0 sans suivi de la partie)
+        private float MontrerGains()
+        {
+            bool suivi = donnees != null && donnees.GainsSuivis;
+            finGains.gameObject.SetActive(suivi);
+            if (!suivi) return 0f;
+            string texte;
+            switch (donnees.Gains)
+            {
+                case Progression.EtatGains.Recus:
+                    texte = string.Join("\n", ContenuProgression.RangeesGains(donnees.GainsRecus, RangeesGains));
+                    break;
+                case Progression.EtatGains.HorsLigne:
+                    texte = ContenuProgression.HorsLigneFin;
+                    break;
+                default:   // la fin vient d'arriver, la demande part ou attend sa réponse
+                    texte = ContenuProgression.Calcul;
+                    break;
+            }
+            Texte(finGains, texte);
+            return RangeesGains * LigneGains + 12f;
         }
 
         private void Remplir(Carte c, JoueurHud j, int rang, EtatHud e, bool parLeSacre)

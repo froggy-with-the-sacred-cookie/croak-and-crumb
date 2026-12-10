@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Froggy.Arene;
 using Froggy.Interface;
 using Froggy.Objets;
+using Froggy.Progression;
 using Froggy.Regles;
 using Froggy.Socle;
 using NUnit.Framework;
@@ -528,6 +529,39 @@ namespace Froggy.Outils.Tests
             vue.Montrer(e, d);
             Assert.That(vue.RejouerVisible, Is.False);
             Assert.That(vue.TexteSortie, Is.EqualTo("Quitter la partie"));
+        }
+
+        [Test]
+        public void LaFinMontreLesGainsSansDeplacerRejouer()
+        {
+            // la progression (PROGRESSION.md, section 5) : calcul, puis la réponse du serveur, ou hors ligne
+            var parent = new GameObject("HUD de test");
+            aDetruire.Add(parent);
+            var vue = VueHud.Creer(parent.transform);
+            var e = Etat(Phase.Finie, 0f, (1, 3), (2, 1));
+            e.Gagnant = 1;
+            e.RejouerPermis = true;
+            var d = new DonneesVueHud { GainsSuivis = true, Gains = EtatGains.Calcul };
+            vue.Montrer(e, d);
+            Assert.That(vue.TexteGains, Is.EqualTo(ContenuProgression.Calcul));
+            Vector2 rejouer = vue.PlaceRejouer;
+
+            d.Gains = EtatGains.Recus;
+            d.GainsRecus = new GainsPartie { Comptee = true, XpPartie = 50, CookiesGagnes = 3, CookiesPartie = 5 };
+            vue.Montrer(e, d);
+            StringAssert.Contains("+50 XP", vue.TexteGains);
+            StringAssert.Contains("+3 gagnés", vue.TexteGains);
+            Assert.That(vue.PlaceRejouer, Is.EqualTo(rejouer), "« Rejouer » a bougé à l'arrivée des gains");
+
+            d.Gains = EtatGains.HorsLigne;
+            d.GainsRecus = null;
+            vue.Montrer(e, d);
+            Assert.That(vue.TexteGains, Is.EqualTo(ContenuProgression.HorsLigneFin));
+
+            // personne ne suit la partie (scène d'essai) : pas de panneau
+            d.GainsSuivis = false;
+            vue.Montrer(e, d);
+            Assert.That(vue.TexteGains, Is.EqualTo(""));
         }
 
         // ---------------------------------------------------------------- Repère du cookie sacré (#152)
