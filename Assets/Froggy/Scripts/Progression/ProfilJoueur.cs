@@ -33,9 +33,15 @@ namespace Froggy.Progression
         /// </summary>
         public static MemoireHorsLigne Memoire
         {
-            get => memoire ??= new MemoireHorsLigne(Application.isPlaying ? CheminReel : null,
-                () => ClesProgression.Pour(ServicesFroggy.Environnement), ServicesFroggy.Environnement,
-                () => ServicesFroggy.JoueurEnCache);
+            get
+            {
+                // Sortir du mode Play ne vide pas les statiques : la mémoire de la partie pointait encore sur le fichier
+                // du joueur (vu le 10/12/2026). Hors jeu, on la laisse et on repart d'une mémoire sans disque.
+                if (memoire != null && memoire.SurDisque && !Application.isPlaying) memoire = null;
+                return memoire ??= new MemoireHorsLigne(Application.isPlaying ? CheminReel : null,
+                    () => ClesProgression.Pour(ServicesFroggy.Environnement), ServicesFroggy.Environnement,
+                    () => ServicesFroggy.JoueurEnCache);
+            }
             set => memoire = value;
         }
 
