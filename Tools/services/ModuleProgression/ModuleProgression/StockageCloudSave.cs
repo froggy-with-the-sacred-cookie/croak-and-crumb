@@ -14,13 +14,16 @@ namespace Froggy.Progression.Module
     /// <summary>
     /// Le profil dans Cloud Save (PROGRESSION.md, section 8) : élément Protected « profil » (le joueur le lit, seul le
     /// serveur l'écrit, avec le jeton du service), partie ouverte en Private « partieOuverte » (le joueur ne la voit
-    /// pas). L'écriture du profil reprend le writeLock reçu à la lecture : un appel concurrent échoue au lieu d'écraser.
+    /// pas), tickets hors ligne en Private « ticketsHorsLigne » (section 13). L'écriture du profil reprend le writeLock
+    /// reçu à la lecture : un appel concurrent échoue au lieu d'écraser (c'est aussi ce qui empêche deux récupérations
+    /// simultanées de compter deux fois le même ticket : la seconde n'écrit pas le profil).
     /// Une panne de lecture lève une exception (jamais null) : un profil illisible n'est jamais remplacé par un neuf.
     /// </summary>
     public sealed class StockageCloudSave : IStockageProgression
     {
         public const string CleProfil = "profil";
         public const string ClePartie = "partieOuverte";
+        public const string CleTickets = "ticketsHorsLigne";
 
         private readonly IExecutionContext ctx;
         private readonly IGameApiClient api;
@@ -76,6 +79,18 @@ namespace Froggy.Progression.Module
             await api.CloudSaveData.SetPrivateItemAsync(ctx, ctx.ServiceToken, ctx.ProjectId, ctx.PlayerId,
                 new SetItemBody(ClePartie, JObject.Parse(ProgressionJson.Ecrire(p)))).ConfigureAwait(false);
         }
+
+        public async Task<List<TicketHorsLigne>> LireTickets()
+        {
+            var r = await api.CloudSaveData.GetPrivateItemsAsync(ctx, ctx.ServiceToken, ctx.ProjectId, ctx.PlayerId,
+                new List<string> { CleTickets }).ConfigureAwait(false);
+            var item = r.Data?.Results?.FirstOrDefault(i => i.Key == CleTickets);
+            return item == null ? null : ProgressionJson.Lire<List<TicketHorsLigne>>(EnTexte(item.Value));
+        }
+
+        public Task EcrireTickets(List<TicketHorsLigne> tickets) =>
+            api.CloudSaveData.SetPrivateItemAsync(ctx, ctx.ServiceToken, ctx.ProjectId, ctx.PlayerId,
+                new SetItemBody(CleTickets, JArray.Parse(ProgressionJson.Ecrire(tickets))));
 
         private static string EnTexte(object valeur) => valeur switch
         {

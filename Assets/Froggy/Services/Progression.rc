@@ -17,6 +17,7 @@
     "duree_min_partie_s": 90,
     "cookies_max_par_partie": 40,
     "sacres_max_par_partie": 6,
+    "tickets_hors_ligne": 10,
     "quetes_bienvenue": [
       { "id": "bienvenue_premiere_partie", "genre": "parties", "objectif": 1, "recompense": 300, "texte": "Joue ta première partie" },
       { "id": "bienvenue_parties", "genre": "parties", "objectif": 5, "recompense": 300, "texte": "Joue {n} parties" },

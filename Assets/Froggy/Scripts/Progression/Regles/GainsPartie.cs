@@ -48,6 +48,9 @@ namespace Froggy.Progression
 
         /// <summary>Le profil après la partie.</summary>
         public Profil Profil;
+
+        /// <summary>Le certificat du profil après la partie (null si le serveur n'a pas de clé) : PROGRESSION.md, section 13.</summary>
+        public CertificatSigne Certificat;
     }
 
     /// <summary>
@@ -64,5 +67,14 @@ namespace Froggy.Progression
         public FicheQuete[] Fiches;
         public DateTime MaintenantUtc;
         public string Erreur;
+
+        /// <summary>
+        /// Hors ligne (PROGRESSION.md, section 13). Certificat : le profil signé par le serveur, à garder sur la machine
+        /// (null si le serveur n'a pas de clé). Tickets : les tickets hors ligne d'avance, rendus seulement par Profil et
+        /// RecupererHorsLigne (null ailleurs : garder ceux qu'on a). Les trois nombres : ce que RecupererHorsLigne a compté.
+        /// </summary>
+        public CertificatSigne Certificat;
+        public string[] Tickets;
+        public int XpRecuperee, PartiesRecuperees, PartiesRefusees;
     }
 }

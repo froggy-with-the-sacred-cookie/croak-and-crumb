@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -16,6 +17,11 @@ namespace Froggy.Progression
 
         /// <summary>null efface la partie ouverte.</summary>
         Task EcrirePartieOuverte(PartieOuverte p);
+
+        /// <summary>Les tickets hors ligne émis et pas encore servis (données Private) ; null s'il n'y en a pas.</summary>
+        Task<List<TicketHorsLigne>> LireTickets();
+
+        Task EcrireTickets(List<TicketHorsLigne> tickets);
     }
 
     /// <summary>
@@ -43,14 +49,63 @@ namespace Froggy.Progression
             this.alea = alea;
         }
 
-        /// <summary>Crée le profil s'il n'existe pas, ajoute les quêtes dues, l'écrit s'il a changé, puis le rend.</summary>
+        /// <summary>L'identifiant du joueur, écrit dans le certificat (le module le prend dans le contexte de l'appel).</summary>
+        public string Joueur { get; set; }
+
+        /// <summary>
+        /// La clé privée qui signe le certificat du profil (secret PROGRESSION_CLE_PRIVEE du module). null : pas de
+        /// certificat, le reste marche comme avant.
+        /// </summary>
+        public CleRsa ClePrivee { get; set; }
+
+        /// <summary>
+        /// Crée le profil s'il n'existe pas, ajoute les quêtes dues, l'écrit s'il a changé, puis le rend, avec les tickets
+        /// hors ligne (la réserve complétée).
+        /// </summary>
         public async Task<ReponseProfil> Profil()
         {
             var maintenant = maintenantUtc();
             var (p, avant) = await LireOuCreer().ConfigureAwait(false);
+            var tickets = await LireTickets().ConfigureAwait(false);
             ReglesQuetes.Echoir(p, v, maintenant, alea);
             await EcrireSiChange(p, avant).ConfigureAwait(false);
-            return Reponse(p, maintenant, null);
+            if (ReglesHorsLigne.Completer(tickets, v.TicketsHorsLigne, maintenant))
+                await stockage.EcrireTickets(tickets).ConfigureAwait(false);
+            var r = Reponse(p, maintenant, null);
+            r.Tickets = tickets.Select(t => t.Id).ToArray();
+            return r;
+        }
+
+        /// <summary>
+        /// Ajoute l'XP des parties jouées hors ligne (PROGRESSION.md, section 13, option B) : seules celles notées avec un
+        /// ticket émis et pas encore servi, plausibles, et qui tiennent dans le temps écoulé (ReglesHorsLigne). Leurs
+        /// tickets sont consommés, puis la réserve est complétée ; ceux des parties refusées restent. Ni cookies, ni
+        /// quêtes, ni compteurs.
+        /// </summary>
+        public async Task<ReponseProfil> RecupererHorsLigne(List<PartieHorsLigne> parties)
+        {
+            var maintenant = maintenantUtc();
+            var (p, avant) = await LireOuCreer().ConfigureAwait(false);
+            var tickets = await LireTickets().ConfigureAwait(false);
+            ReglesQuetes.Echoir(p, v, maintenant, alea);
+
+            var refus = new List<string>();
+            var acceptees = ReglesHorsLigne.Trier(parties, tickets, maintenant, v, refus);
+            int xp = ReglesHorsLigne.Appliquer(acceptees, p, v);
+            var servis = new HashSet<string>(acceptees.Select(a => a.Ticket));
+            bool changes = tickets.RemoveAll(t => servis.Contains(t.Id)) > 0;
+            changes |= ReglesHorsLigne.Completer(tickets, v.TicketsHorsLigne, maintenant);
+
+            // Le profil d'abord, comme FinirPartie : une panne entre les deux ne fait rien perdre au joueur.
+            await EcrireSiChange(p, avant).ConfigureAwait(false);
+            if (changes) await stockage.EcrireTickets(tickets).ConfigureAwait(false);
+
+            var r = Reponse(p, maintenant, null);
+            r.Tickets = tickets.Select(t => t.Id).ToArray();
+            r.XpRecuperee = xp;
+            r.PartiesRecuperees = acceptees.Count;
+            r.PartiesRefusees = refus.Count;
+            return r;
         }
 
         /// <summary>Ouvre une partie (données Private) et rend son numéro.</summary>
@@ -81,6 +136,7 @@ namespace Froggy.Progression
                 {
                     Comptee = false, Refus = refus, Profil = p, NiveauAvant = p.Niveau, NiveauApres = p.Niveau,
                     XpDansNiveauAvant = p.XpDansNiveau, XpParNiveau = v.XpParNiveau,
+                    Certificat = Certificat(p, maintenant),
                 };
             }
 
@@ -93,6 +149,7 @@ namespace Froggy.Progression
             g.CookiesQuetes = g.Quetes.Where(q => q.Finie).Sum(q => q.Recompense);
             g.Profil = p;
             g.XpParNiveau = v.XpParNiveau;
+            g.Certificat = Certificat(p, maintenant);
 
             // Le profil d'abord : si l'effacement échoue ensuite, un nouvel essai serait compté deux fois (rare) ;
             // dans l'autre ordre, une panne entre les deux ferait perdre la partie au joueur.
@@ -174,6 +231,15 @@ namespace Froggy.Progression
             return p == null ? (new Profil(), null) : (p, ProgressionJson.Ecrire(p));
         }
 
+        private async Task<List<TicketHorsLigne>> LireTickets() =>
+            (await stockage.LireTickets().ConfigureAwait(false))?.Where(t => t?.Id != null).ToList()
+            ?? new List<TicketHorsLigne>();
+
+        /// <summary>Le certificat du profil, signé à l'heure du serveur ; null sans clé ou sans profil.</summary>
+        private CertificatSigne Certificat(Profil p, DateTime maintenant) =>
+            ClePrivee == null || p == null ? null
+            : Certificats.Signer(Certificats.Contenu(p, v.XpParNiveau, Joueur, environnement, maintenant), ClePrivee);
+
         private Task EcrireSiChange(Profil p, string avant) =>
             avant != null && avant == ProgressionJson.Ecrire(p) ? Task.CompletedTask : stockage.EcrireProfil(p);
 
@@ -187,6 +253,7 @@ namespace Froggy.Progression
             Fiches = v.ToutesLesFiches(),
             MaintenantUtc = maintenant,
             Erreur = erreur,
+            Certificat = Certificat(p, maintenant),
         };
     }
 }

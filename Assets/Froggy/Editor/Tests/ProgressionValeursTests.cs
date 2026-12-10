@@ -37,6 +37,7 @@ namespace Froggy.Outils.Tests
             Assert.AreEqual(90, v.DureeMinPartieS);
             Assert.AreEqual(40, v.CookiesMaxParPartie);
             Assert.AreEqual(6, v.SacresMaxParPartie);
+            Assert.AreEqual(10, v.TicketsHorsLigne);
             Assert.AreEqual(5, v.QuetesBienvenue.Length);
             Assert.AreEqual(9, v.QuetesJour.Length);
             Assert.AreEqual(3, v.QuetesSemaine.Length);
