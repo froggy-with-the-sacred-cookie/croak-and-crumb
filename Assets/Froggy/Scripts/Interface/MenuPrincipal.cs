@@ -123,6 +123,9 @@ namespace Froggy.Interface
             Modes.Oublier();   // retour d'une partie solo (la scène Menu est rechargée) : rien n'est choisi
             Afficher(Ecran.Accueil);
             _ = Progression.ProfilJoueur.Rafraichir();   // le niveau, les cookies et les quêtes (hors ligne : null)
+            // au lancement du jeu, l'accueil attend la progression derrière l'écran de chargement ; au-delà de 15 s (la
+            // limite d'une fonction Cloud Code), il s'affiche et l'en-tête dit « Connexion aux serveurs… »
+            if (!Progression.ProfilJoueur.Repondu) EcranChargement.Attendre(() => Progression.ProfilJoueur.Repondu, 15f);
         }
 
         /// <summary>

@@ -25,6 +25,12 @@ namespace Froggy.Progression
 
         public static event Action Change;
 
+        /// <summary>
+        /// Faux depuis le lancement tant que le serveur n'a pas répondu, ni échoué : la connexion est en cours. Un module
+        /// Cloud Code sans appel depuis 15 minutes redémarre « à froid » : la première réponse peut prendre 6 à 15 s.
+        /// </summary>
+        public static bool Repondu { get; private set; }
+
         private static MemoireHorsLigne memoire;
 
         /// <summary>
@@ -74,11 +80,13 @@ namespace Froggy.Progression
         /// <summary>Le profil connu : celui du serveur, sinon celui du certificat (hors ligne), sinon null.</summary>
         public static Profil Connu => Actuel?.Profil ?? HorsLigne?.Profil;
 
+        /// <summary>Remet l'état du lancement du jeu (aussi pour les tests).</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reinitialiser()
+        public static void Reinitialiser()
         {
             Actuel = null;
             EnLigne = false;
+            Repondu = false;
             Recuperation = null;
             Change = null;
             memoire = null;
@@ -104,6 +112,7 @@ namespace Froggy.Progression
         /// <summary>Une réponse du serveur ; null : hors ligne. Une réponse sans profil (refus) garde le profil connu.</summary>
         public static void Recevoir(ReponseProfil r)
         {
+            Repondu = true;
             if (r == null)
             {
                 Actuel = null;

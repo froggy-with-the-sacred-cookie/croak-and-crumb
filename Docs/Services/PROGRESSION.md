@@ -146,9 +146,12 @@ portrait, modèle) est dans `AGENTS.md`, paragraphe « Espèces ». Le prix est 
 
 ## 8. À vérifier au premier déploiement
 
+Vu le 10 décembre 2026 (projet studioflow, `development`) : la fenêtre *Deployment* accepte le `.rc` et le `.ccmr`,
+une fois le `.pubxml` ajouté au module ; l'accueil montre le profil venu du serveur (niveau 1, 0 / 300 XP, 9 quêtes).
+Reste à voir :
+
 - L'écriture du profil en Protected avec le jeton du service (`ServiceToken`). Si Cloud Save la refuse, c'est la
   première chose à corriger (`StockageCloudSave`).
-- Que la fenêtre *Deployment* accepte le `.rc` et le `.ccmr` tels qu'ils sont écrits.
 - Que le profil apparaît dans le tableau de bord (Cloud Save ▸ Player data), en Protected.
 - Que le salon en ligne de l'éditeur marche dans `development`.
 - Que le module lit le secret `PROGRESSION_CLE_PRIVEE` (guide, étape 5 bis) : le menu de debug doit dire « certificat
@@ -156,3 +159,10 @@ portrait, modèle) est dans `AGENTS.md`, paragraphe « Espèces ». Le prix est 
 - Dans un build IL2CPP : que le certificat se vérifie (même ligne du menu de debug).
 
 L'essai complet, avec un humain, est la tâche 16 du plan.
+
+**Démarrage à froid** (vu le 10 décembre 2026, juste après le premier déploiement) : un module Cloud Code qui n'a reçu
+aucun appel depuis 15 minutes redémarre au premier appel, qui prend alors plusieurs secondes de plus (20 s mesurées
+au total ce jour-là, 6 à 15 s d'après les forums de Unity) ; chaud, le profil arrive en 1,1 à 1,3 s (identification
+0,65 s, serveur 0,4 à 0,6 s). C'est fréquent en `development`, rare en production s'il y a du trafic. Au lancement,
+l'écran de chargement couvre l'accueil jusqu'à la réponse (15 s au plus, la limite d'une fonction Cloud Code), puis
+l'en-tête dit « Connexion aux serveurs… » tant qu'elle n'est pas arrivée.

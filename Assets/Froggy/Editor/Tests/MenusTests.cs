@@ -330,13 +330,19 @@ namespace Froggy.Outils.Tests
         }
 
         [Test]
-        public void EnTete_HorsLigne_AfficheLeMessage()
+        public void EnTete_ConnexionPuisHorsLigne_AfficheLeMessage()
         {
             var parent = new UnityEngine.GameObject("Parent", typeof(UnityEngine.RectTransform));
             try
             {
+                ProfilJoueur.Reinitialiser();   // le jeu vient de se lancer : le serveur n'a pas encore répondu
                 Assert.That(ProfilJoueur.Actuel, Is.Null, "hors jeu, personne n'a lu de profil");
                 var tete = EnTeteProgression.Creer(parent.transform, new FabriqueMenu(null), null);
+                tete.Montrer(ProfilJoueur.Actuel);
+                // vu le 10/12/2026 : pendant un démarrage à froid du serveur (20 s), l'en-tête disait « hors ligne »
+                Assert.That(tete.TexteHorsLigne, Is.EqualTo(ContenuProgression.Connexion));
+
+                ProfilJoueur.Recevoir(null);   // pas de réponse : hors ligne
                 tete.Montrer(ProfilJoueur.Actuel);
                 Assert.That(tete.TexteHorsLigne, Is.EqualTo(ContenuProgression.HorsLigneAccueil));
                 Assert.That(tete.BoutonQuetes.gameObject.activeSelf, Is.False);
@@ -351,6 +357,7 @@ namespace Froggy.Outils.Tests
             }
             finally
             {
+                ProfilJoueur.Reinitialiser();
                 UnityEngine.Object.DestroyImmediate(parent);
             }
         }
