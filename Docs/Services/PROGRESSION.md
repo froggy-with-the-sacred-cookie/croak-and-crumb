@@ -17,8 +17,11 @@ design (`Docs/Design/PROGRESSION.md`, validé par Florent le 10 décembre 2026),
 - **Deux environnements** (`ServicesFroggy.Environnement`) : l'éditeur et les builds de développement visent
   `development` ; seuls les builds de sortie visent `production`, les vrais joueurs. Un test le vérifie
   (`EnvironnementServicesTests`).
-- Hors ligne, rien ne se gagne : l'accueil le dit (« Hors ligne : les parties ne rapportent rien »), l'écran de fin
-  aussi.
+- Hors ligne (design, section 13) : le **certificat** signé par le serveur, gardé sur la machine
+  (`MemoireHorsLigne`, `progression_hors_ligne*.json` dans `persistentDataPath`), donne les espèces et le niveau ; une
+  partie solo jouée hors ligne est notée avec un **ticket** et son XP comptée à la reconnexion
+  (`RecupererHorsLigne`). Sans certificat ni ticket, rien ne se gagne : l'accueil et l'écran de fin le disent. Les
+  clés : `Tools/services/ClesProgression` (la privée jamais dans le dépôt, dans le Secret Manager).
 
 | Quoi | Où |
 |---|---|
@@ -128,7 +131,9 @@ portrait, modèle) est dans `AGENTS.md`, paragraphe « Espèces ». Le prix est 
   - « Espèces libres (session) », la même bascule pour la session ;
   - dans `development` seulement : **+2000 cookies**, **Profil à zéro**, **Jour suivant** (une quête du jour de plus,
     changement et première victoire du jour rendus), **Semaine suivante** ;
-  - le niveau et les cookies lus, et la réponse du serveur (« Fait », l'erreur, ou hors ligne).
+  - le niveau et les cookies lus, et la réponse du serveur (« Fait », l'erreur, ou hors ligne) ;
+  - toujours, même dans un build de sortie : l'état du hors-ligne (certificat valide ou refusé, tickets, parties en
+    attente).
 - Le module **refuse ces outils en `production`** (`ServiceProgression.OutilsDev`, testé).
 - Avec Multiplayer Play Mode, chaque fenêtre de joueur est un joueur différent, donc un profil différent.
 
@@ -146,5 +151,8 @@ portrait, modèle) est dans `AGENTS.md`, paragraphe « Espèces ». Le prix est 
 - Que la fenêtre *Deployment* accepte le `.rc` et le `.ccmr` tels qu'ils sont écrits.
 - Que le profil apparaît dans le tableau de bord (Cloud Save ▸ Player data), en Protected.
 - Que le salon en ligne de l'éditeur marche dans `development`.
+- Que le module lit le secret `PROGRESSION_CLE_PRIVEE` (guide, étape 5 bis) : le menu de debug doit dire « certificat
+  valide » après une connexion.
+- Dans un build IL2CPP : que le certificat se vérifie (même ligne du menu de debug).
 
 L'essai complet, avec un humain, est la tâche 16 du plan.

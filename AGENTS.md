@@ -200,7 +200,9 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   nouvelle s'ajoute à `ReglesBoutique.Especes`** ; dans les deux cas, le module se redéploie. Les cadenas de « Choisis
   ta grenouille » se lèvent par **Froggy ▸ Progression ▸ Espèces libres** (éditeur, cochée par défaut) ; outils
   d'essai (cookies, profil à zéro, jour suivant) dans la section « Progression » du menu de debug, en `development`
-  seulement.
+  seulement. Hors ligne (design § 13) : un certificat signé par le serveur (`MemoireHorsLigne`) garde espèces et
+  niveau, et des tickets font compter l'XP des parties solo à la reconnexion ; les clés se tirent par
+  `Tools/services/ClesProgression`, **la clé privée n'entre jamais dans le dépôt** (Secret Manager).
 - Partie en ligne (`Prefabs/Reseau/PartieReseau`, scripts dans `Scripts/Reseau/Partie/`, #128) : **l'hôte décide,
   les autres montrent** (leurs composants passent en « Miroir »). `PartieReseau` (cookies, temps, gagnant),
   `MeteoReseau`, `CookieSacreReseau`, `TorgnoleReseau` (la touche demande le coup à l'hôte ; le recul part chez le

@@ -296,8 +296,8 @@ Le serveur ne voit pas la partie : il croit le résumé qu'on lui envoie, mais i
 - Un résumé refusé ne rapporte rien. Le serveur note le refus dans son journal et répond au jeu « partie non
   comptée ».
 - Si le jeu est hors ligne au début de la partie, la partie ne rapporte rien (décidé : pas de file d'attente qu'on
-  pourrait trafiquer). **Remis en question le 10 décembre** par Florent, qui veut récupérer l'XP des parties hors
-  ligne : voir la proposition de la section 13, qui borne ce qu'on pourrait trafiquer.
+  pourrait trafiquer). **Changé le 10 décembre** par Florent : l'XP des parties solo jouées hors ligne se récupère à
+  la reconnexion, avec des tickets qui bornent la triche (section 13).
 
 **Avec notre propre serveur de partie (projet 3, voulu par Florent pour limiter la triche) :**
 
@@ -542,10 +542,11 @@ Ce que ce projet-ci en tient compte :
 - **proposé :** si le site du compte est en panne, un joueur Steam se connecte quand même, puisque sa connexion Steam
   va directement chez Unity.
 
-## 13. Proposé (10 décembre) : jouer hors ligne sans rien perdre
+## 13. Décidé (10 décembre) : jouer hors ligne sans rien perdre
 
 **La demande de Florent :** hors ligne, garder les espèces achetées, et à la reconnexion, que le serveur récupère l'XP
-des parties jouées hors ligne et mette le niveau à jour, « de façon sécurisée ». **Rien n'est codé : à valider.**
+des parties jouées hors ligne et mette le niveau à jour, « de façon sécurisée ». **Validé par Florent le 10 décembre
+(option B ci-dessous), codé le même jour.** Il envisage de retirer plus tard tout le mode hors ligne.
 
 **Ce qui ne se perd déjà pas :** les achats et l'XP sont chez Unity (Cloud Save), pas sur la machine. Effacer le jeu,
 changer d'ordinateur : tout revient à la connexion. Le fichier local proposé ici ne sert qu'**hors ligne**.
@@ -560,7 +561,9 @@ connaît, et le jeu vérifie avec la clé publique, qui ne permet pas de signer.
 - À chaque réponse qui touche au profil (lecture, déblocage, fin de partie), le module renvoie aussi un
   **certificat** : identifiant du joueur, espèces, niveau, XP, paliers, heure du serveur, signés en RSA-2048 (SHA-256).
 - La clé privée est rangée dans le **Secret Manager** de Unity (jamais dans le dépôt), que le module lit
-  (`ISecretClient`, présent dans `Unity.Services.CloudCode.Apis` 0.0.29). La clé publique est écrite dans le jeu.
+  (secret `PROGRESSION_CLE_PRIVEE`, lu par `IGameApiClient.SecretManager` de `Unity.Services.CloudCode.Apis`
+  0.0.29). La clé publique est écrite dans le jeu (`ClesProgression.cs`). Les deux se tirent par
+  `Tools/services/ClesProgression` ; ranger la clé : `Docs/Services/GUIDE-UNITY-CLOUD.md`, étape 5 bis.
 - Le jeu enregistre le certificat dans `persistentDataPath` (les tests : un fichier de test, garde-fou 4).
 - Hors ligne au lancement, le jeu relit le certificat et le vérifie : signature juste **et** même identifiant de joueur
   que celui que Unity Authentication garde en cache. Si tout va bien, « Choisis ta grenouille » ouvre ses espèces, et
@@ -585,26 +588,33 @@ réécrit. On ne peut donc pas empêcher la triche, seulement la **plafonner** :
    servi. Il vérifie aussi que le temps passé depuis leur émission permet ces parties (au moins 90 s par partie,
    `duree_min_partie_s`, sur **son** horloge, que le joueur ne peut pas avancer). Puis il ajoute l'XP, met le niveau à
    jour et redonne des tickets jusqu'à 10.
-4. L'écran de fin hors ligne dit « +50 XP à récupérer à ta prochaine connexion ». À la reconnexion, l'accueil dit
-   combien d'XP a été récupérée.
+4. L'écran de fin hors ligne dit « Hors ligne : ton XP sera comptée à la reconnexion ». À la reconnexion, l'accueil
+   dit combien d'XP a été récupérée (« +160 XP récupérées (2 parties hors ligne) »).
 
-**Deux façons de compter l'XP (choix à faire) :**
+**Choisi : B, l'XP du résumé** (partie finie et place), avec les mêmes bornes qu'en ligne, comme une partie contre des
+bots (le serveur le décide, quoi que dise le résumé). **Sans la première victoire du jour** : elle donne aussi 50
+cookies, on la garde pour une partie en ligne. Une partie hors ligne rapporte donc au plus 100 XP : la triche est
+plafonnée à 10 × 100 = 1 000 XP par connexion, et à 100 XP par 90 s de temps réel. (L'option A, écartée, donnait une
+XP fixe de 50 par partie.)
 
-- **A (recommandé) : une XP fixe par partie**, celle d'une partie finie (`xp_partie_finie`, 50, multipliée par
-  `gains_contre_bots`), quel que soit le résumé : réécrire le journal ne rapporte rien. Triche au pire : 10 × 50 =
-  500 XP par connexion.
-- **B : l'XP du résumé** (place, première victoire), avec les mêmes bornes qu'en ligne. Plus juste pour qui joue bien,
-  mais la triche monte à 10 × 200 = 2 000 XP par connexion.
+**Ni cookies ni quêtes** hors ligne : les cookies achètent les espèces, c'est l'économie du jeu. L'XP, elle, ne
+rapporte pas de cookies (section 6), ce qui rend un petit plafond acceptable. Mais le niveau 10 ouvrira le classé : un
+tricheur y arriverait plus vite (7 000 XP en tout). Si le classé doit rester à l'abri, il pourra compter les parties
+en ligne plutôt que le niveau.
 
-Dans les deux cas, **ni cookies ni quêtes** hors ligne : les cookies achètent les espèces, c'est l'économie du jeu.
-L'XP, elle, ne rapporte pas de cookies (section 6), ce qui rend un petit plafond acceptable. Mais le niveau 10
-ouvrira le classé : un tricheur y arriverait plus vite (7 000 XP en tout ; avec A, 500 XP de plus à chaque
-connexion). Si le classé doit rester à l'abri, il pourra compter les parties en ligne plutôt que le niveau.
+**Limites connues** (acceptées) :
 
-### Ce qui reste à vérifier avant de coder
+- Seule une partie **solo hors ligne dès son début** est notée. Une partie commencée en ligne dont la fin n'arrive
+  pas au serveur n'est pas notée : elle pourrait avoir été comptée sans que la réponse revienne.
+- Le contrôle du temps vaut **par envoi** : des envois rapprochés peuvent compter un peu plus de parties que le temps
+  écoulé ne le permet (au plus le double).
+- Un ticket d'une partie refusée n'est pas consommé ; le jeu, lui, oublie la partie envoyée.
+
+### Ce qui reste à vérifier
 
 - **Hypothèse :** la vérification RSA (`System.Security.Cryptography.RSA`, `ImportParameters`, `VerifyData`) marche
-  dans un build IL2CPP, sur macOS et Windows. À prouver par un petit build avant d'écrire le reste.
-- **Hypothèse :** Unity Authentication rend l'identifiant du joueur en cache sans réseau. À vérifier dans le paquet
-  installé.
+  dans un build IL2CPP, sur macOS et Windows. Pas de module IL2CPP sur le Mac de Florent : le menu de debug montre
+  l'état du certificat (« certificat valide… » ou « refusé ») pour que le premier build de l'équipe le prouve.
+- **Hypothèse :** Unity Authentication rend l'identifiant du joueur en cache sans réseau
+  (`ServicesFroggy.JoueurEnCache`). Sinon, le certificat se vérifie sans comparer le joueur.
 - Effacer le jeu efface le journal : les parties hors ligne pas encore envoyées sont perdues, le reste est chez Unity.
