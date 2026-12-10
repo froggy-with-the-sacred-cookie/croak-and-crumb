@@ -64,6 +64,7 @@ namespace Froggy.Equilibrage
                     l.Add(Avec(b, "+ nage à 60 %", v => v.facteurEau = 0.6f));
                     l.Add(Avec(b, "+ sans dash", v => v.dash = false));
                     l.Add(Avec(b, "+ sans objets", v => v.objets = false));
+                    l.Add(Avec(b, "+ coup de pouce aux derniers", v => v.coupDePouce = true));
                     l.Add(Avec(b, "+ porteur du sacré à 85 %", v => v.facteurPorteurSacre = 0.85f));
                     break;
                 }
@@ -88,7 +89,10 @@ namespace Froggy.Equilibrage
                     var deux = Avec(jeu, "2v2", v => v.deuxContreDeux = true);
                     l.Add(deux);
                     l.Add(Avec(jeu, "4 joueurs, sacré = 5", v => { v.sacre = RegleSacre.Bonus; v.valeurSacre = 5; }));
-                    l.Add(Avec(deux, "2v2, sacré = 5", v => { v.sacre = RegleSacre.Bonus; v.valeurSacre = 5; }));
+                    var deuxCinq = Avec(deux, "2v2, sacré = 5", v => { v.sacre = RegleSacre.Bonus; v.valeurSacre = 5; });
+                    l.Add(deuxCinq);
+                    // le coup de pouce suit le retard de l'équipe (10 décembre 2026)
+                    l.Add(Avec(deuxCinq, "2v2, sacré = 5, + coup de pouce", v => v.coupDePouce = true));
                     break;
                 }
                 default:

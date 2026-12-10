@@ -125,7 +125,14 @@ la partie en ligne (`PartieReseau`) :
 - Pas encore suivi : l'astuce de l'écran de chargement « Qui porte le cookie sacré à la fin gagne la partie » reste
   écrite. Cet écran passe avant le chargement des réglages de la partie.
 - La simulation tranche avec le même code que le jeu (`ReglesPartie`, valeur du cookie sacré comprise). Les rapports du
-  8 décembre se refont à l'identique.
+  8 décembre se refont à l'identique avec `boitesMystere = false` : ils ont été faits avec les objets visibles, tirés
+  quand la place se garnit. Depuis le 9 décembre, le jeu et la simulation tirent l'objet au ramassage (boîtes
+  mystère). La suite des tirages change, pas leurs chances.
+- **Coup de pouce aux derniers** (9 décembre, levier `coupDePouce`, série « leviers ») : une boîte mystère donne plus
+  souvent le gel éclair et le super croassement à qui est derrière, et le camouflage à qui mène (poids « en tête » et
+  « dernier » des fiches). Mesuré à 400 parties : aucun effet visible (le meneur à 2:00 gagne 55 % des parties avec
+  et sans), puisque les bots n'utilisent qu'un objet toutes les 2 minutes et demie (constat n° 3). À juger entre
+  humains : menu de debug, « Boîtes à objets ».
 
 ## Le 2v2 (9 décembre 2026, série « equipes »)
 
@@ -156,6 +163,11 @@ Constats (des bots, pas des humains ; rien n'est décidé) :
    « Apparition d'un joueur » sont dans cet ordre : **quelles places font équipe est une question de level design**,
    à vérifier par les trajets (Bâtisseur, ③ Équilibre) avant d'en tirer une conclusion.
 4. Garde : aucun coup entre alliés sur 2 000 parties en 2v2.
+5. **Coup de pouce aux derniers en 2v2** (10 décembre 2026, colonne « 2v2, sacré = 5, + coup de pouce ») : le
+   retard se compte **par équipe** (`ReglesObjets.RetardDe(joueur, scores, equipes)`, le même calcul dans le jeu et
+   la simulation), pour qu'un joueur sans cookie dont l'équipe mène ne reçoive pas les objets forts. Mesuré à
+   400 parties : aucun effet visible (le meneur à 2:00 gagne 82 % des parties avec et sans), pour la même raison
+   qu'à 4 : les bots utilisent moins d'un objet toutes les 2 minutes.
 
 Limites : « Cookies du gagnant », « Écart premier - dernier » et « Victoires par place » restent comptés par joueur
 (le gagnant est le représentant de l'équipe : le porteur du sacré, sinon celui qui a le plus de cookies).

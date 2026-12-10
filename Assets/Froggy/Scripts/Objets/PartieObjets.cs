@@ -14,8 +14,10 @@ namespace Froggy.Objets
     /// « Boîte à objets » (RepereArene, posé avec le Bâtisseur), prise par la Froggy sans objet qui passe à portée. Les
     /// règles sont dans ReglesObjets ; ce composant leur donne les positions, montre les boîtes, tient PorteurObjet à
     /// jour et émet l'événement « objet utilisé » du socle.
-    /// Chaque place montre l'objet qui l'attend (FicheObjet.modele, 8 décembre 2026), flottant et tournant
-    /// (ObjetFlottant) ; un objet sans modèle montre la boîte « visuel », ou un cube provisoire si elle est vide.
+    /// Le jeu montre des boîtes mystère, dont l'objet est tiré au ramassage (Florent, 9 décembre 2026) : la boîte
+    /// « visuel », ou un cube provisoire si elle est vide. Le menu de debug rend visibles les objets (version du
+    /// 8 décembre : chaque place montre l'objet qui l'attend, FicheObjet.modele, flottant et tournant, ObjetFlottant) et
+    /// allume le coup de pouce aux derniers (CoupDePouce).
     /// L'emplacement d'objet à l'écran est provisoire aussi : le HUD est P6-02.
     /// La touche d'utilisation (F, ou le bouton du haut de la manette) est une PROPOSITION, pas une décision.
     /// </summary>
@@ -37,6 +39,8 @@ namespace Froggy.Objets
         private readonly List<ReglesObjets.Prise> prises = new List<ReglesObjets.Prise>();
         private InputAction utiliser;
         private PorteurObjet local;
+        // choix du menu de debug : ils passent avant les réglages, jusqu'à la fin de la session de jeu (jamais l'asset)
+        [System.NonSerialized] private bool? forcerVisibles, forcerCoupDePouce;
         private string annonce;
         private float finAnnonce;
         private GUIStyle style;
@@ -64,6 +68,52 @@ namespace Froggy.Objets
 
         /// <summary>Pour un test : des réglages à soi (une copie, jamais l'asset partagé).</summary>
         public void Regler(ReglagesObjets r) => reglages = r;
+
+        /// <summary>
+        /// Des boîtes mystère (le jeu, 9 décembre 2026) ou les objets visibles du 8 décembre. Le menu de debug le change
+        /// pour la session de jeu, sans toucher aux réglages.
+        /// </summary>
+        public bool BoitesMystere
+        {
+            get => Regles != null ? Regles.BoitesMystere : !(forcerVisibles ?? (reglages != null && reglages.objetsVisibles));
+            set
+            {
+                forcerVisibles = !value;
+                if (Regles == null) return;
+                Regles.BoitesMystere = value;
+                for (int i = 0; i < boites.Count; i++) MontrerPlace(i, Regles.Etat(i));
+            }
+        }
+
+        /// <summary>
+        /// Le coup de pouce aux derniers (à essayer) : une boîte mystère donne plus souvent les objets forts à qui est
+        /// derrière. Le menu de debug le change pour la session de jeu, sans toucher aux réglages.
+        /// </summary>
+        public bool CoupDePouce
+        {
+            get => Regles != null ? Regles.CoupDePouce : forcerCoupDePouce ?? (reglages != null && reglages.coupDePouce);
+            set
+            {
+                forcerCoupDePouce = value;
+                if (Regles != null) Regles.CoupDePouce = value;
+            }
+        }
+
+        /// <summary>
+        /// Le retard d'une Froggy en cookies portés, de 0 (en tête) à 1 (dernière) ; en 2v2, celui de son équipe
+        /// (ReglesEquipes.Actuelles) : ReglesObjets.RetardDe.
+        /// </summary>
+        public float Retard(int joueur)
+        {
+            var scores = new List<(int joueur, int cookies)>();
+            foreach (var p in porteurs)
+            {
+                if (p == null) continue;
+                var cookies = p.GetComponent<Froggy.Regles.PorteurCookies>();
+                scores.Add((p.Joueur, cookies != null ? cookies.Nombre : 0));
+            }
+            return ReglesObjets.RetardDe(joueur, scores, Froggy.Regles.ReglesEquipes.Actuelles);
+        }
 
         private void OnEnable()
         {
@@ -118,6 +168,10 @@ namespace Froggy.Objets
             int graine = reglages.graine != 0 ? reglages.graine : System.Environment.TickCount | 1;
             Regles = new ReglesObjets(points, fiches.Select(f => f.poids).ToList(), fiches.Select(f => f.recharge).ToList(),
                 reglages.rayonRamassage, reglages.delaiReapparition, graine, reglages.objetsEnJeu, reglages.ecartJoueurs);
+            Regles.BoitesMystere = !(forcerVisibles ?? reglages.objetsVisibles);
+            Regles.FixerCoupDePouce(fiches.Select(f => f.poidsEnTete).ToList(), fiches.Select(f => f.poidsDernier).ToList());
+            Regles.CoupDePouce = forcerCoupDePouce ?? reglages.coupDePouce;
+            Regles.Retard = Retard;
             montres.Clear();
             for (int i = 0; i < points.Count; i++)
             {
@@ -194,8 +248,8 @@ namespace Froggy.Objets
         public int Rang(FicheObjet fiche) => fiche != null ? fiches.IndexOf(fiche) : ReglesObjets.Aucun;
 
         /// <summary>
-        /// En Miroir : montre les places reçues de l'hôte (dans l'ordre des points) : ReglesObjets.Vide, Aucun (une boîte
-        /// sans objet) ou le rang de l'objet qui attend.
+        /// En Miroir : montre les places reçues de l'hôte (dans l'ordre des points) : ReglesObjets.Vide, Mystere (une boîte
+        /// mystère), Aucun (une boîte sans objet) ou le rang de l'objet qui attend.
         /// </summary>
         public void MontrerPlaces(IReadOnlyList<int> etats)
         {

@@ -74,7 +74,11 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   donne l'emplacement d'objet d'une Froggy. Un objet = une `FicheObjet`, listée dans `ReglagesObjets`. L'effet d'un
   objet écoute `PorteurObjet.Utilise`, ou l'événement `ObjetUtilise` du socle. Premier effet : `EffetSuperCroassement`
   (élan, puis onde qui repousse les joueurs au sol ; son événement `Onde` sert au camouflage pour révéler les
-  camouflés), réglé par `Postes/4_ObjetsCapacites/ReglagesSuperCroassement.asset`.
+  camouflés), réglé par `Postes/4_ObjetsCapacites/ReglagesSuperCroassement.asset`. **Boîtes mystère** (Florent, 9
+  décembre 2026), en normal comme en classé : l'objet se tire au ramassage, au hasard. Le menu de debug (touche
+  au-dessus de Tab) remet les objets visibles du 8 décembre et allume le **coup de pouce aux derniers** (poids « en
+  tête » / « dernier » des fiches, retard en cookies portés, celui de l'équipe en 2v2), à essayer, pas décidé ; les réglages du dépôt restent
+  sur boîtes mystère sans coup de pouce, un test échoue sinon.
 - Réapparition (même dossier) : `ReglesReapparition` (chute, délai, point le plus loin des autres, en C# pur) et
   `ApparitionJoueurs` dans la scène, qui pose les Froggy sur les repères « Apparition d'un joueur » du Bâtisseur.
   Avant de frapper un joueur, lire `PorteurCookies.Intouchable` (tombé ou tout juste réapparu) ; `FaireLacher` le
