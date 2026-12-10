@@ -68,11 +68,42 @@ namespace Froggy.Reseau
             }
             catch (Exception e)
             {
-                Erreur = string.IsNullOrEmpty(Application.cloudProjectId)
-                    ? "Le projet n'est pas relié à Unity Cloud (voir le guide réseau)."
-                    : "Connexion aux services de Unity impossible : internet coupé ?";
+                Erreur = MessageErreur(Application.cloudProjectId, Environnement, e.Message);
                 Debug.LogWarning($"[Services] {Erreur} (environnement « {Environnement} » ; {e.GetType().Name} : {e.Message})");
                 return false;
+            }
+        }
+
+        /// <summary>
+        /// Le problème en une phrase. Unity répond « invalid environment name » quand l'environnement n'existe pas dans le
+        /// projet Unity Cloud relié (vu le 10/12/2026 : on croyait à une coupure d'internet).
+        /// </summary>
+        public static string MessageErreur(string cloudProjectId, string environnement, string message)
+        {
+            if (string.IsNullOrEmpty(cloudProjectId)) return "Le projet n'est pas relié à Unity Cloud (voir le guide réseau).";
+            if (message != null && message.IndexOf("environment", StringComparison.OrdinalIgnoreCase) >= 0)
+                return $"L'environnement « {environnement} » n'existe pas dans le projet Unity Cloud relié (guide Unity Cloud, étape 2).";
+            return "Connexion aux services de Unity impossible : internet coupé ?";
+        }
+
+        /// <summary>
+        /// L'identifiant du joueur connu de cette machine, même hors ligne s'il est dans le cache de l'authentification
+        /// (hypothèse : l'initialisation des services marche sans réseau) ; null sinon. Sert à vérifier le certificat.
+        /// </summary>
+        public static string JoueurEnCache
+        {
+            get
+            {
+                try
+                {
+                    if (UnityServices.State != ServicesInitializationState.Initialized) return null;
+                    string id = AuthenticationService.Instance.PlayerId;
+                    return string.IsNullOrEmpty(id) ? null : id;
+                }
+                catch (Exception)
+                {
+                    return null;
+                }
             }
         }
 

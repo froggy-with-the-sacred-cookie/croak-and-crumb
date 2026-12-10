@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Fabrique les clés du certificat hors ligne (Docs/Design/PROGRESSION.md, section 13 ; mode d'emploi :
+       Docs/Services/PROGRESSION.md). Il compile les règles du jeu (Assets/Froggy/Scripts/Progression/Regles) pour
+       écrire les clés dans le format que le module et le jeu lisent. Usage : voir Program.cs (sans argument, il
+       l'affiche). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- Tourne aussi sur un .NET plus récent que la version visée (ce Mac n'a que le 10). -->
+    <RollForward>Major</RollForward>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Froggy.Progression.Cles</RootNamespace>
+    <Racine>$(MSBuildProjectDirectory)/../../..</Racine>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(Racine)/Assets/Froggy/Scripts/Progression/Regles/*.cs" LinkBase="Regles" />
+  </ItemGroup>
+</Project>

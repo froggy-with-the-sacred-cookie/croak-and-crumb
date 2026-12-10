@@ -151,8 +151,11 @@ joueur » de son numéro dans la scène de partie (sinon sur les points du préf
 ### Relier le projet à Unity Cloud (une fois, déjà fait le 18/11/2026)
 
 Le relais a besoin que le projet soit relié à un projet Unity Cloud. C'est fait : l'identifiant est dans
-`ProjectSettings/ProjectSettings.asset` (`cloudProjectId`), commité, et vaut pour toute l'équipe. À refaire seulement
-si on change de projet Unity Cloud :
+`ProjectSettings/ProjectSettings.asset` (`cloudProjectId`), commité, et vaut pour toute l'équipe. Le 10/12/2026, le jeu
+est passé dans le projet « Froggy à la recherche du cookie sacré » de l'organisation **studioflow** (64268eee-…,
+décision de Florent ; avant : 81a96fcf-…), où vivent aussi la progression et son environnement `development`
+(`ProjectSettings/Packages/com.unity.services.core/Settings.json`). À refaire seulement si on change de projet Unity
+Cloud :
 
 1. Sur **https://cloud.unity.com**, dans l'organisation de l'équipe : **Projects ▸ Create project**.
 2. Normalement : dans Unity, **Edit ▸ Project Settings ▸ Services**, choisir l'organisation puis le projet.

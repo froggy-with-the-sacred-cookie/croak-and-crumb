@@ -44,6 +44,11 @@ namespace Froggy.Progression
         public static Task<ReponseProfil> DebloquerEspece(string espece) =>
             Mettre<ReponseProfil>("DebloquerEspece", new Dictionary<string, object> { ["espece"] = espece });
 
+        /// <summary>Les parties jouées hors ligne (PROGRESSION.md, section 13) : la réponse porte le profil à jour.</summary>
+        public static Task<ReponseProfil> RecupererHorsLigne(List<PartieHorsLigne> parties) =>
+            Mettre<ReponseProfil>("RecupererHorsLigne",
+                new Dictionary<string, object> { ["parties"] = ProgressionJson.Ecrire(parties) });
+
         public static Task<ReponseProfil> OutilsDev(string action, int valeur) =>
             Mettre<ReponseProfil>("OutilsDev", new Dictionary<string, object> { ["action"] = action, ["valeur"] = valeur });
 

@@ -16,6 +16,7 @@ Chaque entrée :
   prises    nombre de prises à générer d'un coup (plus que de variantes gardées : on choisit à l'écoute)
   evenement IdSon du jeu qu'il remplacera (Assets/Froggy/Scripts/Audio/CatalogueSons.cs)
   decoupe   True si la prise contient plusieurs sons à couper un par un (pas, brasses)
+  boucle    True pour une prise qui se répète sans couture (paramètre loop d'ElevenLabs, géré par v3)
 """
 
 _PAS = ("Cute cartoon footsteps of a little rubbery frog {sol}, evenly spaced, about eight steps, bouncy platformer "
@@ -119,5 +120,18 @@ SONS = {
         "texte": "A mischievous little water goblin bursting out of a pond in a cartoon game: a big bubbly splash, a "
                  "single taiko drum hit, and a short cheeky giggle, playful and a bit sneaky, close, no music",
         "duree": 2.5, "prises": 5, "evenement": "GobelinArrivee",
+    },
+    # --- Écran de fin : la barre d'XP (Florent, 10/12/2026) ; ce ne sont pas des IdSon, mais deux clips de
+    # ReglagesMusique (monteeXp en boucle pendant que la barre monte, niveauGagne à chaque niveau passé) ---------
+    "xp_montee": {
+        "texte": "Cartoon game reward counter filling up: a quick steady stream of tiny bubbly water bloops and soft "
+                 "wooden marimba ticks, bright, cheerful and bouncy, constant energy without a start or an end, "
+                 "close, dry, no voice",
+        "duree": 2.0, "prises": 3, "evenement": "ReglagesMusique.monteeXp", "boucle": True,
+    },
+    "xp_niveau_gagne": {
+        "texte": "Cartoon game level up: a springy rubbery boing, then a quick rising three-note wooden marimba "
+                 "flourish that lands on a sparkly bubble pop, joyful and triumphant, short, close, dry, no voice",
+        "duree": 1.5, "prises": 3, "evenement": "ReglagesMusique.niveauGagne",
     },
 }

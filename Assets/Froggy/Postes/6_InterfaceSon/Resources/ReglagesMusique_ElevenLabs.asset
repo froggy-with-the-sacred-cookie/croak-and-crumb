@@ -21,6 +21,8 @@ MonoBehaviour:
   tempsParMesure: 4
   victoire: {fileID: 8300000, guid: 82cfa86e5bfc430c8520417b99cc322b, type: 3}
   defaite: {fileID: 8300000, guid: 40b150cba7ad46e9aa22ccf6410b9da2, type: 3}
+  monteeXp: {fileID: 8300000, guid: 2562e4046a514c658d2fbb26dfd32713, type: 3}
+  niveauGagne: {fileID: 8300000, guid: 8b62e8af39d849d49b52dd1a5bfe2984, type: 3}
   volume: 0.6
   seuilDerniereMinute: 60
   margeSortie: 5
@@ -34,7 +36,7 @@ MonoBehaviour:
     boucle: {fileID: 8300000, guid: d8a21524beea41eaa3416f1611893d05, type: 3}
     tempo: 99.998
     tempsParMesure: 4
-    premiereMesure: 0.0
+    premiereMesure: 0
   morceauPartie:
     intro: {fileID: 8300000, guid: 47822573d56f447185ac1615085614fb, type: 3}
     boucle: {fileID: 8300000, guid: 1482ab6fd452461fabf6b6e23205e407, type: 3}

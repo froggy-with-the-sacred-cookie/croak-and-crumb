@@ -258,6 +258,7 @@ namespace Froggy.Cameras
             GUILayout.Label("Progression");
             bool libres = GUILayout.Toggle(VersionProgression.EspecesLibresSession, " Espèces libres (session)");
             if (libres != VersionProgression.EspecesLibresSession) VersionProgression.EspecesLibresSession = libres;
+            GUILayout.Label(ProfilJoueur.Memoire.Etat());   // aussi dans un build de sortie : le certificat s'y vérifie
             if (!OutilsProgressionVisibles(ServicesFroggy.Environnement)) return;
 
             Profil p = ProfilJoueur.Actuel?.Profil;

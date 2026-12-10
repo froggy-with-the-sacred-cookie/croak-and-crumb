@@ -18,6 +18,9 @@ namespace Froggy.Progression
             CookiesPremiereVictoire, PrixEspece, QuetesParJour, QuetesJourMax, HeureRemiseUtc, DureeMinPartieS,
             CookiesMaxParPartie, SacresMaxParPartie;
 
+        /// <summary>Les tickets hors ligne d'avance (PROGRESSION.md, section 13) : une partie hors ligne par ticket.</summary>
+        public int TicketsHorsLigne;
+
         public float GainsContreBots;
         public FicheQuete[] QuetesBienvenue, QuetesJour, QuetesSemaine;
 
@@ -43,6 +46,7 @@ namespace Froggy.Progression
                 DureeMinPartieS = Entier(entrees["duree_min_partie_s"]) ?? repli?.DureeMinPartieS ?? 0,
                 CookiesMaxParPartie = Entier(entrees["cookies_max_par_partie"]) ?? repli?.CookiesMaxParPartie ?? 0,
                 SacresMaxParPartie = Entier(entrees["sacres_max_par_partie"]) ?? repli?.SacresMaxParPartie ?? 0,
+                TicketsHorsLigne = Entier(entrees["tickets_hors_ligne"]) ?? repli?.TicketsHorsLigne ?? 0,
                 QuetesBienvenue = Fiches(entrees["quetes_bienvenue"]) ?? repli?.QuetesBienvenue ?? new FicheQuete[0],
                 QuetesJour = Fiches(entrees["quetes_jour"]) ?? repli?.QuetesJour ?? new FicheQuete[0],
                 QuetesSemaine = Fiches(entrees["quetes_semaine"]) ?? repli?.QuetesSemaine ?? new FicheQuete[0],

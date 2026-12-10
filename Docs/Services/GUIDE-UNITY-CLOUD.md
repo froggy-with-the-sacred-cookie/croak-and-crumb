@@ -6,8 +6,13 @@ ce qu'on doit voir ; si on ne le voit pas, on regarde « Si ça coince », à la
 
 On ne touche qu'à l'environnement **`development`**. `production`, celui des vrais joueurs, attend que tout marche ici.
 
+Le **tableau de bord**, c'est le site de Unity Cloud, https://cloud.unity.com, avec le compte Unity du Hub : on y
+choisit le projet Froggy (son nom est dans l'éditeur, **Edit ▸ Project Settings ▸ Services**), puis le menu de gauche
+**Development** donne Environments, Secrets, etc.
+
 Les chemins de l'éditeur ont été lus dans les paquets installés (Cloud Code 2.10.4, Deployment 1.7.2). Ceux du
-tableau de bord viennent de la documentation de Unity : s'ils ont changé de nom, chercher le mot en gras.
+tableau de bord viennent de la documentation de Unity, et ont été vus par Florent le 10 décembre pour les étapes 2
+et 5 bis : s'ils ont changé de nom, chercher le mot en gras.
 
 ## Avant de commencer
 
@@ -21,8 +26,10 @@ tableau de bord viennent de la documentation de Unity : s'ils ont changé de nom
 
 Dans l'éditeur : **Edit ▸ Project Settings ▸ Services**.
 
-On doit voir : le nom du projet Froggy et son organisation. S'il propose de créer un projet, ne pas le faire : relier
-au projet qui existe (le relais en ligne s'en sert déjà).
+On doit voir : le projet « Froggy à la recherche du cookie sacré » et l'organisation **studioflow** (choisie par
+Florent le 10 décembre). S'il propose de créer un projet, ne pas le faire : relier au projet qui existe (le relais en
+ligne s'en sert aussi). Ce projet a remplacé le premier (81a96fcf-…) : vérifier que **Relay** y est activé, sinon le
+salon en ligne ne marche plus (`Docs/Reseau/GUIDE.md`, « Relier le projet à Unity Cloud »).
 
 ## 2. Créer l'environnement `development`
 
@@ -71,6 +78,36 @@ On doit voir : les deux lignes passent au vert. Dans le tableau de bord :
 - **Cloud Code ▸ Modules** montre `ModuleProgression` ;
 - **Remote Config** montre les clés du fichier, par exemple `xp_partie_finie` à 50.
 
+## 5 bis. Ranger la clé du hors-ligne
+
+Le serveur signe un certificat du profil (espèces et niveau), que le jeu garde pour jouer hors ligne sans rien perdre
+(design, section 13). Sans cette clé, tout le reste marche, mais sans certificat.
+
+1. La paire de `development` est déjà tirée (10 décembre, sur le Mac de Florent : la clé privée est dans
+   `~/Dev/_cles/froggy/`, la publique dans `Assets/Froggy/Scripts/Progression/ClesProgression.cs`). Dans un terminal,
+   à la racine du projet :
+
+   ```sh
+   dotnet run --project Tools/services/ClesProgression -- copier development
+   ```
+
+   On doit voir : « copiée dans le presse-papiers (1631 caractères) ». La clé ne s'affiche jamais.
+2. Tableau de bord, menu de gauche : **Environments**, puis `development`, puis l'onglet **Environment Secrets**, puis
+   **Add secret**. Pas la page **Secrets** du menu de gauche (**Add project secret**) : un secret du projet vaudrait
+   aussi pour `production`, qui doit avoir sa propre clé.
+3. Clé : `PROGRESSION_CLE_PRIVEE`. Valeur : coller. Dans la liste des services qui peuvent la lire, cocher **Cloud
+   Code**. Puis **Add**. Le tableau de bord ne remontrera plus la valeur : c'est normal.
+4. Copier autre chose, pour vider le presse-papiers.
+
+On doit voir, après l'étape 6 : plus d'avertissement « Secret PROGRESSION_CLE_PRIVEE absent » dans **Cloud Code ▸
+Logs**. Cloud Code garde un secret en mémoire jusqu'à 5 minutes : une clé ajoutée ou changée peut mettre ce temps à
+servir.
+
+Sur une autre machine (pas de fichier dans `~/Dev/_cles/froggy/`) : tirer une nouvelle paire avec
+`dotnet run --project Tools/services/ClesProgression -- development --remplacer`, commiter `ClesProgression.cs`, et
+remplacer la valeur du secret. Les certificats déjà donnés deviennent caducs ; chaque joueur en reçoit un neuf à sa
+prochaine connexion.
+
 ## 6. Le premier essai, seul
 
 1. Menu **Froggy ▸ Progression ▸ Espèces libres** : la décocher, pour voir les cadenas comme dans un build.
@@ -108,12 +145,12 @@ Cloud Code. Restent à juger par un humain : le rythme ressenti, la lisibilité 
 | La fenêtre Deployment refuse le `.rc` ou le `.ccmr` | Format pas accepté tel quel (pas encore vérifié) | Copier le message d'erreur à l'IA |
 | L'écran de fin reste sur « Hors ligne » après la partie | Le module a planté ou a été refusé | Tableau de bord, **Cloud Code ▸ Logs** ; copier l'erreur à l'IA |
 | Les journaux disent que l'écriture est refusée (« Forbidden ») | Cloud Save refuse au module d'écrire en Protected | C'est la première chose à corriger (`StockageCloudSave`) : copier l'erreur à l'IA |
+| Les journaux disent « Secret PROGRESSION_CLE_PRIVEE absent ou illisible » | Le secret manque, n'est pas dans `development`, ou Cloud Code n'y a pas accès | Étape 5 bis |
 | Le salon en ligne ne marche plus dans l'éditeur | Le relais passe par le même environnement (hypothèse) | Vérifier l'étape 2, puis le dire à l'IA |
 
 ## Plus tard, seulement si c'est validé
 
-- **Le hors-ligne sûr** (design, section 13), s'il est accepté : une clé privée à ranger dans le **Secret Manager**
-  (tableau de bord, au niveau de l'environnement, **Add secret**, accès donné à Cloud Code). L'IA donnera la clé à
-  copier et son nom ; elle ne doit jamais entrer dans le dépôt.
-- **`production`** : mêmes étapes 2 à 5, avec `production` à la place, quand tout marche en `development` et que
-  Florent le décide. Les outils d'essai du menu de debug y sont refusés par le serveur.
+- **`production`** : mêmes étapes 2 à 5 bis, avec `production` à la place, quand tout marche en `development` et que
+  Florent le décide. Sa paire de clés est à tirer d'abord (`dotnet run --project Tools/services/ClesProgression --
+  production`, puis commiter `ClesProgression.cs`) : une clé par environnement, jamais la même. Les outils d'essai du
+  menu de debug y sont refusés par le serveur.

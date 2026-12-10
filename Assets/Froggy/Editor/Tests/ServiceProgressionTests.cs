@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -17,8 +18,8 @@ namespace Froggy.Outils.Tests
         /// <summary>Un stockage en mémoire qui garde du JSON (comme Cloud Save) et compte les écritures.</summary>
         public sealed class FauxStockage : IStockageProgression
         {
-            public string Profil, Partie;
-            public int EcrituresProfil;
+            public string Profil, Partie, Tickets;
+            public int EcrituresProfil, EcrituresTickets;
             public bool Panne;
 
             public Task<Profil> LireProfil()
@@ -40,6 +41,16 @@ namespace Froggy.Outils.Tests
             public Task EcrirePartieOuverte(PartieOuverte p)
             {
                 Partie = p == null ? null : ProgressionJson.Ecrire(p);
+                return Task.CompletedTask;
+            }
+
+            public Task<List<TicketHorsLigne>> LireTickets() =>
+                Task.FromResult(ProgressionJson.Lire<List<TicketHorsLigne>>(Tickets));
+
+            public Task EcrireTickets(List<TicketHorsLigne> t)
+            {
+                EcrituresTickets++;
+                Tickets = ProgressionJson.Ecrire(t);
                 return Task.CompletedTask;
             }
         }

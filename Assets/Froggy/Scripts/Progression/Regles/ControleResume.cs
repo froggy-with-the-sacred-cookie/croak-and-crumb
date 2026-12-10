@@ -20,6 +20,12 @@ namespace Froggy.Progression
             double duree = (utc - ouverte.DebutUtc).TotalSeconds;
             if (duree < v.DureeMinPartieS) return "partie trop courte";
             if (duree > AgeMaxPartieS) return "partie trop ancienne";
+            return RefusChiffres(r, v);
+        }
+
+        /// <summary>Les chiffres du résumé seuls (joueurs, bots, place, score, sacrés) : null s'ils sont plausibles.</summary>
+        public static string RefusChiffres(ResumePartie r, ValeursProgression v)
+        {
             if (r.Joueurs < 2 || r.Joueurs > 4) return "nombre de joueurs impossible";
             if (r.Bots < 0 || r.Bots > r.Joueurs - 1) return "nombre de bots impossible";
             if (r.Place < 1 || r.Place > r.Joueurs) return "place impossible";
