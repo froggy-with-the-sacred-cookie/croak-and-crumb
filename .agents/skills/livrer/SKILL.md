@@ -41,6 +41,9 @@ git switch -c feature/<sujet>      # ou fix/<sujet>, art/<sujet>
 ```
 
 - Une branche par tâche, partie de `develop` à jour.
+- Un essai (ce qui n'est pas encore décidé, ou qui s'appuie sur les modes de jeu et les espèces) part d'`experimental`
+  et y revient : `gh pr create --base experimental --draft`. Pas de relecture obligatoire là-bas ; le passage dans
+  `develop` se fait ensuite par une pull request ordinaire (règles et piège de l'annulation `80e256d` dans `AGENTS.md`).
 - `git status` au départ (garde-fou 2), puis charger le skill du domaine.
 - Prévenir l'équipe avant de toucher une scène ou un prefab partagé.
 
