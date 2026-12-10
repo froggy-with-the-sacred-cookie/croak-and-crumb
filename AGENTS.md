@@ -201,6 +201,14 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   l'approbation), discussions résolues, ni force-push ni suppression, admins compris.
 - On travaille sur une branche partie de `develop` : `feature/<sujet>`, `fix/<sujet>`, `art/<sujet>`, puis une pull
   request vers `develop`. La branche s'efface à la fusion.
+- `experimental` : la branche d'essai, pour ce qui n'est pas encore décidé (depuis le 10 décembre 2026 : les modes de
+  jeu et les espèces). Pull request obligatoire mais sans relecture, ni force-push ni suppression. Un essai part
+  d'`experimental` et y revient (`gh pr create --base experimental`) ; ce qui y fait ses preuves passe dans `develop`
+  par une pull request ordinaire, avec relecture.
+- Les modes et les espèces sont sortis de `develop` par l'annulation `80e256d`. Pour les y remettre, annuler d'abord
+  cette annulation (`git revert 80e256d`) : sinon git les croit déjà là et ne ramène rien. Pour recopier `develop`
+  dans `experimental`, la première fois, fusionner `develop` puis annuler `80e256d` dans la même pull request : sinon
+  les modes et les espèces disparaissent aussi d'`experimental`.
 - Une IA ne commite jamais sur `main` ni sur `develop`, et n'ouvre une pull request que sur demande.
 
 ## Les tâches
