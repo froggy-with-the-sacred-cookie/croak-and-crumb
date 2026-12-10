@@ -127,6 +127,21 @@ namespace Froggy.Outils.Tests
         }
 
         [Test]
+        public void ClesDuJeu_SontPubliques_EtDevelopmentEnAUne()
+        {
+            Assert.IsNotNull(ClesProgression.Pour("development"),
+                "clé de development : dotnet run --project Tools/services/ClesProgression -- development");
+            foreach (var env in new[] { "development", "production" })
+            {
+                var c = ClesProgression.Pour(env);
+                if (c == null) continue;
+                Assert.IsNull(c.D ?? c.P ?? c.Q ?? c.DP ?? c.DQ ?? c.InverseQ, env + " : jamais la partie privée dans le jeu");
+                Assert.AreEqual(256, Convert.FromBase64String(c.Modulus).Length, env + " : RSA 2048");
+            }
+            Assert.IsNull(ClesProgression.Pour("inconnu"));
+        }
+
+        [Test]
         public void Service_SigneAussiLesGainsDeFin()
         {
             var v = ValeursProgression.DepuisRc(System.IO.File.ReadAllText("Assets/Froggy/Services/Progression.rc"));
