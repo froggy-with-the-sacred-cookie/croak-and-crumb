@@ -31,7 +31,8 @@ design (`Docs/Design/PROGRESSION.md`, validé par Florent le 10 décembre 2026),
 
 ## 1. Une fois, avant le premier essai en ligne
 
-À faire par quelqu'un qui a accès au projet Unity Cloud, **avec l'accord de Florent** :
+**Le pas à pas, avec ce qu'on doit voir à chaque étape : `Docs/Services/GUIDE-UNITY-CLOUD.md`.** En résumé, à faire
+par quelqu'un qui a accès au projet Unity Cloud, **avec l'accord de Florent** :
 
 1. Dans le tableau de bord du projet, créer l'environnement **`development`**.
 2. Activer **Cloud Save**, **Cloud Code** et **Remote Config** pour le projet.
