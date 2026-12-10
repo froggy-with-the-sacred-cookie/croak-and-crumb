@@ -161,14 +161,25 @@ namespace Froggy.Equilibrage
             var poids = new List<float>();
             var recharges = new List<float>();
             var rangs = new List<int>();
-            void Objet(int rang, float p) { if (p > 0f) { poids.Add(p); recharges.Add(v.rechargeObjet); rangs.Add(rang); } }
-            Objet(Gel, v.poidsGel);
-            Objet(Croassement, v.poidsCroassement);
-            Objet(Camouflage, v.poidsCamouflage);
+            var enTete = new List<float>();
+            var dernier = new List<float>();
+            void Objet(int rang, float p, float t, float d)
+            {
+                if (p <= 0f) return;
+                poids.Add(p); recharges.Add(v.rechargeObjet); rangs.Add(rang); enTete.Add(t); dernier.Add(d);
+            }
+            Objet(Gel, v.poidsGel, v.gelEnTete, v.gelDernier);
+            Objet(Croassement, v.poidsCroassement, v.croassementEnTete, v.croassementDernier);
+            Objet(Camouflage, v.poidsCamouflage, v.camouflageEnTete, v.camouflageDernier);
             objetDe = rangs.ToArray();
             var boites = new List<Vector3>();
             if (v.objets) foreach (var b in carte.boites) boites.Add(carte.Recaler(b));
             objets = new ReglesObjets(boites, poids, recharges, 1.2f, v.delaiBoite, alea.Next(1, int.MaxValue), v.boitesEnJeu, 10f);
+            // comme PartieObjets : boîtes mystère, coup de pouce selon le retard en cookies portés
+            objets.BoitesMystere = v.boitesMystere;
+            objets.FixerCoupDePouce(enTete, dernier);
+            objets.CoupDePouce = v.coupDePouce;
+            objets.Retard = RetardEnCookies;
 
             meteo = new ReglesMeteo(new List<float> { 1f, 1f }, new List<float> { v.pluieDuree, v.neigeDuree },
                 v.meteoAnnonce, v.meteoPauseMin, v.meteoPauseMax, alea.Next());
@@ -325,6 +336,15 @@ namespace Froggy.Equilibrage
         }
 
         private Agent DeJoueur(int j) => agents[j - 1];
+
+        /// <summary>Le retard en cookies portés d'un joueur (de son équipe en 2v2), comme PartieObjets.Retard (coup de pouce
+        /// des boîtes).</summary>
+        private float RetardEnCookies(int j)
+        {
+            var scores = new List<(int joueur, int cookies)>(agents.Count);
+            foreach (var a in agents) scores.Add((a.j, cookies.Portes(a.j)));
+            return ReglesObjets.RetardDe(j, scores, equipes);
+        }
 
         private bool Entrave(Agent a) => gel.EstGele(a.j) || dash.Assomme(a.j);
 

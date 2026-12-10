@@ -29,6 +29,16 @@ namespace Froggy.Objets
         [Tooltip("Une place se garnit de préférence à plus de cette distance de chaque joueur, en m. PROVISOIRE.")]
         [Min(0f)] public float ecartJoueurs = 10f;
 
+        [Header("Boîte mystère ou objet visible (9 décembre 2026)")]
+        [Tooltip("Décoché (le jeu) : des boîtes mystère, l'objet est tiré au ramassage (Florent, 9 décembre 2026). " +
+                 "Coché : chaque place montre son objet, la version du 8 décembre. Se change aussi dans le menu de debug.")]
+        public bool objetsVisibles;
+
+        [Tooltip("Coup de pouce aux derniers : une boîte mystère donne plus souvent les objets forts à qui est derrière " +
+                 "(poids « en tête » et « dernier » des fiches). Décoché dans le jeu : à essayer pendant le développement, " +
+                 "par le menu de debug.")]
+        public bool coupDePouce;
+
         [Header("Tirage")]
         [Tooltip("Les objets qu'une boîte peut donner. En V1 : gel éclair, super croassement, camouflage caméléon.")]
         public List<FicheObjet> objets = new List<FicheObjet>();

@@ -60,6 +60,14 @@ namespace Froggy.Equilibrage
         public int boitesEnJeu = 5;
         public float delaiBoite = 10f, rechargeObjet = 2f;
         public float poidsGel = 1f, poidsCroassement = 1f, poidsCamouflage = 1f;
+        /// <summary>Boîtes mystère, objet tiré au ramassage (le jeu, 9 décembre 2026). Faux : objets visibles, tirés quand la
+        /// place se garnit (les rapports du 8 décembre ont été faits ainsi).</summary>
+        public bool boitesMystere = true;
+        /// <summary>Coup de pouce aux derniers (à essayer) : le tirage d'une boîte mystère passe des poids « en tête » aux
+        /// poids « dernier » selon le retard en cookies de celui qui la prend. Ceux des fiches par défaut.</summary>
+        public bool coupDePouce = false;
+        public float gelEnTete = 0.5f, gelDernier = 2f, croassementEnTete = 1f, croassementDernier = 1.5f,
+            camouflageEnTete = 2f, camouflageDernier = 0.5f;
         public float gelDuree = 5f, gelVitesse = 16f, gelPortee = 15f, gelRayon = 0.3f;
         public float croassementElan = 0.6f, croassementRayon = 4f, croassementPoussee = 9f;
         public float camouflageDuree = 6f;

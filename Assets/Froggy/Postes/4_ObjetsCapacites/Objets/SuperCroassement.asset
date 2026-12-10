@@ -18,5 +18,7 @@ MonoBehaviour:
   couleur: {r: 1, g: 0.8, b: 0.3, a: 1}
   modele: {fileID: 4326232980031546171, guid: 752bd8b55964d4b8ea200b63bff2cc31, type: 3}
   poids: 1
+  poidsEnTete: 1
+  poidsDernier: 1.5
   duree: 0
   recharge: 2

@@ -144,6 +144,7 @@ namespace Froggy.Outils.Tests
             reglages.objets.Add(a); reglages.objets.Add(b);
             reglages.graine = 6;
             reglages.objetsEnJeu = 2;
+            reglages.objetsVisibles = true;   // la version du 8 décembre ; le jeu a des boîtes mystère (BoitesMystereTests)
             scene = EditorSceneManager.NewPreviewScene();
             var reperes = Ligne(5).Select(p => Repere(p, RepereArene.Sorte.Boite)).ToList();
             var partie = Objet("Partie", Vector3.zero).AddComponent<PartieObjets>();

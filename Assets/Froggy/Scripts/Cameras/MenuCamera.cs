@@ -46,6 +46,7 @@ namespace Froggy.Cameras
         private string[] nomsFroggy;
         [System.NonSerialized] private Vector2 defilement;
         private Froggy.Jardin.VoltigeSakura voltige;
+        private Froggy.Objets.PartieObjets objets;
         private bool rouvert;
         private Keyboard ecoute;
         private bool tape;
@@ -117,6 +118,7 @@ namespace Froggy.Cameras
             if (template == null) template = FindFirstObjectByType<TemplateCameraRig>(FindObjectsInactive.Include);
             if (contour == null) contour = FindFirstObjectByType<Froggy.Jardin.ChoixMuraille>(FindObjectsInactive.Include);
             if (voltige == null) voltige = FindFirstObjectByType<Froggy.Jardin.VoltigeSakura>(FindObjectsInactive.Include);
+            if (objets == null) objets = FindFirstObjectByType<Froggy.Objets.PartieObjets>();
             if (apparence == null)
             {
                 apparence = FindFirstObjectByType<Froggy.Personnages.FroggyApparence>();
@@ -144,7 +146,7 @@ namespace Froggy.Cameras
             // boutons entre la mise en page et le dessin (IMGUI l'exige)
             var gestes = apparence != null ? apparence.Gestes : null;
             int rangees = gestes != null && gestes.Count > 0 ? Mathf.CeilToInt(gestes.Count / 3f) + 2 : 0;
-            float hauteur = 585f +(contour != null ? 160f : 0f) + (voltige != null ? 120f : 0f)
+            float hauteur = 585f +(contour != null ? 160f : 0f) + (voltige != null ? 120f : 0f) + (objets != null ? 110f : 0f)
                             + (apparence != null ? 70f + 22f * nomsFroggy.Length + 26f * rangees : 0f);
             // fenêtre plus basse que le menu (#99) : le cadre s'arrête au bas de l'écran et son contenu défile, à la
             // molette ou à la barre. Menu ouvert, la caméra ne lit plus la molette : pas de zoom en même temps.
@@ -188,6 +190,7 @@ namespace Froggy.Cameras
                 bool boucle = GUILayout.Toggle(voltige.Boucle, " Boucle précalculée de 8 s (ne suit pas le vent)");
                 if (boucle != voltige.Boucle) voltige.Boucle = boucle;
             }
+            if (objets != null) Objets();
             if (apparence != null)
             {
                 GUILayout.Space(12f);
@@ -201,6 +204,27 @@ namespace Froggy.Cameras
             GUILayout.Label("Les réglages changés ici s'oublient à la fin de la partie.");
             GUILayout.EndScrollView();
             GUILayout.EndArea();
+        }
+
+        /// <summary>
+        /// Les boîtes à objets (9 décembre 2026) : boîtes mystère (le jeu) ou objets visibles (8 décembre), et le coup de
+        /// pouce aux derniers, à essayer pendant le développement. En ligne, seul l'hôte décide : ailleurs, rien à changer.
+        /// </summary>
+        private void Objets()
+        {
+            GUILayout.Space(12f);
+            GUILayout.Label("Boîtes à objets");
+            if (objets.Miroir)
+            {
+                GUILayout.Label("En ligne, l'hôte tire les objets : à changer dans son menu.");
+                return;
+            }
+            bool mystere = GUILayout.Toggle(objets.BoitesMystere, " Boîtes mystère (décoché : objets visibles, 8 décembre)");
+            if (mystere != objets.BoitesMystere) objets.BoitesMystere = mystere;
+            bool pouce = GUILayout.Toggle(objets.CoupDePouce, " Coup de pouce : les derniers reçoivent plus d'objets forts");
+            if (pouce != objets.CoupDePouce) objets.CoupDePouce = pouce;
+            if (objets.CoupDePouce && !objets.BoitesMystere)
+                GUILayout.Label("Le coup de pouce n'agit que sur les boîtes mystère.");
         }
 
         /// <summary>Les gestes du Froggy affiché (torgnole, croassement, nage…), un bouton chacun, sous son nom.</summary>

@@ -900,7 +900,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Froggy.Objets.PartieObjets
   reglages: {fileID: 11400000, guid: 8b2dba9c158246aeab26d4eda49e0548, type: 2}
-  visuel: {fileID: 0}
+  visuel: {fileID: 7727204173346161574, guid: b994bf212db5a46138a75de7f13870e5, type: 3}
   affichageProvisoire: 1
 --- !u!4 &1463168937
 Transform:

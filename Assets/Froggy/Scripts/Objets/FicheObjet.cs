@@ -32,6 +32,14 @@ namespace Froggy.Objets
         [Tooltip("Sa part dans le tirage d'une boîte mystère : 2 sort deux fois plus souvent que 1. 0 : ne sort jamais. PROVISOIRE.")]
         [Min(0f)] public float poids = 1f;
 
+        [Tooltip("Coup de pouce (à essayer, menu de debug) : sa part dans une boîte mystère prise par le joueur en tête. " +
+                 "PROPOSITION : plus d'objets de défense pour qui mène (Notion, « Feature/Idée »).")]
+        [Min(0f)] public float poidsEnTete = 1f;
+
+        [Tooltip("Coup de pouce (à essayer, menu de debug) : sa part dans une boîte mystère prise par le dernier ; entre " +
+                 "les deux, selon son retard. PROPOSITION : plus d'objets forts pour qui est derrière.")]
+        [Min(0f)] public float poidsDernier = 1f;
+
         [Header("Utilisation")]
         [Tooltip("Durée de l'effet, en s. 0 : effet instantané. Lue par l'effet de l'objet, pas par le système. PROVISOIRE.")]
         [Min(0f)] public float duree;
