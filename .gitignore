@@ -117,6 +117,12 @@ InitTestScene*.unity*
 /Captures/
 # Originaux des GLB Meshy remplacés par Tools/meshy/unpack_glb.py
 /Tools/meshy/glb_original/
+# Compilations du module Cloud Code de la progression (dotnet build / publish)
+/Tools/services/**/bin/
+/Tools/services/**/obj/
+# … mais son projet et sa solution sont à nous (le .ccmr pointe sur le .sln), pas générés par Unity
+!/Tools/services/**/*.csproj
+!/Tools/services/**/*.sln
 # Python
 __pycache__/
 
