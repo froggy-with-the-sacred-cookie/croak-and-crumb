@@ -127,6 +127,7 @@ namespace Froggy.Interface
             horsLigne.rectTransform.sizeDelta = niveauConnu ? new Vector2(480f, 50f) : new Vector2(Largeur - 60f, 50f);
             horsLigne.fontSize = niveauConnu ? 22 : 28;
             horsLigne.text = enLigne ? ""
+                : !ProfilJoueur.Repondu ? ContenuProgression.Connexion
                 : ProfilJoueur.Memoire.Tickets.Count > 0 ? ContenuProgression.HorsLigneEnAttente : ContenuProgression.HorsLigneAccueil;
             if (!niveauConnu) return;
 

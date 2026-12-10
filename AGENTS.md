@@ -141,7 +141,8 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   HUD de partie. Le style suit les maquettes de Julien (page Notion P6-03, copies dans `Captures/menus/julien/`) :
   `FabriqueMenu` (double bordure, titres à traits verts, curseurs à nénuphar), accueil en variante A (boutons à gauche,
   peinture de la carte à droite), et `EcranChargement` entre le menu et la partie (peinture de la carte, astuce de
-  `ContenuChargement`, barre ; il s'efface au compte à rebours). Les peintures des cartes vont dans
+  `ContenuChargement`, barre ; il s'efface au compte à rebours). Au lancement du jeu, il couvre aussi l'accueil jusqu'à
+  la première réponse de la progression, 15 s au plus (`EcranChargement.Attendre`). Les peintures des cartes vont dans
   `Interface/Resources/Cartes/`. Comparer avec les versions d'avant : menu **Froggy ▸ Menus**.
 - Commandes (P6-05, `Scripts/Interface/Commandes.cs`) : **toute touche du jeu est une action de la carte « Player »
   d'`InputSystem_Actions`**, avec une liaison clavier et une manette ; le joueur la change dans Paramètres ▸ Commandes.

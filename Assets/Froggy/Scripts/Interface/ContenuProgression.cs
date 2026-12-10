@@ -15,6 +15,8 @@ namespace Froggy.Interface
     public static class ContenuProgression
     {
         public const string HorsLigneAccueil = "Hors ligne : les parties ne rapportent rien";
+        /// <summary>Le serveur n'a pas encore répondu depuis le lancement (démarrage à froid : jusqu'à 15 s).</summary>
+        public const string Connexion = "Connexion aux serveurs…";
         public const string HorsLigneFin = "Hors ligne : cette partie ne rapporte rien";
         /// <summary>Hors ligne avec des tickets (PROGRESSION.md, section 13).</summary>
         public const string HorsLigneEnAttente = "Hors ligne : ton XP comptera à la reconnexion";

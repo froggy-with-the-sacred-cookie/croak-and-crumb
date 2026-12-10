@@ -99,7 +99,13 @@ tard. Le joueur retrouve toujours sa progression, sans limite de durée (décid�
  Niveau 4  [██████░░░░] 320 / 600 XP        (cookie) 545        [ Quêtes (3) ]
 ```
 
-- Hors ligne, l'en-tête dit « Hors ligne : les parties ne rapportent rien », au lieu du niveau et des cookies.
+- Au lancement du jeu, l'écran de chargement couvre l'accueil jusqu'à la première réponse du serveur, 15 s au plus
+  (la limite d'une fonction Cloud Code ; idée de Florent, 10 décembre). Tant qu'elle n'est pas arrivée, l'en-tête dit
+  « Connexion aux serveurs… ». Raison : un module sans appel depuis 15 minutes redémarre à froid, et le premier
+  lancement a montré un accueil « prêt » dont le niveau n'arrivait que 20 s plus tard.
+- Hors ligne (le serveur n'a pas répondu), l'en-tête dit « Hors ligne : les parties ne rapportent rien », au lieu du
+  niveau et des cookies ; avec un certificat (section 13), il montre le niveau et dit que l'XP comptera à la
+  reconnexion.
 - Le nombre entre parenthèses compte les quêtes en cours.
 - Style : `FabriqueMenu`, à faire valider par Julien.
 

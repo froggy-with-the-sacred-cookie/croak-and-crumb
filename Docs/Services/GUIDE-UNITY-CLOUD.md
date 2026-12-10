@@ -111,8 +111,9 @@ prochaine connexion.
 ## 6. Le premier essai, seul
 
 1. Menu **Froggy ▸ Progression ▸ Espèces libres** : la décocher, pour voir les cadenas comme dans un build.
-2. **Play**. Le jeu démarre au menu. L'en-tête de l'accueil doit montrer `Niveau 1`, la barre, `0 / 300 XP` et les
-   cookies. S'il dit « Hors ligne », voir « Si ça coince ».
+2. **Play**. Le jeu démarre sur l'écran de chargement, puis l'accueil. Son en-tête doit montrer `Niveau 1`, la barre,
+   `0 / 300 XP` et les cookies. Le premier lancement après 15 minutes sans appel peut rester plusieurs secondes sur
+   l'écran de chargement : c'est le démarrage à froid du module, normal. S'il dit « Hors ligne », voir « Si ça coince ».
 3. **Solo**, puis jouer la partie jusqu'au bout. L'écran de fin doit dire « Calcul des gains… », puis montrer les gains,
    et la barre d'XP doit monter.
 4. Retour au menu : l'en-tête doit avoir pris l'XP de la partie.
@@ -142,7 +143,8 @@ Cloud Code. Restent à juger par un humain : le rythme ressenti, la lisibilité 
 |---|---|---|
 | L'accueil dit « Hors ligne » | Pas de connexion, ou l'environnement `development` manque, ou il est mal écrit | Étape 2 ; lire la console Unity (les lignes `[Progression]` ou `[Services]`) |
 | Le déploiement échoue à la compilation | Le chemin .NET n'est pas réglé | Étape 4.1, puis la commande de l'étape 5.1 |
-| La fenêtre Deployment refuse le `.rc` ou le `.ccmr` | Format pas accepté tel quel (pas encore vérifié) | Copier le message d'erreur à l'IA |
+| Le module ne se déploie pas : « Could not find a Publish Profile » | Le `.pubxml` du module manque, ou il y en a plusieurs (le `.rc` et le `.ccmr` passent tels quels, vu le 10 décembre) | `Tools/services/ModuleProgression/ModuleProgression/Properties/PublishProfiles/FolderProfile.pubxml` doit exister, seul |
+| Le lancement reste longtemps (jusqu'à 15 s) sur l'écran de chargement | Démarrage à froid : le module n'a reçu aucun appel depuis 15 minutes | Rien : le lancement suivant prend environ 1 s. Au-delà de 15 s, l'accueil s'affiche et l'en-tête dit « Connexion aux serveurs… » |
 | L'écran de fin reste sur « Hors ligne » après la partie | Le module a planté ou a été refusé | Tableau de bord, **Cloud Code ▸ Logs** ; copier l'erreur à l'IA |
 | Les journaux disent que l'écriture est refusée (« Forbidden ») | Cloud Save refuse au module d'écrire en Protected | C'est la première chose à corriger (`StockageCloudSave`) : copier l'erreur à l'IA |
 | Les journaux disent « Secret PROGRESSION_CLE_PRIVEE absent ou illisible » | Le secret manque, n'est pas dans `development`, ou Cloud Code n'y a pas accès | Étape 5 bis |

@@ -41,6 +41,17 @@ namespace Froggy.Interface
             return Actuel;
         }
 
+        /// <summary>
+        /// Au lancement du jeu : couvre l'accueil jusqu'à ce que pret() réponde vrai (la progression a répondu), au plus
+        /// limite secondes. Sans lui, l'accueil semblait prêt alors que le niveau arrivait 20 s plus tard (10/12/2026).
+        /// </summary>
+        public static void Attendre(System.Func<bool> pret, float limite)
+        {
+            EcranChargement e = Montrer();
+            e.pret = pret;
+            e.limite = limite;
+        }
+
         /// <summary>Charge une scène (solo) derrière l'écran de chargement.</summary>
         public static void Charger(string scene, string nomCarte = NomJardin, string image = CarteJardin)
         {
@@ -62,6 +73,8 @@ namespace Froggy.Interface
         private RectTransform plein, lotus, onde;
         private Text titre, astuce;
         private AsyncOperation operation;
+        private System.Func<bool> pret;   // null : on attend le début de la partie
+        private float limite = Limite;
         private float debut, progression;
         private bool enCours;
 
@@ -79,6 +92,8 @@ namespace Froggy.Interface
             peinture.enabled = s != null;
             if (!enCours) { progression = 0f; debut = Time.unscaledTime; }
             operation = null;
+            pret = null;
+            limite = Limite;
             enCours = true;
             groupe.alpha = 1f;
             groupe.blocksRaycasts = true;
@@ -105,7 +120,7 @@ namespace Froggy.Interface
             float t = Time.unscaledTime - debut;
             // la scène compte pour 80 % ; le reste, c'est le décor et la partie qui s'assemblent
             float cible = operation != null ? .8f * Mathf.Clamp01(operation.progress / .9f) : Mathf.Min(.85f, t / 6f);
-            bool prete = PartiePrete();
+            bool prete = pret != null ? pret() : PartiePrete();
             if (prete) cible = 1f;
             progression = Mathf.MoveTowards(progression, Mathf.Max(progression, cible), Time.unscaledDeltaTime * 1.5f);
             plein.anchorMax = new Vector2(Mathf.Max(.02f, progression), 1f);
@@ -117,7 +132,7 @@ namespace Froggy.Interface
             onde.localScale = Vector3.one * (.7f + .6f * o);
             onde.GetComponent<Image>().color = new Color(1f, 1f, 1f, .8f * (1f - o));
 
-            if ((prete && progression >= .999f && t >= DureeMin) || t > Limite) enCours = false;
+            if ((prete && progression >= .999f && t >= DureeMin) || t > limite) enCours = false;
         }
 
         // la partie a commencé : son déroulement a passé l'attente (compte à rebours, ou en jeu)
