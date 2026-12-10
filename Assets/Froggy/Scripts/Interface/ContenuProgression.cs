@@ -22,6 +22,10 @@ namespace Froggy.Interface
         // entre deux gains d'une même rangée de l'écran de fin
         private const string Ecart = "   ";
 
+        /// <summary>Un déblocage que le réseau n'a pas laissé partir : rien n'est perdu, il se refera.</summary>
+        public static string DeblocageSansReseau(string nom) =>
+            $"Pas de réseau : {nom} n'est pas débloquée, tes cookies sont intacts. Réessaie une fois connecté.";
+
         public static string Barre(int xpDansNiveau, int palier) => $"{xpDansNiveau} / {palier} XP";
 
         public static string Niveau(int niveau) => $"Niveau {niveau}";

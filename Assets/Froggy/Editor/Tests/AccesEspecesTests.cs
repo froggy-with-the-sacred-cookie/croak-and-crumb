@@ -30,6 +30,7 @@ namespace Froggy.Outils.Tests
         {
             if (parent != null) Object.DestroyImmediate(parent);
             EcranEspeces.Acces = accesAvant;
+            EcranEspeces.Debloquer = ClientProgression.DebloquerEspece;
             VersionProgression.EspecesLibresSession = false;
             ProfilJoueur.Recevoir(null);
             ChoixEspece.Locale = choixAvant;
@@ -133,6 +134,24 @@ namespace Froggy.Outils.Tests
             StringAssert.Contains("Dendrobate", ecran.TexteConfirmation);
 
             Assert.IsTrue(ecran.Retour(), "Échap ou B ferme la confirmation");
+            Assert.IsFalse(ecran.ConfirmationOuverte);
+            Assert.AreEqual(Espece.Froggy, ChoixEspece.Locale);
+        }
+
+        [Test]
+        public void EcranEspeces_DeblocageSansReseau_MessagePropreEtProfilGarde()
+        {
+            EcranEspeces.Acces = e => e == Espece.Froggy;
+            EcranEspeces.Debloquer = espece => System.Threading.Tasks.Task.FromResult<ReponseProfil>(null);
+            var connu = new ReponseProfil { Profil = new Profil { Cookies = 2500 }, PrixEspece = 2000 };
+            ProfilJoueur.Recevoir(connu);
+            var ecran = Ecran();
+
+            ecran.Choisir(Espece.Dendrobate);
+            ecran.Confirmer().Wait();
+
+            Assert.AreEqual(ContenuProgression.DeblocageSansReseau("Dendrobate"), ecran.TexteMessage);
+            Assert.AreSame(connu, ProfilJoueur.Actuel, "un appel raté ne fait pas passer tout le menu hors ligne");
             Assert.IsFalse(ecran.ConfirmationOuverte);
             Assert.AreEqual(Espece.Froggy, ChoixEspece.Locale);
         }

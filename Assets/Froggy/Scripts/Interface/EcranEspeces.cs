@@ -36,6 +36,9 @@ namespace Froggy.Interface
         /// <summary>Ce que le joueur peut choisir (un test le remplace) : AccesEspeces.Possede.</summary>
         public static System.Func<Espece, bool> Acces = AccesEspeces.Possede;
 
+        /// <summary>L'appel au serveur qui débloque une espèce (un test le remplace) : ClientProgression.DebloquerEspece.</summary>
+        public static System.Func<string, System.Threading.Tasks.Task<ReponseProfil>> Debloquer = ClientProgression.DebloquerEspece;
+
         private static readonly Color FondCarte = FabriqueMenu.NuitProfonde;
         private static readonly Color FondCarteChoisie = new Color32(34, 86, 112, 250);
 
@@ -95,7 +98,8 @@ namespace Froggy.Interface
 
             // la progression : les cookies du joueur, et ce que dit le serveur (refus, déblocage réussi)
             solde = f.Texte("", panneau, 28, FabriqueMenu.Ivoire, TextAnchor.MiddleRight, new Vector2(560f, 380f), new Vector2(500f, 44f));
-            message = f.Texte("", panneau, 26, FabriqueMenu.Corail, TextAnchor.MiddleCenter, new Vector2(0f, -318f), new Vector2(560f, 40f));
+            // deux lignes au plus, entre « Retour » et « Jouer »
+            message = f.Texte("", panneau, 24, FabriqueMenu.Corail, TextAnchor.MiddleCenter, new Vector2(0f, -322f), new Vector2(600f, 64f));
             ConstruireConfirmation(f);
         }
 
@@ -113,7 +117,7 @@ namespace Froggy.Interface
                 FabriqueMenu.Nuit, FabriqueMenu.Turquoise);
             texteConfirmation = f.Texte("", boite, 32, FabriqueMenu.Ivoire, TextAnchor.MiddleCenter, new Vector2(0f, 60f), new Vector2(880f, 120f));
             annuler = f.Pilule("Annuler", boite, new Vector2(-210f, -90f), new Vector2(320f, 80f), Fermer);
-            confirmer = f.Pilule("Débloquer", boite, new Vector2(210f, -90f), new Vector2(320f, 80f), Confirmer);
+            confirmer = f.Pilule("Débloquer", boite, new Vector2(210f, -90f), new Vector2(320f, 80f), () => _ = Confirmer());
             annuler.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = confirmer };
             confirmer.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = annuler };
             voile.SetActive(false);
@@ -277,19 +281,25 @@ namespace Froggy.Interface
             if (EventSystem.current != null) cartes[(int)aDebloquer].Bouton.Select();
         }
 
-        private async void Confirmer()
+        /// <summary>« Débloquer » dans la confirmation : le serveur décide. Sans réponse, le profil connu reste.</summary>
+        public async System.Threading.Tasks.Task Confirmer()
         {
             if (enCours) return;
             enCours = true;
             FabriqueMenu.Activer(confirmer, false);
             Espece espece = aDebloquer;
-            ReponseProfil r = await ClientProgression.DebloquerEspece(espece.ToString());
+            ReponseProfil r = await Debloquer(espece.ToString());
             enCours = false;
             if (this == null) return;   // l'écran est parti pendant l'attente
             Fermer();
+            // un appel raté ne fait pas passer tout le menu hors ligne : le profil connu reste
+            if (r == null)
+            {
+                message.text = ContenuProgression.DeblocageSansReseau(ContenuEspeces.De(espece).Nom);
+                return;
+            }
             ProfilJoueur.Recevoir(r);
-            if (r == null) message.text = ContenuProgression.HorsLigneAccueil;
-            else if (!string.IsNullOrEmpty(r.Erreur)) message.text = r.Erreur;
+            if (!string.IsNullOrEmpty(r.Erreur)) message.text = r.Erreur;
             else
             {
                 Choisir(espece);

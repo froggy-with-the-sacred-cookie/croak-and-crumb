@@ -43,8 +43,19 @@ namespace Froggy.Outils.Tests
             // Nunito (police du menu et du HUD) n'a ni « ✔ », ni « → », ni les lettres en exposant « ʳᵉ » : ils ne
             // s'afficheraient pas (EcranSolo dessine sa coche pour la même raison)
             string tout = string.Join("|", ContenuProgression.LignesGains(Premier()))
-                          + ContenuProgression.Calcul + ContenuProgression.HorsLigneFin + ContenuProgression.HorsLigneAccueil;
+                          + ContenuProgression.Calcul + ContenuProgression.HorsLigneFin + ContenuProgression.HorsLigneAccueil
+                          + ContenuProgression.DeblocageSansReseau("Ouaouaron");
             foreach (char c in "✔✓→ʳᵉ") StringAssert.DoesNotContain(c.ToString(), tout);
+        }
+
+        [Test]
+        public void DeblocageSansReseau_NommeLEspeceEtRassureSurLesCookies()
+        {
+            string t = ContenuProgression.DeblocageSansReseau("Ouaouaron");
+            StringAssert.Contains("Ouaouaron", t);
+            StringAssert.Contains("réseau", t);
+            StringAssert.Contains("cookies", t);
+            Assert.AreNotEqual(ContenuProgression.HorsLigneAccueil, t);
         }
 
         [Test]
