@@ -12,6 +12,15 @@ namespace Froggy.Interface
         /// <summary>Largeur de la minimap, en pixels pour un écran de 1080 de haut (la hauteur suit les proportions de l'arène).</summary>
         public const float Largeur = 280f;
 
+        /// <summary>
+        /// Combien de secondes la minimap attend le sol de l'arène avant de se rabattre sur les repères (11/12/2026 : prise
+        /// trop tôt, avant le jardin chargé en différé, elle restait vide et ses jetons collés aux bords).
+        /// </summary>
+        public const float AttenteSol = 6f;
+
+        /// <summary>Vrai si, sans sol trouvé depuis ce temps (secondes), la minimap se contente des repères.</summary>
+        public static bool SeRabattre(float attendu) => attendu >= AttenteSol;
+
         /// <summary>La hauteur ne dépasse pas ça, pour une arène plus haute que large.</summary>
         public const float HauteurMax = 280f;
 

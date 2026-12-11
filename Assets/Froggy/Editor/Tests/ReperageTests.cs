@@ -138,6 +138,8 @@ namespace Froggy.Outils.Tests
             Assert.That(taille.y / taille.x, Is.EqualTo(56f / 76f).Within(1e-4f), "aux proportions de l'arène");
             Assert.That(ReglesMinimap.AngleRegard(0f), Is.EqualTo(90f), "caméra vers +Z : la pointe monte");
             Assert.That(ReglesMinimap.AngleRegard(90f), Is.EqualTo(0f), "caméra vers +X : la pointe va à droite");
+            Assert.IsFalse(ReglesMinimap.SeRabattre(1f), "le jardin arrive en différé : on attend son sol");
+            Assert.IsTrue(ReglesMinimap.SeRabattre(ReglesMinimap.AttenteSol), "une arène sans sol reconnu : les repères");
         }
 
         [Test]
