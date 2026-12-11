@@ -13,7 +13,37 @@ devienne trop forte**. Référence : l'aspiration de Mario Kart (rester derrièr
 Aujourd'hui, seuls la pluie (×1,2), la neige (×0,8) et le gel changent la vitesse. Le ralentissement par cookie porté
 existe (`ReglagesCookies.ralentissementParCookie`) mais vaut 0.
 
-### Les trois pistes (aucune choisie ; recommandée : A)
+### Choix de Florent (11/12/2026)
+
+- [x] **Retenue : la pile pèse sur le dash.** Plus une Froggy porte de cookies, plus son dash met de temps à se
+  recharger (par exemple 3 s à vide, 4,5 s avec 5 cookies). La course ne change pas ; en pourcentage de la recharge
+  de chacune, donc neutre pour les espèces.
+- [x] **Retenue : l'élan.** On accélère en courant sans s'arrêter (jusqu'à +15 % en 2 s environ), on le perd en
+  s'arrêtant, en faisant demi-tour ou en étant touchée. Au sol seulement : les sauts ne s'allongent pas.
+- [ ] **En attente : une torgnole qui avance** (petit bond de 1 à 1,5 m dans le coup). À voir si l'animation suit.
+- **Écartée : le poids des cookies sur la vitesse** (piste B ci-dessous) : Florent craint qu'elle pénalise trop.
+- **Jamais : la langue.** Florent ne veut pas de cette animation en 3D, ni comme geste de base ni comme objet.
+- L'aspiration (A) n'est plus la piste principale : dans une arène, celle qui fuit tourne sans cesse et sort du
+  sillage. Elle reste mesurable au simulateur.
+
+Ordre : mesurer au simulateur, montrer le tableau, puis brancher en jeu avec une bascule vers l'ancienne version.
+
+**Fait le 11/12/2026 (non commité)** : mesuré au simulateur (série « course », `Docs/Equilibrage/EQUILIBRAGE.md`), puis
+branché en jeu : élan +15 % en 2 s, pile +20 % de recharge par cookie (au plus ×2), stick à pleine vitesse au-delà de
+0,3 ; bascule **Froggy ▸ Course ▸ Course d'avant** ; 842 tests verts. Reste :
+
+- [ ] **Jouer avec**, à la manette et au clavier, à plusieurs : l'élan se sent-il ? la recharge plus longue se lit-elle
+  sur la jauge du dash ? Rien n'a encore été vu en Play.
+- [x] **Un vrai effet pour l'élan** (11/12/2026, non commité) : traits de vitesse façon BD autour du corps (six couloirs,
+  jamais deux fois le même de suite) et poussière aux pieds quand l'élan dépasse la moitié (`VueElan`). Les deux traits
+  provisoires reviennent par **Froggy ▸ Course ▸ Traits d'élan provisoires**. Vu sur une capture (scène d'aperçu,
+  `Captures/course/`), **pas encore en Play** : à juger en jeu.
+- [ ] **Un son pour l'élan** (un souffle qui monte quand il est plein ?) : pas fait.
+- [x] **L'élan des autres en ligne** (11/12/2026, non commité) : le propriétaire envoie sa part (`FroggyReseau`), les
+  autres dessinent ses traits. **Pas encore testé à deux fenêtres.**
+- [ ] **Dire sur l'écran du dash pourquoi il recharge plus lentement** (la pile), si ça ne se comprend pas en jouant.
+
+### Les trois premières pistes (11/12/2026, avant le choix)
 
 - [ ] **A. L'aspiration.** Rester derrière une rivale (à moins de 6 m environ, dans la même direction) charge en
   1 s environ, puis on va 15 % plus vite tant qu'on reste dans son sillage. Chiffres PROVISOIRES. Ce qui la rend
@@ -41,7 +71,7 @@ existe (`ReglagesCookies.ralentissementParCookie`) mais vaut 0.
 
 ### Petit correctif « toujours courir »
 
-- [ ] Pleine vitesse dès que le stick dépasse un petit seuil : aujourd'hui, un stick à moitié penché avance à
+- [x] Pleine vitesse dès que le stick dépasse un petit seuil (fait le 11/12/2026, seuil 0,3) : aujourd'hui, un stick à moitié penché avance à
   mi-vitesse alors que l'animation court à fond (les pieds glissent). Le recul reste plus lent (65 %).
 
 ### Autres pistes de vitesse déjà dans Notion (page « Feature/Idée », non décidées)
@@ -113,3 +143,55 @@ meilleur ». Les idées sont rangées de la plus forte à la plus légère.
 - [ ] **La reprise de la course** à 0,45 s du geste est une proposition, à juger en jeu.
 
 Le détail et les mesures sont dans `Docs/Recherches/torgnole-impact-2026-12-11.md`.
+
+## 4. Mieux voir les rivales
+
+**Le problème** (Florent, 11/12/2026) : on a du mal à voir les autres joueurs. Hypothèse, à vérifier sur une capture
+en niveaux de gris : des grenouilles vertes dans un jardin vert, avec la caméra fixe. Aujourd'hui, l'étiquette au-dessus
+de la tête n'apparaît qu'à l'écran et à moins de 30 m (`VueHud.MontrerReperes`), et le contour des modèles est noir.
+
+Les pistes proposées (rien de décidé). Chacune aurait sa bascule pour comparer en jeu :
+
+- [ ] **Contour à la couleur du joueur** au lieu du noir, peut-être avec un léger liseré de lumière de la même couleur.
+  Le moins coûteux. Écartés : le glow blanc (délavé par le bloom, ne dit pas qui est qui) et le contour blanc (se perd
+  sur le ciel et l'eau claire).
+- [ ] **Anneau au sol** sous chaque Froggy, à la couleur du joueur, rond ou en losange selon l'équipe (jamais la couleur
+  seule). Il montre aussi où on va atterrir.
+- [ ] **Un accessoire à la couleur du joueur** : bandeau *hachimaki* ou fanion dans le dos (*sashimono*). Lisible de
+  loin, dans le thème, et une porte vers les cosmétiques. Demande de la modélisation Blender.
+- [ ] **Silhouette à travers le décor** derrière un buisson ou un mur, jamais pour une Froggy camouflée.
+- [ ] **Flèches au bord de l'écran** pour les joueurs hors champ (peut-être seulement les porteurs de cookies), et des
+  étiquettes au-delà de 30 m.
+
+**Choix de Florent (11/12/2026)** : le contour à la couleur du joueur, la silhouette à travers le décor, et les flèches
+au bord de l'écran avec des étiquettes plus lointaines. L'anneau au sol et l'accessoire ne sont pas retenus pour
+l'instant.
+
+**Fait le 11/12/2026 (non commité)** : `ReperageJoueurs` (s'installe seul) pose sur chaque autre Froggy un double de son
+contour avec deux shaders, `Froggy/ContourJoueur` (couleur du joueur, ≈ 2,8 px en 1080p à toute distance) et
+`Froggy/SilhouetteJoueur` (hachures à sa couleur, seulement derrière un obstacle d'au moins 35 cm). Rien sur une
+camouflée. Au HUD : étiquettes jusqu'à 90 m (plus petites au loin), flèche numérotée au bord pour une Froggy hors champ,
+et plus d'étiquette sur une rivale camouflée (elle la trahissait). Chaque partie se coupe dans **Froggy ▸ Repérage des
+joueurs**. 855 tests verts ; vu en Play contre 3 bots, captures avant / après dans `Captures/reperage/`. Reste :
+
+- [x] **Deuxième version** (11/12/2026, Florent : « pas hyper visible encore », capture d'une rivale 3 derrière un
+  arbre) : contour de 2,8 à 4,5 px et cerné d'encre comme les jetons du HUD ; silhouette au bord plein et cernée
+  d'encre, intérieur éclairci et plus opaque ; flèches au bord plus grandes (jeton de 52 px au lieu de 36).
+  Captures `Captures/reperage/v2_*`.
+- [ ] **Juger en jeu** : la largeur du contour (un seul chiffre, `ReglesReperage.LargeurContour`), la silhouette qui
+  peut aussi passer sur sa propre Froggy quand une rivale est juste derrière, les flèches quand plusieurs rivales sont
+  du même côté (elles peuvent se chevaucher).
+- [ ] **Le joueur 3 est vert-bleu** (palette pour daltoniens) : son contour ressort moins sur l'herbe. À regarder.
+- [ ] **Test à deux fenêtres** : la couleur vient du salon, pas vérifié en ligne.
+
+## 5. Revoir le moment fort de la partie
+
+**L'envie** (Florent, 11/12/2026) : à la fin de la partie, pouvoir revoir le moment fort de la game.
+
+- [ ] **Décider ce qu'est un « moment fort »**. Pistes : le cookie sacré pris au gobelin ou volé, une torgnole qui fait
+  tomber une grosse pile, le changement de tête dans la dernière minute, le cookie qui donne la victoire.
+- [ ] **Enregistrer les dernières secondes** de toutes les Froggy (positions, gestes, cookies, effets) pendant la
+  partie, puis rejouer le passage choisi avec une caméra de ralenti avant l'écran de fin.
+- [ ] **En ligne** : chaque machine enregistre ce qu'elle voit déjà. L'hôte ne choisit que le moment et l'envoie à tous,
+  pour que tout le monde revoie le même passage.
+- [ ] **Pouvoir le passer** (touche ou bouton) : il ne doit pas retarder « Rejouer ».
