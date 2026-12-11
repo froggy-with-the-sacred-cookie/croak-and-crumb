@@ -124,6 +124,65 @@ namespace Froggy.Outils.Tests
             }
         }
 
+        [Test]
+        public void LaMinimapPoseLeNordEnHautEtBorneAuBord()
+        {
+            var emprise = new Rect(-38f, -28f, 76f, 56f);   // l'arène du jardin
+            Assert.That(ReglesMinimap.VersCarte(new Vector3(-38f, 5f, -28f), emprise), Is.EqualTo(Vector2.zero));
+            Assert.That(ReglesMinimap.VersCarte(new Vector3(0f, 0f, 0f), emprise), Is.EqualTo(new Vector2(.5f, .5f)));
+            Assert.That(ReglesMinimap.VersCarte(new Vector3(0f, 0f, 28f), emprise).y, Is.EqualTo(1f), "+Z en haut");
+            Assert.That(ReglesMinimap.VersCarte(new Vector3(500f, -40f, 0f), emprise), Is.EqualTo(new Vector2(1f, .5f)),
+                "une Froggy qui tombe hors de l'arène reste au bord");
+            Vector2 taille = ReglesMinimap.Taille(emprise);
+            Assert.That(taille.x, Is.EqualTo(ReglesMinimap.Largeur));
+            Assert.That(taille.y / taille.x, Is.EqualTo(56f / 76f).Within(1e-4f), "aux proportions de l'arène");
+            Assert.That(ReglesMinimap.AngleRegard(0f), Is.EqualTo(90f), "caméra vers +Z : la pointe monte");
+            Assert.That(ReglesMinimap.AngleRegard(90f), Is.EqualTo(0f), "caméra vers +X : la pointe va à droite");
+        }
+
+        [Test]
+        public void LaMinimapMontreLesJoueursEtLesCookiesPasUneRivaleCamouflee()
+        {
+            var parent = new GameObject("HUD de test");
+            try
+            {
+                var vue = VueHud.Creer(parent.transform);
+                vue.FixerEmpriseMinimap(new Rect(-38f, -28f, 76f, 56f));
+                var e = new EtatHud { PartieConnue = true, Phase = Phase.EnJeu, Reste = 100f, Local = 1 };
+                var d = new DonneesVueHud { SacreVisible = true, SacreIci = new Vector3(10f, 0f, 5f) };
+                d.Froggy.Add(new FroggyHud { Joueur = 1, Couleur = Color.yellow, Tete = new Vector3(0f, 1f, 0f) });
+                d.Froggy.Add(new FroggyHud { Joueur = 2, Couleur = Color.cyan, Tete = new Vector3(20f, 1f, 10f) });
+                d.Froggy.Add(new FroggyHud { Joueur = 3, Couleur = Color.green, Tete = new Vector3(-20f, 1f, 0f), Cache = true });
+                d.CookiesAuSol.Add(new Vector3(1f, 0f, 1f));
+                d.CookiesAuSol.Add(new Vector3(-5f, 0f, 12f));
+                d.CookiesAuSol.Add(new Vector3(30f, 0f, -20f));
+                vue.Montrer(e, d);
+
+                Assert.IsTrue(vue.MinimapVisible);
+                Assert.That(vue.MinimapJoueurs, Is.EqualTo(2), "la camouflée n'y est pas");
+                Assert.That(vue.MinimapCookies, Is.EqualTo(3));
+                Assert.IsTrue(vue.MinimapSacre);
+                Assert.That(vue.FlechesVisibles, Is.EqualTo(0), "plus de flèches au bord : la minimap les remplace");
+
+                d.CookiesAuSol.RemoveAt(0);
+                vue.Montrer(e, d);
+                Assert.That(vue.MinimapCookies, Is.EqualTo(2), "un cookie ramassé quitte la carte");
+
+                VersionReperage.Imposee = true;   // tout comme avant
+                vue.Montrer(e, d);
+                Assert.IsFalse(vue.MinimapVisible, "Froggy ▸ Repérage des joueurs ▸ Sans minimap");
+
+                VersionReperage.Imposee = false;
+                e.Phase = Phase.Finie;
+                vue.Montrer(e, d);
+                Assert.IsFalse(vue.MinimapVisible, "rien sur l'écran de fin");
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+            }
+        }
+
         // une Froggy minimale : son numéro de partie, son PlayerInput (allumé : celle de ce joueur), le modèle des espèces
         private FroggyApparence Froggy(string nom, int joueur, GameObject modele, bool locale)
         {

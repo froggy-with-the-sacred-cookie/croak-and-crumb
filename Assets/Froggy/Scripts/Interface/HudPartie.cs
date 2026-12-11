@@ -270,6 +270,11 @@ namespace Froggy.Interface
                                 ReglesEquipes.Actuelles.Allies(etat.Local, p.Joueur)),
                         });
             PhotographierRepere(d);
+            // les cookies au sol, pour la minimap : les seuls enfants de PartieCookies sont ses cookies, un ramassé est éteint
+            d.CookiesAuSol.Clear();
+            if (cookies != null)
+                foreach (Transform cookie in cookies.transform)
+                    if (cookie.gameObject.activeInHierarchy) d.CookiesAuSol.Add(cookie.position);
             vue.Montrer(etat, d);
         }
 

@@ -12,6 +12,28 @@ namespace Froggy.Outils
         private const string Contour = "Froggy/Repérage des joueurs/Contour noir seul (avant)";
         private const string Silhouette = "Froggy/Repérage des joueurs/Sans silhouette derrière le décor";
         private const string Reperes = "Froggy/Repérage des joueurs/Étiquettes d'avant (30 m, sans flèches)";
+        private const string Fleches = "Froggy/Repérage des joueurs/Flèches au bord de l'écran (avant la minimap)";
+        private const string Minimap = "Froggy/Repérage des joueurs/Sans minimap";
+
+        [MenuItem(Fleches)]
+        private static void BasculerFleches() => VersionReperage.FlechesBord = !VersionReperage.FlechesBord;
+
+        [MenuItem(Fleches, true)]
+        private static bool CocherFleches()
+        {
+            Menu.SetChecked(Fleches, VersionReperage.FlechesBord);
+            return true;
+        }
+
+        [MenuItem(Minimap)]
+        private static void BasculerMinimap() => VersionReperage.SansMinimap = !VersionReperage.SansMinimap;
+
+        [MenuItem(Minimap, true)]
+        private static bool CocherMinimap()
+        {
+            Menu.SetChecked(Minimap, VersionReperage.SansMinimap);
+            return true;
+        }
 
         [MenuItem(Contour)]
         private static void BasculerContour() => VersionReperage.ContourAvant = !VersionReperage.ContourAvant;

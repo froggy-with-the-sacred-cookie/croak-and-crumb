@@ -25,6 +25,8 @@ namespace Froggy.Interface
         public Sprite ToucheDash, ToucheTorgnole, ToucheObjet, IconeObjet;
         public string MessageObjet = "", MessageTorgnole = "";
         public readonly List<FroggyHud> Froggy = new List<FroggyHud>();
+        /// <summary>Les cookies au sol, pour la minimap.</summary>
+        public readonly List<Vector3> CookiesAuSol = new List<Vector3>();
 
         // le cookie sacré dans le monde (#152) : où il est, s'il est sur une Froggy, si c'est la Froggy de ce joueur
         public bool SacreVisible, SacrePorte, SacreChezMoi;
@@ -51,7 +53,7 @@ namespace Froggy.Interface
     /// sous le minuteur ; le score des autres au-dessus de leur tête. Tailles écrites pour 1920 × 1080.
     /// </summary>
     [DisallowMultipleComponent]
-    public class VueHud : MonoBehaviour
+    public partial class VueHud : MonoBehaviour
     {
         public const float Marge = 44f;
         public const string DossierIcones = "Hud/Icones/";
@@ -250,6 +252,7 @@ namespace Froggy.Interface
             ConstruireEtiquettes();
             ConstruireBoutons();
             ConstruireReperes();
+            ConstruireMinimap();
             ConstruireFin();
         }
 
@@ -581,6 +584,7 @@ namespace Froggy.Interface
             {
                 MontrerFin(e);
                 CacherReperes();
+                CacherMinimap();
                 repere.gameObject.SetActive(false);
                 decompte.text = decompteSous.text = "";
                 return;
@@ -591,6 +595,7 @@ namespace Froggy.Interface
             MontrerBoutons(e, d);
             MontrerReperes(e, d);
             MontrerRepereSacre(e, d);
+            MontrerMinimap(e, d);
         }
 
         private void MontrerPastilles(EtatHud e)
@@ -817,7 +822,7 @@ namespace Froggy.Interface
                         Texte(r.Numero, f.Joueur.ToString());
                         Texte(r.Score, f.Cookies.ToString());
                     }
-                    else if (!avant && nf < fleches.Count)
+                    else if (!avant && Personnages.VersionReperage.FlechesBord && nf < fleches.Count)
                     {
                         // hors champ, derrière la caméra compris : au bord de la zone libre, pointée vers elle (BordEcran)
                         var a = fleches[nf++];

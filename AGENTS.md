@@ -102,7 +102,10 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   et pose sur chaque Froggy qui n'est pas celle de ce joueur un double de son contour (objet « Repérage », dans le
   modèle) : contour à la couleur du joueur (`Froggy/ContourJoueur`, largeur constante à l'écran) et silhouette en
   hachures derrière le décor (`Froggy/SilhouetteJoueur`, lit la profondeur de la caméra). Au HUD, étiquettes jusqu'à
-  90 m et flèche au bord pour une Froggy hors champ. Rien de tout ça sur une rivale camouflée
+  90 m et, en haut à droite, une **minimap** (décision de l'équipe, à la place des flèches au bord de l'écran) :
+  l'arène photographiée d'en haut au chargement (`PhotoMinimap`, emprise du sol « Vitrine_Sol… »), nord en haut, les
+  jetons des joueurs, les cookies au sol (`DonneesVueHud.CookiesAuSol`) et le cookie sacré (`VueHud.Minimap.cs`,
+  `ReglesMinimap`). Rien de tout ça sur une rivale camouflée
   (`ReglesReperage.Marquer`, `Etiqueter`) : **un nouvel effet qui cache une Froggy le dit à ces deux règles**. La
   couleur vient de `HudPartie.CouleurJoueur` (celle du jeton, ou de l'équipe en 2v2). L'avant revient par **Froggy ▸
   Repérage des joueurs** (`VersionReperage`).

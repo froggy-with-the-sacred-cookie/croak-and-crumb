@@ -178,6 +178,13 @@ joueurs**. 855 tests verts ; vu en Play contre 3 bots, captures avant / après d
   arbre) : contour de 2,8 à 4,5 px et cerné d'encre comme les jetons du HUD ; silhouette au bord plein et cernée
   d'encre, intérieur éclairci et plus opaque ; flèches au bord plus grandes (jeton de 52 px au lieu de 36).
   Captures `Captures/reperage/v2_*`.
+- [x] **Décision de l'équipe (11/12/2026)** : les flèches au bord de l'écran sont remplacées par une **minimap** qui
+  montre la position des joueurs et des cookies. Les flèches reviennent par **Froggy ▸ Repérage des joueurs**.
+  **Fait le 11/12/2026 (non commité)** : en haut à droite, l'arène vue d'en haut (photographiée au chargement), nord en
+  haut, jetons des joueurs (le sien cerclé de blanc, avec une pointe vers où regarde la caméra), cookies au sol et
+  cookie sacré ; pas de rivale camouflée. 857 tests verts, vue en Play contre 3 bots (`Captures/reperage/minimap2*`).
+- [ ] **Minimap, à juger** : la taille (280 px en 1080p), la carte fixe (nord en haut) ou qui tourne avec la caméra,
+  deux joueurs proches dont les jetons se recouvrent, montrer aussi les boîtes à objets et le gobelin ?
 - [ ] **Juger en jeu** : la largeur du contour (un seul chiffre, `ReglesReperage.LargeurContour`), la silhouette qui
   peut aussi passer sur sa propre Froggy quand une rivale est juste derrière, les flèches quand plusieurs rivales sont
   du même côté (elles peuvent se chevaucher).
