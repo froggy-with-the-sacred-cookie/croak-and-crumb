@@ -98,6 +98,17 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   au-dessus de la tête, traits de vitesse sur le bras, poussière au recul, « PAF ! » (coupé par défaut) ; `CartoonCoup`
   (posé seul par `GestesPartie`), chiffres dans `ReglesImpact`, chacun se coupe dans **Froggy ▸ Personnages ▸ Torgnole
   cartoon** (`VersionCartoon`). Ce qui flashe suit « Flashs » ; un camouflé ne se trahit pas plus que son corps.
+- Repérage des autres joueurs (11 décembre 2026, choix de Florent, TODOLIST § 4) : `ReperageJoueurs` s'installe seul
+  et pose sur chaque Froggy qui n'est pas celle de ce joueur un double de son contour (objet « Repérage », dans le
+  modèle) : contour à la couleur du joueur (`Froggy/ContourJoueur`, largeur constante à l'écran) et silhouette en
+  hachures derrière le décor (`Froggy/SilhouetteJoueur`, lit la profondeur de la caméra). Au HUD, étiquettes jusqu'à
+  90 m et, en haut à droite, une **minimap** (décision de l'équipe, à la place des flèches au bord de l'écran) :
+  l'arène photographiée d'en haut au chargement (`PhotoMinimap`, emprise du sol « Vitrine_Sol… »), nord en haut, les
+  jetons des joueurs, les cookies au sol (`DonneesVueHud.CookiesAuSol`) et le cookie sacré (`VueHud.Minimap.cs`,
+  `ReglesMinimap`). Rien de tout ça sur une rivale camouflée
+  (`ReglesReperage.Marquer`, `Etiqueter`) : **un nouvel effet qui cache une Froggy le dit à ces deux règles**. La
+  couleur vient de `HudPartie.CouleurJoueur` (celle du jeton, ou de l'équipe en 2v2). L'avant revient par **Froggy ▸
+  Repérage des joueurs** (`VersionReperage`).
 - Météo et événements (`Assets/Froggy/Scripts/Meteo/`) : `ReglesMeteo` (tirage pondéré, annonce, durée, en C# pur),
   `GestionnaireMeteo` dans la scène, une fiche `ReglagesMeteo` par arène (événements et poids) et une
   `DefinitionEvenement` par événement (durée, vitesse, saut, posés par les `Modificateurs`). Le rendu et le son d'un
@@ -240,6 +251,20 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   saut ne changent pas) ; `ReglesDash` (C# pur) tient recharges et assommements ; `PartieDash` s'installe seul en jeu,
   lit la touche du joueur local, bouscule la Froggy percutée et assomme les deux si elles dashaient toutes les deux.
   Un bot ou l'hôte dashe par `PartieDash.Actuel.Dasher(froggy)`. Le choc n'est pas encore en réseau (aucun script dans `Scripts/Reseau/Partie/`).
+- **La course** (11/12/2026, choix de Florent : « on ne rattrape jamais celle qu'on poursuit » ; mesures dans
+  `Docs/Equilibrage/EQUILIBRAGE.md`, « La course ») : **l'élan** (`ReglesElan` en C# pur, `PartieElan` s'installe seul
+  en jeu, réglages `Postes/1_MouvementCamera/Resources/ReglagesElan.asset`) donne jusqu'à +15 % de course en 2 s sans
+  s'arrêter, perdu à l'arrêt, au demi-tour, dans l'eau, et d'un coup quand on est touchée (`CoupDonne`, réapparition,
+  `Entrave`) ; **la pile pèse sur le dash** : la recharge s'allonge de 20 % par cookie porté, au plus ×2
+  (`ReglesDash.FacteurPile`, `ReglagesDash.rechargeParCookie`) ; le stick court à pleine vitesse au-delà de 0,3
+  (`ReglagesWow.coursePleine`). **Un bonus de course qui ne doit pas allonger les sauts se pose « au sol seulement »**
+  (`Modificateurs.Poser(…, solSeulement: true)`, lu dans `VitesseAuSol`) : `DeplacementWow` le retire au décollage.
+  La course d'avant revient par **Froggy ▸ Course ▸ Course d'avant** (`VersionCourse`) ; un test l'impose par
+  `VersionCourse.Imposee`. L'élan se voit (`VueElan`, posé par `PartieElan` : traits de vitesse autour du corps, poussière
+  aux pieds au-delà de la moitié ; dosé par le camouflage) ; les deux traits provisoires d'avant reviennent par
+  **Froggy ▸ Course ▸ Traits d'élan provisoires**. En ligne, chacun calcule l'élan de sa Froggy et l'envoie
+  (`FroggyReseau`, un seizième près, au plus 10 fois par seconde) ; les autres le dessinent
+  (`PartieElan.FixerPartExterne`), sans rien décider avec. Écartés par Florent : le poids des cookies sur la vitesse, et la langue (jamais).
 - Effets sonores (`Assets/Froggy/Scripts/Audio/`, branchés par #157) : le catalogue `Audio/Froggy_Sons_ElevenLabs.asset`
   (un `IdSon`, ses variantes et réglages ; effets ElevenLabs choisis par Florent en décembre 2026, fabriqués par
   `Tools/sons/integre_sons.py`) et le lecteur `SonsPartie` (préfabriqué `Audio/Resources/Sons_Froggy`), qui écoute

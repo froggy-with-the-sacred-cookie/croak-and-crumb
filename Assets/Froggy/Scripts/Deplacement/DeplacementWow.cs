@@ -18,6 +18,11 @@ namespace Froggy.Deplacement
     /// 18 novembre 2026), un geste au sol que PartieDash déclenche (Dasher) avec sa recharge. Le remplace tant qu'il est actif (CameraOrbitale l'active et le
     /// coupe avec elle). La logique tient dans Pas(), appelée au pas physique, pour que les tests la fassent tourner hors jeu.
     /// Le composant Modificateurs de Froggy (socle commun, T-01 ; ajouté ici s'il manque) multiplie la vitesse et la hauteur du saut.
+    /// Au sol, la course suit VitesseAuSol (l'élan de PartieElan en plus) ; au moment du saut, la part « au sol seulement »
+    /// est retirée de la vitesse : les portées de saut ne changent pas (11 décembre 2026).
+    /// Toujours courir (11 décembre 2026, choix de Florent) : à la manette, dès que le stick dépasse
+    /// ReglagesWow.seuilCoursePleine, Froggy va à pleine vitesse dans sa direction (CoursePleine) ; un humain seulement,
+    /// les bots gardent leurs entrées.
     /// Sur un nénuphar (#16), il le signale à chaque pas (le dessin du nénuphar s'enfonce) et son propre dessin le suit ;
     /// la physique ne bouge pas : le collider du nénuphar reste où il est.
     /// </summary>
@@ -61,6 +66,9 @@ namespace Froggy.Deplacement
         [System.NonSerialized] private bool finDash;
 
         public bool AuSol { get; private set; }
+
+        /// <summary>La course réglée, en m/s, sans modificateur (l'élan et les autres la multiplient).</summary>
+        public float VitesseCourse => reglages != null ? reglages.moveSpeed : 0f;
         public bool CourseAuto => auto;
         /// <summary>Le collider sur lequel Froggy se tient (ou presque : à groundCheckDistance près), sinon null.</summary>
         public Collider SolTouche { get; private set; }
@@ -199,6 +207,8 @@ namespace Froggy.Deplacement
                 else if (Mathf.Abs(m.y) > 0.1f) auto = false;
                 entrees.deplacement = new Vector2(Mathf.Clamp(m.x + pasDeCote.ReadValue<float>(), -1f, 1f),
                                                   deuxBoutons || auto ? 1f : m.y);
+                if (reglagesWow != null && reglagesWow.coursePleine && !VersionCourse.Avant)
+                    entrees.deplacement = CoursePleine(entrees.deplacement, reglagesWow.seuilCoursePleine);
                 entrees.sautTenu = jumpAction.IsPressed();
                 if (jumpAction.WasPressedThisFrame()) sautAppuye = true;
             }
@@ -244,7 +254,8 @@ namespace Froggy.Deplacement
             if (finDash)
             {
                 finDash = false;
-                Vector3 h = Vector3.ClampMagnitude(new Vector3(v.x, 0f, v.z), reglages.moveSpeed * Mathf.Max(0f, modificateurs.Vitesse));
+                float apres = AuSol ? modificateurs.VitesseAuSol : modificateurs.Vitesse;
+                Vector3 h = Vector3.ClampMagnitude(new Vector3(v.x, 0f, v.z), reglages.moveSpeed * Mathf.Max(0f, apres));
                 v.x = h.x;
                 v.z = h.z;
             }
@@ -279,7 +290,8 @@ namespace Froggy.Deplacement
             if (AuSol) montee = false;
 
             // météo, objets, cookies portés : lus au pas physique, sans savoir qui les a posés
-            float facteurVitesse = modificateurs.Vitesse, facteurSaut = modificateurs.Saut;
+            // au sol, les modificateurs « au sol seulement » en plus (l'élan)
+            float facteurVitesse = AuSol ? modificateurs.VitesseAuSol : modificateurs.Vitesse, facteurSaut = modificateurs.Saut;
 
             Vector3 voulue = Vitesse(entrees.deplacement, corps.rotation.eulerAngles.y, reglages, reglagesWow) * facteurVitesse;
             float acceleration = AuSol ? reglages.groundAcceleration : reglagesWow.elanFigeEnLair ? 0f : reglages.airAcceleration;
@@ -304,6 +316,11 @@ namespace Froggy.Deplacement
                     if (resteDash <= 0f) finDash = true;
                 }
             }
+
+            // l'élan ne rallonge pas un saut : on décolle à la course sans lui (les portées des nénuphars et du Bâtisseur
+            // sont faites pour la course)
+            if (saute && modificateurs.VitesseAuSol > modificateurs.Vitesse)
+                horizontal = Vector3.ClampMagnitude(horizontal, reglages.moveSpeed * Mathf.Max(0f, modificateurs.Vitesse));
 
             // la hauteur se donne, la vitesse se dérive
             if (saute)
@@ -335,6 +352,16 @@ namespace Froggy.Deplacement
             entree = Vector2.ClampMagnitude(entree, 1f);
             float vitesse = course.moveSpeed * (entree.y < -0.01f ? wow.facteurRecul : 1f);
             return Quaternion.Euler(0f, cap, 0f) * new Vector3(entree.x, 0f, entree.y) * vitesse;
+        }
+
+        /// <summary>
+        /// Toujours courir : une entrée qui dépasse « seuil » est portée à pleine longueur (même direction) ; en dessous,
+        /// elle reste telle quelle (petits ajustements sur un nénuphar).
+        /// </summary>
+        public static Vector2 CoursePleine(Vector2 entree, float seuil)
+        {
+            float longueur = entree.magnitude;
+            return longueur >= Mathf.Max(1e-4f, seuil) ? entree / longueur : entree;
         }
 
         /// <summary>De combien Froggy se tourne par rapport à son cap : à demi vers sa course en diagonale, face à l'avant sinon.</summary>

@@ -23,5 +23,13 @@ namespace Froggy.Deplacement
                  "planches, bords de pont). 0 la coupe (comportement d'avant). PROVISOIRE (9 décembre 2026 : sans elle, " +
                  "la boîte à fond plat de Froggy butait sur tout rebord, même d'1 cm).")]
         [Range(0f, 0.5f)] public float hauteurMarche = 0.2f;
+
+        [Tooltip("Toujours courir (11 décembre 2026, choix de Florent : « c'est une course ») : à la manette, au-delà du " +
+                 "seuil, Froggy va à pleine vitesse au lieu de suivre l'inclinaison du stick. Décoché : comme avant.")]
+        public bool coursePleine = true;
+
+        [Tooltip("Inclinaison du stick (0 à 1) à partir de laquelle Froggy court à pleine vitesse ; en dessous, petits " +
+                 "ajustements. PROVISOIRE.")]
+        [Range(0.05f, 1f)] public float seuilCoursePleine = 0.3f;
     }
 }

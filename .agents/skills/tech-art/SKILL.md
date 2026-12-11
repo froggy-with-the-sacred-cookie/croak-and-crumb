@@ -75,6 +75,13 @@ quand il ne se voit pas ; textures externes réduites et compressées (skill `ro
 ## 7. Pièges de rendu
 
 - La profondeur de champ d'URP est fausse en caméra orthographique.
+- **Une largeur constante à l'écran se calcule avec `abs(UNITY_MATRIX_P[1][1])`** (Froggy, 11 décembre 2026, contour
+  de couleur des joueurs) : quand URP rend dans une texture retournée (captures, et souvent l'image du jeu), `P[1][1]`
+  est négatif ; la coque poussée « vers l'extérieur » rentrait dans le corps et le contour ne se voyait pas, sans
+  erreur. Contrôler une coque ou un trait sur une capture **de près**, pas seulement de loin.
+- **Un double d'un `SkinnedMeshRenderer`** (même `sharedMesh`, `bones`, `rootBone`, un autre matériau) suit le geste
+  sans rien toucher au modèle (`ReperageJoueurs`). Le camouflage échange les matériaux de tous les rendus de la Froggy,
+  le double compris, puis les rend : un double reconnaît les siens avant de s'allumer.
 - Une couleur d'émission dans Blender se donne en **linéaire** (un indigo sRGB passé tel quel sort lavande).
 - Un build peut retirer le post-traitement (`m_StripUnusedPostProcessingVariants`) : contrôler un build.
 - Écartés sur Lovecraft comme trop coûteux pour une petite équipe : destruction, océan FFT, volumétriques, GI, motion

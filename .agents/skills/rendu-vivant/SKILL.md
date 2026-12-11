@@ -45,6 +45,10 @@ même point de la cible, par-dessus l'arc de la lame.
   pour que le build garde le shader), et son dégradé ne se lit qu'à ses points : à 2 points aux bouts transparents, la
   colonne entière était invisible alors que `isVisible` valait vrai. Le vérifier par une capture, pas par l'état.
 
+- **Un trait de vitesse se juge depuis la caméra du jeu, qui est derrière** (Froggy, 11 décembre 2026, `VueElan`) :
+  parallèle à la course, il raccourcit vu de dos ; à 0,4 m il ne restait que des tirets. À ≈ 0,9 m (particule étirée,
+  texture ronde `DessinsCoup.Point`, qui s'étire dans n'importe quel axe) il se lit de dos comme de profil.
+
 ## Avant de dire « c'est fait »
 
 1. **Audit** : chercher les autres apparitions du même effet et signaler celles qui restent figées, sans les corriger

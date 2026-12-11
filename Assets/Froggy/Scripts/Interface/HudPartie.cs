@@ -112,6 +112,7 @@ namespace Froggy.Interface
         private DeroulementPartie deroulement;
         private PartieCookies cookies;
         private PartieObjets objets;
+        private EffetCamouflage camouflage;
         private PartieTorgnoles torgnoles;
         private PartieCookieSacre sacre;
         private GestionnaireMeteo meteo;
@@ -206,6 +207,7 @@ namespace Froggy.Interface
             if (torgnoles == null) torgnoles = FindAnyObjectByType<PartieTorgnoles>();
             if (sacre == null) sacre = FindAnyObjectByType<PartieCookieSacre>();
             if (meteo == null) meteo = FindAnyObjectByType<GestionnaireMeteo>();
+            if (camouflage == null) camouflage = FindAnyObjectByType<EffetCamouflage>();
             PrendreLaPlace();
         }
 
@@ -262,8 +264,17 @@ namespace Froggy.Interface
                         {
                             Joueur = p.Joueur, Cookies = p.Nombre, Couleur = CouleurJoueur(p.Joueur), Tete = Tete(p.transform),
                             Equipe = ReglesEquipes.Actuelles.Equipe(p.Joueur),
+                            // une rivale camouflée n'a ni étiquette ni flèche : elles la trahiraient (repérage du 11/12/2026)
+                            Cache = !Personnages.ReglesReperage.Etiqueter(
+                                camouflage != null && camouflage.EstCamoufle(p.gameObject),
+                                ReglesEquipes.Actuelles.Allies(etat.Local, p.Joueur)),
                         });
             PhotographierRepere(d);
+            // les cookies au sol, pour la minimap : les seuls enfants de PartieCookies sont ses cookies, un ramassé est éteint
+            d.CookiesAuSol.Clear();
+            if (cookies != null)
+                foreach (Transform cookie in cookies.transform)
+                    if (cookie.gameObject.activeInHierarchy) d.CookiesAuSol.Add(cookie.position);
             vue.Montrer(etat, d);
         }
 
@@ -401,7 +412,7 @@ namespace Froggy.Interface
             {
                 int cle = dash.Cle(froggy);
                 e.RechargeDash = dash.Regles.Reste(cle);
-                e.DureeRechargeDash = dash.Regles.DureeRecharge;
+                e.DureeRechargeDash = dash.Regles.DureeRechargeDe(cle);   // allongée par la pile de cookies
                 e.Assomme = dash.Regles.Assomme(cle);
                 e.ToucheDash = Touche(dash.ActionDash, out iconeDash);
             }
@@ -482,8 +493,9 @@ namespace Froggy.Interface
 
         /// <summary>
         /// La couleur d'un joueur à l'écran : en 2v2, celle de son équipe (doublée d'une forme, VueHud) ; sinon la sienne.
+        /// Le contour de couleur des Froggy la reprend (ReperageJoueurs).
         /// </summary>
-        private static Color CouleurJoueur(int joueur)
+        public static Color CouleurJoueur(int joueur)
         {
             var equipes = ReglesEquipes.Actuelles;
             int equipe = equipes.Equipe(joueur);

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Froggy.Bots;
+using Froggy.Deplacement;
 using Froggy.Meteo;
 using Froggy.Objets;
 using Froggy.Regles;
@@ -52,6 +53,13 @@ namespace Froggy.Equilibrage
         public int equipeGagnante = ReglesEquipes.Aucune;
         /// <summary>Garde : coups (torgnole, gel, onde, dash) qui auraient touché un allié. Doit rester à 0.</summary>
         public int coupsEntreAllies;
+
+        /// <summary>Poursuites (un bot vise une rivale à plus de 3 m) et celles qui finissent par une torgnole qui la
+        /// touche ; durée totale de ces dernières, en s (11 décembre 2026 : « on ne rattrape jamais »).</summary>
+        public int poursuites, poursuitesAbouties;
+        public float dureePoursuitesAbouties;
+        /// <summary>Secondes passées (tous joueurs) à élan plein, et en aspiration.</summary>
+        public float secondesElanPlein, secondesAspiration;
     }
 
     /// <summary>
@@ -85,6 +93,12 @@ namespace Froggy.Equilibrage
             public Vector3 recul;
             public float croasseDans = -1f;
             public readonly SituationBot situation = new SituationBot();
+            // la course (11 décembre 2026) : vitesse du dernier pas, aspiration, poursuite en cours
+            public Vector3 vitesse, posAvant;
+            public float aspCharge, aspGrace, aspFacteur = 1f;
+            public int poursuiteCible;
+            public float poursuiteDebut;
+            public bool poursuiteValide;
             public Vector3 Avant => new Vector3(Mathf.Sin(cap * Mathf.Deg2Rad), 0f, Mathf.Cos(cap * Mathf.Deg2Rad));
         }
 
@@ -114,6 +128,7 @@ namespace Froggy.Equilibrage
         private readonly ReglesCamouflage camouflage = new ReglesCamouflage();
         private readonly ReglesMeteo meteo;
         private readonly ReglesCookieSacre sacre;
+        private readonly ReglesElan elan;
 
         private readonly List<(int, Vector3)> positions = new List<(int, Vector3)>();
         private readonly List<(int, int)> scores = new List<(int, int)>();
@@ -184,6 +199,7 @@ namespace Froggy.Equilibrage
             meteo = new ReglesMeteo(new List<float> { 1f, 1f }, new List<float> { v.pluieDuree, v.neigeDuree },
                 v.meteoAnnonce, v.meteoPauseMin, v.meteoPauseMax, alea.Next());
             sacre = new ReglesCookieSacre(v.sacreMoment, v.sacreRayonCapture, v.sacreRayonRamassage, v.sacreDelaiReprise);
+            elan = new ReglesElan(v.elanBonus, v.elanMontee, v.elanSeuil, v.elanChute);
 
             for (int j = 1; j <= nombre; j++)
             {
@@ -246,8 +262,10 @@ namespace Froggy.Equilibrage
             }
 
             Positions();
+            if (v.aspiration) Aspirer(dt);
             foreach (var a in agents)
             {
+                a.posAvant = a.pos;
                 if (temps >= a.prochaine)
                 {
                     Lire(a);
@@ -257,6 +275,7 @@ namespace Froggy.Equilibrage
                 Agir(a, dt);
             }
             Ecarter();
+            Course(dt);
             for (int x = 0; x < agents.Count; x++)
                 for (int y = x + 1; y < agents.Count; y++)
                     bilan.plusPetitEcart = Mathf.Min(bilan.plusPetitEcart, ReglesBot.Distance(agents[x].pos, agents[y].pos));
@@ -348,7 +367,17 @@ namespace Froggy.Equilibrage
 
         private bool Entrave(Agent a) => gel.EstGele(a.j) || dash.Assomme(a.j);
 
+        // la course avec élan et aspiration (au sol : le simulateur ne saute pas)
         private float Vitesse(Agent a)
+        {
+            float f = VitesseBase(a);
+            if (v.elan) f *= elan.Facteur(a.j);
+            if (v.aspiration) f *= a.aspFacteur;
+            return f;
+        }
+
+        // la course sans élan ni aspiration (ce qui se compare d'une Froggy à l'autre)
+        private float VitesseBase(Agent a)
         {
             float f = v.vitesse * facteurMeteo;
             if (v.ralentissementParCookie > 0f)
@@ -435,7 +464,7 @@ namespace Froggy.Equilibrage
                 }
             }
 
-            if (face && i.dash && v.dash && (v.facteurEau >= 1f || carte.En(a.pos) != CarteSimulee.Case.Eau) && dash.Dasher(a.j))
+            if (face && i.dash && v.dash && (v.facteurEau >= 1f || carte.En(a.pos) != CarteSimulee.Case.Eau) && dash.Dasher(a.j, ReglesDash.FacteurPile(cookies.Portes(a.j), v.dashRechargeParCookie, v.dashRechargeMax)))
             {
                 a.dashReste = v.dashDuree;
                 a.dashDir = a.Avant;
@@ -490,6 +519,17 @@ namespace Froggy.Equilibrage
             if (cible == ReglesTorgnole.Personne) return;
             if (equipes.Allies(a.j, cible)) bilan.coupsEntreAllies++;
             bilan.torgnolesTouchees++;
+            elan.Perdre(cible);
+            if (a.poursuiteCible == cible)
+            {
+                if (a.poursuiteValide)
+                {
+                    bilan.poursuites++;
+                    bilan.poursuitesAbouties++;
+                    bilan.dureePoursuitesAbouties += temps - a.poursuiteDebut;
+                }
+                a.poursuiteCible = 0;
+            }
             var c = DeJoueur(cible);
             Vector3 direction = c.pos - a.pos;
             direction.y = 0f;
@@ -557,6 +597,7 @@ namespace Froggy.Equilibrage
                     if (gel.Geler(touche, v.gelDuree))
                     {
                         bilan.gelsTouches++;
+                        elan.Perdre(touche);
                         LacherSacre(touche, p.dir);
                     }
                     projectiles.RemoveAt(k);
@@ -586,6 +627,7 @@ namespace Froggy.Equilibrage
                 {
                     if (p.Joueur != a.j && equipes.Allies(a.j, p.Joueur)) bilan.coupsEntreAllies++;
                     DeJoueur(p.Joueur).recul = p.Direction * v.croassementPoussee;
+                    elan.Perdre(p.Joueur);
                     camouflage.Reveler(p.Joueur);
                     bilan.croassementsTouches++;
                 }
@@ -643,12 +685,15 @@ namespace Froggy.Equilibrage
                         a.dashReste = b.dashReste = 0f;
                         dash.Assommer(a.j);
                         dash.Assommer(b.j);
+                        elan.Perdre(a.j);
+                        elan.Perdre(b.j);
                         bilan.doubleAssommes++;
                     }
                     else if (choc == ChocDash.Bouscule)
                     {
                         a.dashReste = 0f;
                         b.recul = a.dashDir * v.reculDash;
+                        elan.Perdre(b.j);
                         bilan.bousculades++;
                     }
                     break;
@@ -693,6 +738,72 @@ namespace Froggy.Equilibrage
             gobelinDir = Vector3.Lerp(gobelinDir, libre, 1f - Mathf.Exp(-10f * dt)).normalized;
             Vector3 suivant = gobelin + gobelinDir * vitesse * dt;
             if (carte.Libre(suivant)) gobelin = suivant;
+        }
+
+        // après les déplacements : la vitesse de chacun, son élan, ses poursuites
+        private void Course(float dt)
+        {
+            foreach (var a in agents)
+            {
+                Vector3 d = a.pos - a.posAvant;
+                d.y = 0f;
+                a.vitesse = d / dt;
+                if (Entrave(a)) elan.Perdre(a.j);
+                else
+                {
+                    float base_ = VitesseBase(a);
+                    bool eau = v.facteurEau < 1f && carte.En(a.pos) == CarteSimulee.Case.Eau;
+                    elan.Pas(a.j, dt, base_ > 0f ? a.vitesse.magnitude / base_ : 0f, true, eau);
+                }
+                if (v.elan && elan.Plein(a.j)) bilan.secondesElanPlein += dt;
+                if (v.aspiration && a.aspFacteur > 1f) bilan.secondesAspiration += dt;
+
+                // une poursuite : le bot vise une rivale ; elle compte si elle commence à plus de 3 m
+                var i = a.intention;
+                int c = i.sorte == IntentionBot.Sorte.Aller && i.cible > 0 && !equipes.Allies(a.j, i.cible) ? i.cible : 0;
+                if (c == a.poursuiteCible) continue;
+                if (a.poursuiteCible > 0 && a.poursuiteValide) bilan.poursuites++;
+                a.poursuiteCible = c;
+                a.poursuiteDebut = temps;
+                a.poursuiteValide = c > 0 && ReglesBot.Distance(a.pos, DeJoueur(c).pos) > 3f;
+            }
+        }
+
+        // l'aspiration (pour comparer) : derrière une rivale qui court, dans sa direction, on finit par aller plus vite qu'elle
+        private void Aspirer(float dt)
+        {
+            float cosCone = Mathf.Cos(v.aspirationDemiAngle * Mathf.Deg2Rad), cosDirection = Mathf.Cos(45f * Mathf.Deg2Rad);
+            foreach (var a in agents)
+            {
+                Agent suivie = null;
+                float meilleure = float.MaxValue;
+                if (!Entrave(a) && a.vitesse.magnitude > 2f)
+                    foreach (var b in agents)
+                    {
+                        if (b == a || equipes.Allies(a.j, b.j) || b.vitesse.magnitude < 2f) continue;
+                        Vector3 d = b.pos - a.pos;
+                        d.y = 0f;
+                        float dist = d.magnitude;
+                        if (dist > v.aspirationDistance || dist < 1e-3f || dist >= meilleure) continue;
+                        Vector3 sens = b.vitesse.normalized;
+                        if (Vector3.Dot(d / dist, sens) < cosCone || Vector3.Dot(a.vitesse.normalized, sens) < cosDirection) continue;
+                        suivie = b;
+                        meilleure = dist;
+                    }
+                if (suivie != null)
+                {
+                    a.aspCharge += dt;
+                    a.aspGrace = 0.3f;
+                    a.aspFacteur = a.aspCharge >= v.aspirationCharge
+                        ? Mathf.Clamp(VitesseBase(suivie) * (1f + v.aspirationBonus) / Mathf.Max(0.01f, VitesseBase(a)), 1f, 1.6f)
+                        : 1f;
+                }
+                else if ((a.aspGrace -= dt) <= 0f)
+                {
+                    a.aspCharge = 0f;
+                    a.aspFacteur = 1f;
+                }
+            }
         }
 
         private void Mesurer(float dt)

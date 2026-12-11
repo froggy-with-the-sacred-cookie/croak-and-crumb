@@ -9,7 +9,7 @@ namespace Froggy.Equilibrage
     /// </summary>
     public static class SeriesEquilibrage
     {
-        public static readonly string[] Noms = { "diagnostic", "sacre", "leviers", "combos", "equipes" };
+        public static readonly string[] Noms = { "diagnostic", "sacre", "leviers", "combos", "equipes", "course" };
 
         public static string Description(string nom)
         {
@@ -19,6 +19,7 @@ namespace Froggy.Equilibrage
                 case "sacre": return "Ce que vaut le cookie sacré : gagne d'office, 3, 5, 8 cookies, pas de gobelin";
                 case "leviers": return "Un levier à la fois, à partir du cookie sacré à 5 cookies";
                 case "combos": return "Les combinaisons retenues le 8 décembre 2026";
+                case "course": return "La course (11 décembre 2026) : la pile pèse sur le dash, l'élan, l'aspiration, le poids des cookies";
                 case "equipes": return "Le 2v2 (MODES-MATCHMAKING) : 4 joueurs chacun pour soi contre 2v2, gagne d'office puis sacré à 5 cookies";
                 default: return "";
             }
@@ -66,6 +67,22 @@ namespace Froggy.Equilibrage
                     l.Add(Avec(b, "+ sans objets", v => v.objets = false));
                     l.Add(Avec(b, "+ coup de pouce aux derniers", v => v.coupDePouce = true));
                     l.Add(Avec(b, "+ porteur du sacré à 85 %", v => v.facteurPorteurSacre = 0.85f));
+                    break;
+                }
+                case "course":
+                {
+                    // 11 décembre 2026 : « on ne rattrape jamais celle qu'on poursuit » (TODOLIST, section 1). Le jeu a
+                    // depuis l'élan 15 % et la pile 20 % ; « Avant » est la course d'avant.
+                    var avant = Avec(jeu, "Avant (11 déc.)", v => { v.elan = false; v.dashRechargeParCookie = 0f; });
+                    l.Add(avant);
+                    l.Add(Avec(avant, "Pile sur le dash 10 %", v => v.dashRechargeParCookie = 0.1f));
+                    l.Add(Avec(avant, "Pile sur le dash 20 %", v => v.dashRechargeParCookie = 0.2f));
+                    l.Add(Avec(avant, "Élan 15 %", v => v.elan = true));
+                    l.Add(Avec(avant, "Élan 15 % + pile 10 %", v => { v.elan = true; v.dashRechargeParCookie = 0.1f; }));
+                    l.Add(Avec(jeu, "Élan 15 % + pile 20 % (le jeu)", v => { }));
+                    l.Add(Avec(avant, "Élan 25 % + pile 10 %", v => { v.elan = true; v.elanBonus = 0.25f; v.dashRechargeParCookie = 0.1f; }));
+                    l.Add(Avec(avant, "Aspiration 15 %", v => v.aspiration = true));
+                    l.Add(Avec(avant, "Poids −5 %/cookie (écarté)", v => v.ralentissementParCookie = 0.05f));
                     break;
                 }
                 case "combos":
