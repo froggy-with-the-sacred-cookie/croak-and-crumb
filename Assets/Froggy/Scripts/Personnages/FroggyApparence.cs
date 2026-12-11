@@ -9,14 +9,16 @@ namespace Froggy.Personnages
 {
     /// <summary>
     /// Outil de test : choisit le modèle de Froggy affiché (actions Previous / Next) et l'anime d'après le Rigidbody
-    /// (Repos, Marche, Course, Saut, et Atterrissage au retour au sol si le modèle l'a) ; Interact lance la Victoire. Seul l'habillage change : déplacement, collider et
+    /// (Repos, Course, Saut, et Atterrissage au retour au sol si le modèle l'a : elle court dès qu'elle bouge, la marche
+    /// revient par Froggy ▸ Personnages ▸ Marche (avant)) ; Interact lance la Victoire. Seul l'habillage change : déplacement, collider et
     /// physique restent ceux du joueur. Le choix n'est pas sauvegardé. Sans raccourcis (vitrines du jardin, où E est le pas
     /// de côté), le menu de debug choisit le modèle et joue ses gestes (Jouer). L'index -1 garde la forme provisoire du
     /// template.
     ///
     /// L'espèce (RETENTION.md, section 4) se pose par <see cref="Espece"/> : bots (BotsPartie), joueurs en ligne
     /// (FroggyReseau) ; sans quoi le joueur de cette machine prend celle qu'il a choisie au menu (ChoixEspece).
-    /// Une espèce qui a son modèle (ModelesEspeces : Meshy, armé du squelette de P) l'affiche, avec les gestes de P ;
+    /// Une espèce qui a son modèle (ModelesEspeces : Meshy, armé du squelette de P) l'affiche, avec ses propres gestes
+    /// (son caractère, Docs/Design/CARACTERES.md ; ceux de P si Froggy ▸ Espèces ▸ Gestes de Froggy P est coché) ;
     /// sinon, ou si Froggy ▸ Espèces ▸ Froggy P teinte est coché (VersionEspeces), Froggy P mise à la taille de
     /// l'espèce, peau, ventre et joues reteints (copies de ses matériaux, que le camouflage peut encore rendre
     /// transparentes). Seule l'apparence change.
@@ -93,6 +95,7 @@ namespace Froggy.Personnages
         private bool etaitAuSol = true;
         private float enLAir;                 // durée du vol en cours, en s
         private bool aUnAtterrissage;         // le modèle affiché a son clip « Atterrissage »
+        private readonly Dictionary<int, string> nomsEtats = new Dictionary<int, string>();   // couche de base : empreinte → nom
 
         // les clips du déplacement, joués par la vitesse : tous les autres sont des gestes qu'on lance par leur nom
         private static readonly string[] Deplacement = { "Repos", "Marche", "Course" };
@@ -131,13 +134,41 @@ namespace Froggy.Personnages
         public IReadOnlyList<string> Gestes => gestes;
 
         /// <summary>
+        /// Froggy nage (GestesFroggy le pose) : le vol ne se compte pas, et la sortie de l'eau ne finit pas en atterrissage.
+        /// </summary>
+        public bool DansLEau { get; set; }
+
+        /// <summary>
+        /// L'état joué par la couche de base (pendant un fondu, celui vers lequel on va) : « Deplacement », « Saut », un
+        /// geste… ; null sans modèle animé ou pour un état inconnu.
+        /// </summary>
+        public string Etat
+        {
+            get
+            {
+                if (animator == null || animator.runtimeAnimatorController == null || !animator.isActiveAndEnabled) return null;
+                int h = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0).shortNameHash
+                                                   : animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+                return nomsEtats.TryGetValue(h, out string nom) ? nom : null;
+            }
+        }
+
+        private const string TorgnoleNeuve = "Torgnole", TorgnoleAvant = "TorgnoleAvant";
+        private static readonly int HashTorgnoleAvant = Animator.StringToHash(TorgnoleAvant);
+
+        /// <summary>
         /// Joue un geste du modèle affiché : l'état du même nom dans son contrôleur (« Deplacement » ramène au
-        /// déplacement, utile après une boucle comme la nage).
+        /// déplacement, utile après une boucle comme la nage). Un geste que le modèle n'a pas (« Dash ») ne fait rien.
         /// </summary>
         public void Jouer(string geste)
         {
-            if (animator != null && animator.runtimeAnimatorController != null)
-                animator.CrossFadeInFixedTime(geste, 0.1f);
+            if (animator == null || animator.runtimeAnimatorController == null || string.IsNullOrEmpty(geste)) return;
+            // Froggy ▸ Personnages ▸ Torgnole (avant) : le geste d'avant, s'il est rangé à côté (VersionGestes)
+            if (geste == TorgnoleNeuve && VersionGestes.TorgnoleAvant && animator.HasState(0, HashTorgnoleAvant))
+                geste = TorgnoleAvant;
+            int h = Animator.StringToHash(geste);
+            if (animator.HasState(0, h))
+                animator.CrossFadeInFixedTime(h, 0.1f);
         }
 
         private void Awake()
@@ -187,22 +218,32 @@ namespace Froggy.Personnages
             Vector3 v = VitesseExterne != null ? VitesseExterne() : body.linearVelocity;
             bool auSol = AuSolExterne != null ? AuSolExterne()
                 : wow != null && wow.enabled ? wow.AuSol : controleur == null || controleur.IsGrounded;
-            animator.SetFloat(Vitesse, new Vector2(v.x, v.z).magnitude, 0.1f, Time.deltaTime);
+            float auSolVite = new Vector2(v.x, v.z).magnitude;
+            animator.SetFloat(Vitesse, ReglesGestes.VitesseAnimee(auSolVite, !VersionGestes.Marche), 0.1f, Time.deltaTime);
             animator.SetBool(AuSol, auSol);
             if (etaitAuSol && !auSol && v.y > 0.5f)
                 animator.SetTrigger(Saut);
-            if (!auSol)
+            if (DansLEau)
+                enLAir = 0f;   // nager n'est pas voler
+            else if (!auSol)
                 enLAir += Time.deltaTime;
             else
             {
-                // retour au sol après un vrai vol (pas une marche qu'on descend) : l'atterrissage, s'il existe
-                if (!etaitAuSol && aUnAtterrissage && enLAir > volPourAtterrir)
+                // retour au sol après un vrai vol (pas une marche qu'on descend) : l'atterrissage, s'il existe ; il ne
+                // coupe pas un geste en cours (sortie de l'eau, repoussé, touché), qui a sa propre réception
+                if (!etaitAuSol && aUnAtterrissage && enLAir > volPourAtterrir && EnDeplacement())
                     animator.CrossFadeInFixedTime("Atterrissage", 0.05f);
                 enLAir = 0f;
             }
             etaitAuSol = auSol;
             if (raccourcis && victoire.WasPressedThisFrame())
                 animator.SetTrigger(Victoire);
+        }
+
+        private bool EnDeplacement()
+        {
+            string etat = Etat;
+            return etat == null || etat == "Deplacement" || etat == "Saut" || etat == "Atterrissage";
         }
 
         /// <summary>Lance la célébration du modèle affiché (aussi depuis le menu de debug).</summary>
@@ -227,6 +268,7 @@ namespace Froggy.Personnages
                 foreach (var r in aCacher)
                     if (r != null) r.enabled = true;
                 gestes = new string[0];
+                nomsEtats.Clear();
                 aUnAtterrissage = false;
                 return;
             }
@@ -238,7 +280,8 @@ namespace Froggy.Personnages
 
         /// <summary>
         /// (Re)pose le modèle affiché : celui de l'espèce s'il en a un (ModelesEspeces, sauf bascule vers P teinte), avec
-        /// les gestes de P ; sinon le modèle choisi (P par défaut). Mis à la taille de l'espèce, teint s'il est P.
+        /// ses gestes (ou ceux de P, par bascule) ; sinon le modèle choisi (P par défaut). Mis à la taille de l'espèce,
+        /// teint s'il est P.
         /// </summary>
         private void Habiller()
         {
@@ -246,9 +289,11 @@ namespace Froggy.Personnages
                 Destroy(instance);
 
             var m = modeles[courant];
-            var fiche = VersionEspeces.PTeinte ? null : ModelesEspeces.Actuels;
+            var fiche = VersionEspeces.PTeinte || (espece == Espece.Froggy && VersionEspeces.FroggyP) ? null : ModelesEspeces.Actuels;
             ModelesEspeces.Modele propre = fiche != null ? fiche.Pour(espece) : null;
-            RuntimeAnimatorController animateur = propre != null && propre.animateur != null ? propre.animateur : m.animateur;
+            RuntimeAnimatorController animateur = propre == null ? m.animateur
+                : VersionEspeces.GestesP && propre.gestesP != null ? propre.gestesP
+                : propre.animateur != null ? propre.animateur : m.animateur;
             instance = Instantiate(propre != null ? propre.modele : m.prefab, visual);
             instance.name = propre != null ? espece.ToString() : m.nom;
             instance.transform.localPosition = Vector3.zero;
@@ -275,6 +320,9 @@ namespace Froggy.Personnages
                 ? animateur.animationClips.Select(c => c.name).Where(n => !Deplacement.Contains(n)).Distinct().OrderBy(n => n).ToArray()
                 : new string[0];
             aUnAtterrissage = gestes.Contains("Atterrissage");
+            nomsEtats.Clear();
+            foreach (string nom in gestes.Concat(new[] { "Deplacement", "Saut", "Victoire" }))
+                nomsEtats[Animator.StringToHash(nom)] = nom;
             enLAir = 0f;
 
             foreach (var r in aCacher)
@@ -287,10 +335,35 @@ namespace Froggy.Personnages
             float taille = hauteur * ContenuEspeces.De(espece).Taille;
             instance.transform.localPosition = Vector3.zero;
             instance.transform.localScale = Vector3.one * (hauteurModele > 0.001f ? taille / hauteurModele : 1f);
-            Bounds b = Bornes(instance);
             var box = GetComponent<BoxCollider>();
             float bas = box != null ? transform.TransformPoint(box.center - Vector3.up * box.size.y * 0.5f).y : transform.position.y;
-            instance.transform.position += Vector3.up * (bas - b.min.y);
+            instance.transform.position += Vector3.up * (bas - Pieds(instance));
+        }
+
+        /// <summary>
+        /// Le bas du modèle (ses pieds), en m dans le monde : la boîte de chaque maillage, en pose de liaison, pas celle de
+        /// son rendu. Florent, 11 décembre 2026 : « Froggy ne touche pas le sol ». La boîte d'un SkinnedMeshRenderer
+        /// importé descend de 9 à 19 cm sous les pieds (mesuré sur les quatre espèces : pieds à 0, contour à −0,9 cm,
+        /// boîte du rendu à −10 à −20 cm) ; posée sur le bas du collider, elle les soulevait d'autant.
+        /// </summary>
+        public static float Pieds(GameObject racine)
+        {
+            float bas = float.PositiveInfinity;
+            foreach (var r in racine.GetComponentsInChildren<Renderer>())
+            {
+                Mesh mesh = r is SkinnedMeshRenderer smr ? smr.sharedMesh
+                    : r is MeshRenderer && r.TryGetComponent(out MeshFilter f) ? f.sharedMesh : null;
+                if (mesh == null) { bas = Mathf.Min(bas, r.bounds.min.y); continue; }
+                Bounds mb = mesh.bounds;
+                Matrix4x4 versMonde = r.transform.localToWorldMatrix;
+                for (int i = 0; i < 8; i++)
+                {
+                    var coin = mb.center + Vector3.Scale(mb.extents,
+                        new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
+                    bas = Mathf.Min(bas, versMonde.MultiplyPoint3x4(coin).y);
+                }
+            }
+            return float.IsPositiveInfinity(bas) ? racine.transform.position.y : bas;
         }
 
         /// <summary>

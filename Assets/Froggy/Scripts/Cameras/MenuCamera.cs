@@ -185,7 +185,9 @@ namespace Froggy.Cameras
                 wow.SensibiliteSouris = Curseur("Sensibilité de la souris (°/pixel)", wow.SensibiliteSouris, 0.03f, 0.5f, "0.00");
                 wow.VitesseVirage = Curseur("Virage au clavier (°/s)", wow.VitesseVirage, 60f, 360f, "0");
                 wow.ChampTroisiemePersonne = Curseur("Champ de vision (°)", wow.ChampTroisiemePersonne, 40f, 90f, "0");
-                wow.DistanceMax = Curseur("Distance max (m)", wow.DistanceMax, 4f, 30f, "0.0");
+                wow.DistanceFixe = GUILayout.Toggle(wow.DistanceFixe, " Distance fixe (décoché : la molette d'avant)");
+                if (wow.DistanceFixe) wow.DistanceFixee = Curseur("Distance fixe (m)", wow.DistanceFixee, 1f, 8f, "0.0");
+                else wow.DistanceMax = Curseur("Distance max (m)", wow.DistanceMax, 4f, 30f, "0.0");
                 wow.InverserY = GUILayout.Toggle(wow.InverserY, " Inverser l'axe vertical");
                 wow.VoirAtterrissage = GUILayout.Toggle(wow.VoirAtterrissage, " Voir où l'on atterrit (cadre posé en l'air, regard vers la chute)");
                 GUILayout.Label($"Distance actuelle : {wow.Distance:0.0} m{(wow.PremierePersonne ? " (première personne)" : "")}");

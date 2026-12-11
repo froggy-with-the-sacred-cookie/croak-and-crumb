@@ -37,6 +37,12 @@ namespace Froggy.Objets
         /// <summary>L'onde vient de partir : son centre et son rayon.</summary>
         public event Action<Vector3, float> Onde;
 
+        /// <summary>
+        /// Une Froggy est prise dans l'onde (son geste « repoussé ») : annoncé sur chaque machine pour toutes, même la
+        /// Froggy d'un autre joueur, que seul son propriétaire pousse.
+        /// </summary>
+        public event Action<GameObject> Repousse;
+
         /// <summary>Les élans en cours (un test ou un HUD peut les lire).</summary>
         public int ElansEnCours => elans.Count;
 
@@ -95,7 +101,8 @@ namespace Froggy.Objets
         }
 
         /// <summary>
-        /// L'onde part de « auteur » : chaque cible au sol et à portée est repoussée. Rend les cibles repoussées.
+        /// L'onde part de « auteur » : chaque cible au sol et à portée est repoussée. Rend les cibles repoussées (poussées
+        /// ici : un corps cinématique, la Froggy d'un autre joueur en ligne, est seulement annoncé par Repousse).
         /// Un test donne ses cibles ; en jeu, ce sont tous les joueurs de la scène (Cibles()).
         /// </summary>
         public List<Rigidbody> Croasser(GameObject auteur, IEnumerable<Rigidbody> cibles)
@@ -106,7 +113,7 @@ namespace Froggy.Objets
             autres.Clear();
             foreach (var c in cibles)
             {
-                if (c == null || c.gameObject == auteur || c.isKinematic) continue;
+                if (c == null || c.gameObject == auteur) continue;
                 if (PorteurCookies.Allies(auteur, c.gameObject)) continue;   // 2v2 : l'onde épargne les alliés
                 var cookies = c.GetComponent<PorteurCookies>();
                 if (cookies != null && cookies.Intouchable) continue;
@@ -119,6 +126,8 @@ namespace Froggy.Objets
             foreach (var p in pousses)
             {
                 var c = corps[p.Joueur - 1];
+                Repousse?.Invoke(c.gameObject);
+                if (c.isKinematic) continue;   // poussée chez son propriétaire, où l'onde part aussi
                 c.linearVelocity = p.Direction * reglages.poussee + Vector3.up * reglages.montee;
                 repoussees.Add(c);
             }

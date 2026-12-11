@@ -218,5 +218,14 @@ namespace Froggy.Outils.Tests
             Assert.That(CameraOrbitale.Zoomer(14.5f, 3f, 1f, 15f, 0.8f), Is.EqualTo(15f));
             Assert.That(CameraOrbitale.Zoomer(0f, 0f, 1f, 15f, 0.8f), Is.EqualTo(0f));
         }
+
+        [Test]
+        public void DistanceFixeLaMoletteNeFaitRien()
+        {
+            // Florent, 11 décembre 2026 : la caméra reste à sa distance ; décochée, la molette d'avant revient
+            Assert.That(CameraOrbitale.Molette(true, 2.2f, 2.2f, -3f, 1f, 15f, 0.8f), Is.EqualTo(2.2f));
+            Assert.That(CameraOrbitale.Molette(true, 2.2f, 2.2f, 5f, 1f, 15f, 0.8f), Is.EqualTo(2.2f));
+            Assert.That(CameraOrbitale.Molette(false, 2.2f, 6f, -1f, 1f, 15f, 0.8f), Is.EqualTo(5f));
+        }
     }
 }

@@ -122,6 +122,33 @@ namespace Froggy.Outils.Tests
             Assert.That(allie.linearVelocity, Is.EqualTo(Vector3.zero));
         }
 
+        /// <summary>
+        /// En ligne, la Froggy d'un autre joueur est cinématique ici : l'onde ne la pousse pas (son propriétaire le fait),
+        /// mais l'annonce, pour que son geste « repoussé » se voie sur toutes les machines (P7-04).
+        /// </summary>
+        [Test]
+        public void LaFroggyDUnAutreEstAnnonceeSansEtrePoussee()
+        {
+            var reglages = ScriptableObject.CreateInstance<ReglagesSuperCroassement>();
+            aDetruire.Add(reglages);
+            scene = EditorSceneManager.NewPreviewScene();
+            var sol = Objet("Sol", new Vector3(0f, -0.5f, 0f));
+            sol.AddComponent<BoxCollider>().size = new Vector3(40f, 1f, 40f);
+            var froggy = Objet("Froggy", new Vector3(0f, 0.5f, 0f));
+            var voisin = Corps("Voisin", new Vector3(2f, 0.5f, 0f));
+            var distante = Corps("Distante", new Vector3(-2f, 0.5f, 0f));
+            distante.isKinematic = true;
+            var effet = Objet("Effet", Vector3.zero).AddComponent<EffetSuperCroassement>();
+            effet.Regler(reglages);
+            var annoncees = new List<GameObject>();
+            effet.Repousse += annoncees.Add;
+
+            var repoussees = effet.Croasser(froggy, new[] { voisin, distante });
+            Assert.That(repoussees, Is.EqualTo(new[] { voisin }), "seul le corps d'ici est poussé ici");
+            Assert.That(distante.linearVelocity, Is.EqualTo(Vector3.zero));
+            Assert.That(annoncees, Is.EquivalentTo(new[] { voisin.gameObject, distante.gameObject }), "les deux jouent « repoussé »");
+        }
+
         private Rigidbody Corps(string nom, Vector3 position)
         {
             var go = Objet(nom, position);

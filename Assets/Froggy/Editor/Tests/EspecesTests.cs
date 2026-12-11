@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Froggy.Especes;
 using Froggy.Interface;
 using Froggy.Personnages;
@@ -11,8 +12,8 @@ namespace Froggy.Outils.Tests
     /// <summary>
     /// Espèces (RETENTION.md, section 4), sans scène ni réseau : le catalogue et ses textes, le choix du joueur, le
     /// choix dans le salon (plusieurs joueurs peuvent prendre la même), l'apparence provisoire (Froggy P reteinte), le
-    /// modèle de chaque espèce (Meshy armé, humanoïde, gestes de P) et un portrait par espèce pour l'écran « Choisis ta
-    /// grenouille ».
+    /// modèle de chaque espèce (Meshy armé, humanoïde, ses propres gestes et ceux de P pour comparer) et un portrait par
+    /// espèce pour l'écran « Choisis ta grenouille ».
     /// </summary>
     public class EspecesTests
     {
@@ -219,21 +220,98 @@ namespace Froggy.Outils.Tests
 
         // ---------------------------------------------------------------- Modèles des espèces (Meshy armés)
 
+        // le geste propre à chaque espèce (RETENTION.md § 4), fait par Tools/blender/especes_animations.py
+        private static readonly Dictionary<Espece, string> GesteDEspece = new Dictionary<Espece, string>
+        {
+            { Espece.Froggy, "BondCharge" }, { Espece.Ouaouaron, "CroassementTaureau" },
+            { Espece.RainetteDuJapon, "Fondu" }, { Espece.Dendrobate, "PeauToxique" },
+        };
+
         [Test]
-        public void ChaqueEspeceASonModeleHumanoideAvecLesGestesDeP()
+        public void ChaqueEspeceASesGestesEtGardeCeuxDeP()
+        {
+            // 11 décembre 2026 : le caractère de chaque espèce (Docs/Design/CARACTERES.md) ; P revient par le menu
+            var fiche = UnityEditor.AssetDatabase.LoadAssetAtPath<ModelesEspeces>(MenuEspeces.Fiche);
+            var gestesDeP = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(MenuEspeces.ControleurP);
+            var etatsDeP = gestesDeP.layers[0].stateMachine.states.Select(e => e.state.name).ToList();
+            foreach (FicheEspece f in ContenuEspeces.Toutes)
+            {
+                ModelesEspeces.Modele m = fiche.Pour(f.Espece);
+                Assert.That(m, Is.Not.Null, f.Nom + " : pas de modèle");
+                Assert.That(m.gestesP, Is.EqualTo(gestesDeP), f.Nom + " : les gestes de P, pour comparer");
+                var ac = m.animateur as UnityEditor.Animations.AnimatorController;
+                Assert.That(ac, Is.Not.Null.And.Not.EqualTo(gestesDeP), f.Nom + " : ses propres gestes");
+                Assert.That(UnityEditor.AssetDatabase.GetAssetPath(ac), Is.EqualTo(MenuEspeces.CheminControleur(f.Espece)));
+                foreach (var clip in ac.animationClips)
+                    Assert.That(UnityEditor.AssetDatabase.GetAssetPath(clip), Does.StartWith(MenuEspeces.CheminGestes(f.Espece)),
+                        $"{f.Nom} : « {clip.name} » vient d'un autre personnage");
+                var etats = ac.layers[0].stateMachine.states.Select(e => e.state).ToDictionary(e => e.name);
+                foreach (string nom in etatsDeP)
+                    Assert.That(etats.ContainsKey(nom), Is.True, $"{f.Nom} : pas d'état « {nom} » (Froggy P l'a)");
+                Assert.That(etats.ContainsKey(GesteDEspece[f.Espece]), Is.True, f.Nom + " : son geste d'espèce");
+                Assert.That(etats.ContainsKey(ReglesGestes.Attente), Is.True, f.Nom + " : son geste d'attente");
+                Assert.That(etats[ReglesGestes.Attente].transitions.Any(t => !t.hasExitTime
+                    && t.conditions.Any(c => c.parameter == "Vitesse")), Is.True, f.Nom + " : bouger coupe l'attente");
+                Assert.That(ac.layers.Any(l => l.name == ReglesGestes.CoucheHautDuCorps), Is.True, f.Nom + " : porter la pile");
+            }
+        }
+
+        [Test]
+        public void LeModeleAfficheGonfleSaGorgeEtLeOuaouaronEnRiant()
+        {
+            var fiche = UnityEditor.AssetDatabase.LoadAssetAtPath<ModelesEspeces>(MenuEspeces.Fiche);
+            foreach (FicheEspece f in ContenuEspeces.Toutes)
+            {
+                var corps = fiche.Pour(f.Espece).modele.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                    .Where(r => r.name != ModelesEspeces.NomContour).ToList();
+                Assert.That(corps.Any(r => r.sharedMesh.GetBlendShapeIndex("Gorge") >= 0), Is.True, f.Nom + " : forme « Gorge »");
+            }
+            // la victoire du ouaouaron rit du ventre, gorge gonflée : le clip porte la courbe de la forme
+            var victoire = UnityEditor.AssetDatabase.LoadAllAssetsAtPath(MenuEspeces.CheminGestes(Espece.Ouaouaron)
+                + "/Froggy_Ouaouaron_Victoire.fbx").OfType<AnimationClip>().First(c => !c.name.StartsWith("__preview__"));
+            Assert.That(UnityEditor.AnimationUtility.GetCurveBindings(victoire).Any(b => b.propertyName == "blendShape.Gorge"),
+                Is.True, "la gorge du ouaouaron dans sa victoire");
+        }
+
+        [Test]
+        public void LesPiedsDuModeleTouchentLeSol()
+        {
+            // Florent, 11 décembre 2026 : « Froggy ne touche pas le sol ». Le modèle se pose par ses pieds (Pieds), pas par
+            // la boîte de son rendu, qui descendait de 9 à 19 cm plus bas que la peau et le soulevait d'autant.
+            var fiche = UnityEditor.AssetDatabase.LoadAssetAtPath<ModelesEspeces>(MenuEspeces.Fiche);
+            foreach (FicheEspece f in ContenuEspeces.Toutes)
+            {
+                var go = Object.Instantiate(fiche.Pour(f.Espece).modele);
+                try
+                {
+                    go.transform.localScale = Vector3.one * 0.9f;
+                    float peau = float.PositiveInfinity;
+                    foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    {
+                        var cuit = new Mesh();
+                        r.BakeMesh(cuit, true);
+                        foreach (Vector3 v in cuit.vertices) peau = Mathf.Min(peau, r.transform.TransformPoint(v).y);
+                        Object.DestroyImmediate(cuit);
+                    }
+                    Assert.That(FroggyApparence.Pieds(go), Is.EqualTo(peau).Within(0.03f), f.Nom + " : pieds à plus de 3 cm de la peau");
+                }
+                finally { Object.DestroyImmediate(go); }
+            }
+        }
+
+        [Test]
+        public void ChaqueEspeceASonModeleHumanoide()
         {
             var fiche = UnityEditor.AssetDatabase.LoadAssetAtPath<ModelesEspeces>(MenuEspeces.Fiche);
             Assert.That(fiche, Is.Not.Null, "fiche absente : menu Froggy ▸ Espèces ▸ Brancher les modèles");
             Assert.That(Resources.Load<ModelesEspeces>(ModelesEspeces.Chemin), Is.EqualTo(fiche), "lue en jeu par Resources");
-            Assert.That(fiche.Pour(Espece.Froggy), Is.Null, "Froggy garde le modèle du menu de debug");
             var gestesDeP = UnityEditor.AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(MenuEspeces.ControleurP);
             Assert.That(gestesDeP, Is.Not.Null);
+            // Froggy comprise depuis le 11 décembre 2026 (refaite dans le style des espèces ; P revient par le menu)
             foreach (FicheEspece f in ContenuEspeces.Toutes)
             {
-                if (f.Espece == Espece.Froggy) continue;
                 ModelesEspeces.Modele m = fiche.Pour(f.Espece);
                 Assert.That(m, Is.Not.Null, f.Nom + " : pas de modèle");
-                Assert.That(m.animateur, Is.EqualTo(gestesDeP), f.Nom + " : les gestes de Froggy P");
                 Avatar avatar = null;
                 foreach (Object o in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(UnityEditor.AssetDatabase.GetAssetPath(m.modele)))
                     if (o is Avatar a) avatar = a;

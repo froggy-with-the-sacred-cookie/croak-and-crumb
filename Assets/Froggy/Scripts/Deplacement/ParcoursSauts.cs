@@ -193,7 +193,7 @@ namespace Froggy.Deplacement
             corps.rotation = Quaternion.Euler(0f, cap, 0f);
             corps.transform.SetPositionAndRotation(p, corps.rotation);
             var cam = FindAnyObjectByType<CameraOrbitale>();
-            if (cam != null && cam.isActiveAndEnabled) cam.Regler(cap, 18f, 6f);
+            if (cam != null && cam.isActiveAndEnabled) cam.Regler(cap, 18f, cam.DistanceRepos);
             courante = 0;
             serie = 0;
             place = true;

@@ -20,7 +20,8 @@ namespace Froggy.Cameras
     /// - avec DeplacementWow sur le joueur (recul face à l'avant, Q / E, deux boutons pour avancer, course automatique),
     ///   elle l'active et le coupe avec elle : une seule case pour revenir au Template ;
     /// - au relâcher d'un bouton, le curseur revient où il était ;
-    /// - molette : on rapproche ou on éloigne, jusqu'à la première personne (Froggy se cache, son ombre reste) ;
+    /// - distance fixe (Florent, 11 décembre 2026) : 2,2 m, la molette ne fait rien. Décochée (version d'avant), la
+    ///   molette rapproche ou éloigne, jusqu'à la première personne (Froggy se cache, son ombre reste) ;
     /// - un mur entre Froggy et la caméra : elle se rapproche aussitôt, puis se rallonge doucement (rien ne devient
     ///   transparent, skill camera). Comme WoW, seuls le sol et les murs l'arrêtent (colliders sous un BloqueCamera) :
     ///   elle traverse le petit décor. Florent, 28 octobre 2026 : butée contre chaque pierre, rocher ou bambou, elle
@@ -50,6 +51,11 @@ namespace Froggy.Cameras
 
         [Header("Distance, en m")]
         [SerializeField] private float distanceDepart = 6f;
+        [Tooltip("Florent, 11 décembre 2026 : la caméra reste à distanceFixee, la molette ne zoome plus (ni première " +
+                 "personne). Décocher rend la molette et distanceDepart (version d'avant, aussi dans le menu de debug).")]
+        [SerializeField] private bool distanceFixe = true;
+        [Tooltip("Mesurée sur sa capture du 11 décembre 2026 (≈ 2,2 m, estimée d'après la place de Froggy à l'écran).")]
+        [SerializeField] private float distanceFixee = 2.2f;
         [SerializeField] private float distanceMax = 15f;
         [Tooltip("Mètres par cran de molette.")]
         [SerializeField] private float pasMolette = 1f;
@@ -149,6 +155,19 @@ namespace Froggy.Cameras
             set { distanceMax = value; distanceVoulue = Mathf.Min(distanceVoulue, value); }
         }
         public bool VoirAtterrissage { get => voirAtterrissage; set => voirAtterrissage = value; }
+        /// <summary>La caméra reste à DistanceFixee, sans molette (décoché : la molette d'avant).</summary>
+        public bool DistanceFixe
+        {
+            get => distanceFixe;
+            set { distanceFixe = value; distanceVoulue = DistanceRepos; }
+        }
+        public float DistanceFixee
+        {
+            get => distanceFixee;
+            set { distanceFixee = Mathf.Max(seuilPremierePersonne, value); if (distanceFixe) distanceVoulue = distanceFixee; }
+        }
+        /// <summary>La distance voulue sans obstacle : la distance fixe, ou celle du départ avec la molette.</summary>
+        public float DistanceRepos => distanceFixe ? distanceFixee : distanceDepart;
         /// <summary>Inclinaison ajoutée en ce moment pour voir où l'on tombe, en degrés.</summary>
         public float InclinaisonChute => inclinaisonChute;
         /// <summary>Le point d'atterrissage prédit, s'il y en a un (Froggy en l'air).</summary>
@@ -187,7 +206,7 @@ namespace Froggy.Cameras
             {
                 cap = lacet = joueur.eulerAngles.y;
                 inclinaison = inclinaisonDepart;
-                distanceVoulue = distanceZoom = distance = distanceDepart;
+                distanceVoulue = distanceZoom = distance = DistanceRepos;
                 Recaler();
                 initialise = true;
             }
@@ -285,7 +304,8 @@ namespace Froggy.Cameras
                 lacet = Mathf.MoveTowardsAngle(lacet, cap, vitesseRetour * Time.deltaTime);
 
             if (souris != null)
-                distanceVoulue = Zoomer(distanceVoulue, -souris.scroll.ReadValue().y, pasMolette, distanceMax, seuilPremierePersonne);
+                distanceVoulue = Molette(distanceFixe, distanceFixee, distanceVoulue, -souris.scroll.ReadValue().y, pasMolette,
+                    distanceMax, seuilPremierePersonne);
         }
 
         private void FixedUpdate()
@@ -320,7 +340,9 @@ namespace Froggy.Cameras
             float libre = Libre(physique, pivot, arriere, distanceZoom, rayon, obstacles, joueur, touches, toutBloque);
             distance = Suivre(distance, libre, distanceZoom, ref vitesseRallonge, tempsRallonge, dt);
             Vector3 posCam = pivot + arriere * distance;
-            cam.transform.SetPositionAndRotation(posCam, rotation);
+            // la secousse d'un coup (Froggy.Socle.Ressenti, le seul chemin), bien plus faible en première personne
+            Vector3 secousse = Froggy.Socle.Ressenti.Decalage * Mathf.Lerp(0.3f, 1f, t);
+            cam.transform.SetPositionAndRotation(posCam + secousse, rotation);
             cam.fieldOfView = Mathf.Lerp(champPremierePersonne, champTroisiemePersonne, t);
             Cacher(distance < seuilPremierePersonne * 0.5f);
 
@@ -480,6 +502,10 @@ namespace Froggy.Cameras
             float d = Mathf.Clamp(entree, -1f, 1f) * vitesse * dt;
             return (Mathf.Repeat(cap + d, 360f), regardeAilleurs ? lacet : Mathf.Repeat(lacet + d, 360f));
         }
+
+        /// <summary>La distance voulue après un mouvement de molette : la distance fixe si elle est cochée, sinon Zoomer.</summary>
+        public static float Molette(bool fixe, float fixee, float distance, float crans, float pas, float max, float seuil)
+            => fixe ? fixee : Zoomer(distance, crans, pas, max, seuil);
 
         /// <summary>La distance voulue après un mouvement de molette : bornée, et ramenée à 0 sous le seuil de la première personne.</summary>
         public static float Zoomer(float distance, float crans, float pas, float max, float seuil)

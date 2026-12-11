@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Froggy.Interface;
 using Froggy.Objets;
+using Froggy.Personnages;
 using Froggy.Regles;
 using Froggy.Socle;
 using UnityEngine;
@@ -14,6 +15,8 @@ namespace Froggy.Audio
     /// Resources/Sons_Froggy est posé tout seul s'il manque (EquipeurSons, #157). Le volume suit Paramètres ▸ Effets.
     /// Deux catalogues : les effets ElevenLabs (Froggy_Sons_ElevenLabs, choisis par Florent en décembre 2026) et ceux
     /// d'avant, faits par Pauline avec Sound Forge (Froggy_Sons), rappelés par le menu Froggy ▸ Sons d'avant (VersionSons).
+    /// La torgnole sonne au contact de la main et le cookie lâché à son arrivée au sol (11 décembre 2026, ReglesImpact) :
+    /// un son qui part avant ce qu'on voit casse l'impact. Ces deux-là sont programmés à l'échantillon (PlayScheduled).
     /// </summary>
     public sealed class SonsPartie : MonoBehaviour
     {
@@ -112,7 +115,22 @@ namespace Froggy.Audio
             }
             aJouer.Clear();
             SonsDe(evenement, miroir, joueurs, aJouer);
-            foreach (var (son, ou) in aJouer) Jouer(son, ou);
+            foreach (var (son, ou) in aJouer) Jouer(son, ou, 1f, Delai(evenement, son, ReglesImpact.Avant));
+        }
+
+        /// <summary>
+        /// Quand ce son doit partir après l'événement, en s : l'impact d'une torgnole au contact de la main, le cookie
+        /// lâché quand il touche le sol (après le contact du coup qui le fait tomber, s'il y en a un en route). Le reste,
+        /// tout de suite ; tout, avec la torgnole d'avant.
+        /// </summary>
+        public static float Delai(in EvenementPartie e, IdSon son, bool avant)
+        {
+            if (avant) return 0f;
+            if (son == IdSon.TorgnoleImpact && e.Type == TypeEvenement.CoupDonne) return ReglesImpact.Contact(false);
+            if (son == IdSon.CookieLache && e.Type == TypeEvenement.CookieLache && e.Auteur != null
+                && e.Auteur.GetComponent<FroggyApparence>() != null)   // une Froggy : son cookie tombe de sa tête
+                return Impacts.AvantCoup(e.Auteur) + ReglesImpact.Vol(false);
+            return 0f;
         }
 
         /// <summary>
@@ -179,14 +197,16 @@ namespace Froggy.Audio
             return plusProche;
         }
 
-        public bool Jouer(IdSon son, Vector3 position, float intensite = 1f)
+        /// <summary>Joue un son à « position », tout de suite ou dans « delai » secondes (programmé à l'échantillon).</summary>
+        public bool Jouer(IdSon son, Vector3 position, float intensite = 1f, float delai = 0f)
         {
             if (volume <= 0f || intensite <= 0f || !etats.TryGetValue(son, out var etat)) return false;
             float effets = ReglagesJoueur.Actuels.volumeEffets;   // Paramètres ▸ Effets, lu au moment où le son part
             if (effets <= 0f) return false;
             double maintenant = AudioSettings.dspTime;
+            double depart = maintenant + Math.Max(0f, delai);
             var reglage = etat.Reglages;
-            if (maintenant - etat.DerniereLecture < reglage.intervalleMinimal) return false;
+            if (depart - etat.DerniereLecture < reglage.intervalleMinimal) return false;
             var v = ChoisirVoix(son, reglage.maxVoix, reglage.priorite, maintenant);
             if (v == null) return false;
 
@@ -198,11 +218,12 @@ namespace Froggy.Audio
             source.spatialBlend = reglage.spatialisation;
             source.priority = reglage.priorite;
             source.volume = volume * effets * reglage.volume * Mathf.Clamp01(intensite);
-            source.Play();
+            if (depart > maintenant) source.PlayScheduled(depart);
+            else source.Play();
             v.Son = son;
-            v.Debut = maintenant;
-            v.Fin = maintenant + source.clip.length / source.pitch;
-            etat.DerniereLecture = maintenant;
+            v.Debut = depart;
+            v.Fin = depart + source.clip.length / source.pitch;
+            etat.DerniereLecture = depart;
             return true;
         }
 
