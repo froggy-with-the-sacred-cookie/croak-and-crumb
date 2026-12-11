@@ -30,7 +30,7 @@ namespace Froggy.Interface
         private bool empriseConnue, empriseParSol;
         private Renderer solMinimap;
         private RenderTexture photoMinimap;
-        private float prochaineEmprise;
+        private float prochaineEmprise, debutRecherche = -1f;
 
         /// <summary>La minimap est affichée (pour les tests).</summary>
         public bool MinimapVisible => minimap != null && minimap.gameObject.activeInHierarchy;
@@ -186,13 +186,29 @@ namespace Froggy.Interface
             return new Vector2(uv.x * taille.x, uv.y * taille.y);
         }
 
-        // l'arène chargée : son emprise et sa photo, une fois ; de nouveau si son sol disparaît (autre scène)
+        // l'arène chargée : son emprise et sa photo, une fois son sol là (le jardin arrive en différé, après le HUD) ; de
+        // nouveau si ce sol disparaît (autre scène). Sans sol au bout de ReglesMinimap.AttenteSol, les repères, et le sol
+        // se cherche encore (toutes les 3 s) pour prendre sa place
         private void ChercherEmprise()
         {
-            if (empriseConnue && empriseParSol && solMinimap == null) empriseConnue = false;
-            if (empriseConnue || !Application.isPlaying || Time.unscaledTime < prochaineEmprise) return;
-            prochaineEmprise = Time.unscaledTime + 1f;
-            if (!PhotoMinimap.Trouver(out Rect emprise, out Renderer sol, out float hauteur)) return;
+            if (empriseConnue && empriseParSol && solMinimap == null)
+            {
+                empriseConnue = false;
+                debutRecherche = -1f;
+            }
+            if ((empriseConnue && empriseParSol) || !Application.isPlaying || Time.unscaledTime < prochaineEmprise) return;
+            float t = Time.unscaledTime;
+            prochaineEmprise = t + (empriseConnue ? 3f : 1f);
+            if (debutRecherche < 0f) debutRecherche = t;
+
+            if (PhotoMinimap.TrouverSol(out Rect emprise, out Renderer sol, out float hauteur))
+                Prendre(emprise, hauteur, sol);
+            else if (!empriseConnue && ReglesMinimap.SeRabattre(t - debutRecherche) && PhotoMinimap.TrouverReperes(out emprise, out hauteur))
+                Prendre(emprise, hauteur, null);
+        }
+
+        private void Prendre(Rect emprise, float hauteur, Renderer sol)
+        {
             empriseMinimap = emprise;
             solMinimap = sol;
             empriseParSol = sol != null;

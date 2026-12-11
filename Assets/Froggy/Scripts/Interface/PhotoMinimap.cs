@@ -22,30 +22,43 @@ namespace Froggy.Interface
         public const float MargeReperes = 8f;
 
         /// <summary>
-        /// L'emprise de l'arène (x, z en mètres) et le sol qui l'a donnée (null si elle vient des repères). Faux : rien
-        /// trouvé (pas d'arène chargée).
+        /// L'emprise de l'arène (x, z en mètres) d'après son sol, et ce sol. Faux : pas encore d'arène chargée (le jardin
+        /// arrive en différé, DecorDeTest : la minimap attend ce sol avant sa photo).
         /// </summary>
-        public static bool Trouver(out Rect emprise, out Renderer sol, out float hauteur)
+        public static bool TrouverSol(out Rect emprise, out Renderer sol, out float hauteur)
         {
             emprise = default;
             sol = null;
             hauteur = 0f;
             Bounds b = default;
-            bool trouve = false;
             foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
             {
                 if (!r.name.StartsWith(PrefixeSol)) continue;
-                if (!trouve) { b = r.bounds; sol = r; trouve = true; }
+                if (sol == null) { b = r.bounds; sol = r; }
                 else b.Encapsulate(r.bounds);
             }
-            if (!trouve)
-            {
-                var reperes = RepereArene.Actifs();
-                if (reperes.Count < 2) return false;
-                b = new Bounds(reperes[0].transform.position, Vector3.zero);
-                foreach (var r in reperes) b.Encapsulate(r.transform.position);
-                b.Expand(new Vector3(MargeReperes * 2f, 4f, MargeReperes * 2f));
-            }
+            if (sol == null) return false;
+            return Emprise(b, out emprise, out hauteur);
+        }
+
+        /// <summary>
+        /// À défaut de sol reconnu (une autre arène), l'emprise des repères du Bâtisseur, avec une marge. À ne prendre
+        /// qu'après avoir attendu le sol : les repères de la partie sont là avant le décor.
+        /// </summary>
+        public static bool TrouverReperes(out Rect emprise, out float hauteur)
+        {
+            emprise = default;
+            hauteur = 0f;
+            var reperes = RepereArene.Actifs();
+            if (reperes.Count < 2) return false;
+            var b = new Bounds(reperes[0].transform.position, Vector3.zero);
+            foreach (var r in reperes) b.Encapsulate(r.transform.position);
+            b.Expand(new Vector3(MargeReperes * 2f, 4f, MargeReperes * 2f));
+            return Emprise(b, out emprise, out hauteur);
+        }
+
+        private static bool Emprise(Bounds b, out Rect emprise, out float hauteur)
+        {
             emprise = Rect.MinMaxRect(b.min.x, b.min.z, b.max.x, b.max.z);
             hauteur = b.max.y;
             return emprise.width > 1f && emprise.height > 1f;
