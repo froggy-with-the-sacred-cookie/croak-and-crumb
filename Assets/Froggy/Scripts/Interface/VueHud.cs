@@ -15,6 +15,8 @@ namespace Froggy.Interface
         public Vector3 Tete;
         /// <summary>Son équipe en 2v2 (ReglesEquipes.Aucune sinon) : l'équipe 2 a un jeton en losange.</summary>
         public int Equipe;
+        /// <summary>Vrai : ni étiquette ni flèche (une rivale camouflée, ReglesReperage.Etiqueter).</summary>
+        public bool Cache;
     }
 
     /// <summary>Ce que la vue lit en plus de l'état : les icônes des touches et de l'objet, les messages courts, les Froggy.</summary>
@@ -103,9 +105,19 @@ namespace Froggy.Interface
             public Text Numero, Score;
         }
 
+        // une Froggy hors champ (repérage du 11/12/2026) : son jeton au bord de l'écran, une pointe à sa couleur vers elle
+        private class Fleche
+        {
+            public RectTransform Rect, Axe;
+            public Image Jeton;
+            public TriangleHud Pointe;
+            public Text Numero;
+        }
+
         private readonly List<Pastille> pastilles = new List<Pastille>();
         private readonly Etiquette[] etiquettes = new Etiquette[2];
         private readonly List<Repere> reperes = new List<Repere>();
+        private readonly List<Fleche> fleches = new List<Fleche>();
         private RectTransform haut, bas, fin, barre, barrePleine, meteo, repere, repereAxe;
         private Text minuteur, sousMinuteur, scoreEquipes, decompte, decompteSous, meteoTexte, message, finTitre, finRaison;
         private Image meteoIcone;
@@ -200,6 +212,9 @@ namespace Froggy.Interface
         public bool RepereSacreVisible => repere != null && repere.gameObject.activeSelf;
         /// <summary>Le repère est au bord de l'écran (le cookie sacré est hors champ).</summary>
         public bool RepereSacreAuBord { get; private set; }
+        /// <summary>Les étiquettes au-dessus des têtes et les flèches des Froggy hors champ affichées (pour les tests).</summary>
+        public int EtiquettesVisibles { get; private set; }
+        public int FlechesVisibles { get; private set; }
 
         // ---------------------------------------------------------------- Construction
 
@@ -361,6 +376,22 @@ namespace Froggy.Interface
                 r.Score = Ecrire("Score", r.Rect, "", 28, Creme, TextAnchor.MiddleLeft, new Vector2(0f, .5f), new Vector2(72f, 1f), new Vector2(40f, 44f), 3f);
                 r.Rect.gameObject.SetActive(false);
                 reperes.Add(r);
+            }
+
+            // les Froggy hors champ (repérage du 11/12/2026) : le jeton du joueur (couleur, forme, numéro) et une pointe à sa
+            // couleur cernée d'encre ; plus petits que le repère du cookie sacré, qui reste au-dessus
+            for (int i = 0; i < 4; i++)
+            {
+                var f = new Fleche();
+                // deuxième version (11/12/2026, trop petites) : de la taille du repère du cookie sacré, ou presque
+                f.Rect = Rect("Hors champ " + (i + 1), racine, Vector2.zero, new Vector2(.5f, .5f), Vector2.zero, new Vector2(56f, 56f));
+                f.Axe = Rect("Axe", f.Rect, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, Vector2.zero);
+                Pointe("Bord", f.Axe, Encre, new Vector2(24f, 0f), new Vector2(28f, 36f));
+                Pointe("Pointe", f.Axe, Color.white, new Vector2(27f, 0f), new Vector2(19f, 25f));
+                f.Pointe = f.Axe.Find("Pointe").GetComponent<TriangleHud>();
+                f.Jeton = Jeton(f.Rect, new Vector2(28f, -28f), 26f, out f.Numero, 28);
+                f.Rect.gameObject.SetActive(false);
+                fleches.Add(f);
             }
 
             // le repère du cookie sacré (#152) : disque d'or (la couleur du cookie, pas le turquoise du kappa, trop proche
@@ -761,28 +792,50 @@ namespace Froggy.Interface
         {
             Camera cam = Camera.main;
             bool montrer = cam != null && (e.Phase == Phase.EnJeu || e.Phase == Phase.Prolongation || !e.PartieConnue);
-            int n = 0;
+            bool avant = Personnages.VersionReperage.ReperesAvant;
+            float portee = Personnages.ReglesReperage.Portee(avant);
+            int n = 0, nf = 0;
             if (montrer)
             {
                 Vector2 taille = racine.rect.size;
+                float format = taille.x / Mathf.Max(1f, taille.y);
                 foreach (var f in d.Froggy)
                 {
-                    if (f.Joueur == e.Local || n >= reperes.Count) continue;
-                    Vector3 ecran = cam.WorldToScreenPoint(f.Tete);
-                    if (ecran.z <= .5f || ecran.z > 30f) continue;
-                    var vp = cam.ScreenToViewportPoint(ecran);
-                    if (vp.x < .03f || vp.x > .97f || vp.y < .05f || vp.y > .82f) continue;   // pas sous le HUD du haut
-                    var r = reperes[n++];
-                    r.Rect.gameObject.SetActive(true);
-                    r.Rect.anchoredPosition = SansChevauchement(new Vector2(vp.x * taille.x, vp.y * taille.y + 10f), n - 1);
-                    r.Contour.color = f.Couleur;
-                    r.Jeton.color = f.Couleur;
-                    Former(r.Jeton, e.ParEquipes && f.Equipe == 2);
-                    Texte(r.Numero, f.Joueur.ToString());
-                    Texte(r.Score, f.Cookies.ToString());
+                    if (f.Joueur == e.Local || f.Cache) continue;
+                    Vector3 vp = cam.WorldToViewportPoint(f.Tete);
+                    bool aLEcran = vp.z > .5f && vp.x >= .03f && vp.x <= .97f && vp.y >= .05f && vp.y <= .82f;   // pas sous le HUD du haut
+                    if (aLEcran)
+                    {
+                        if (vp.z > portee || n >= reperes.Count) continue;
+                        var r = reperes[n++];
+                        r.Rect.gameObject.SetActive(true);
+                        r.Rect.localScale = Vector3.one * (avant ? 1f : Personnages.ReglesReperage.Echelle(vp.z));
+                        r.Rect.anchoredPosition = SansChevauchement(new Vector2(vp.x * taille.x, vp.y * taille.y + 10f), n - 1);
+                        r.Contour.color = f.Couleur;
+                        r.Jeton.color = f.Couleur;
+                        Former(r.Jeton, e.ParEquipes && f.Equipe == 2);
+                        Texte(r.Numero, f.Joueur.ToString());
+                        Texte(r.Score, f.Cookies.ToString());
+                    }
+                    else if (!avant && nf < fleches.Count)
+                    {
+                        // hors champ, derrière la caméra compris : au bord de la zone libre, pointée vers elle (BordEcran)
+                        var a = fleches[nf++];
+                        Vector2 p = BordEcran.AuBord(vp, BordEcran.ZoneLibre, format, out float angle);
+                        a.Rect.gameObject.SetActive(true);
+                        a.Rect.anchoredPosition = new Vector2(p.x * taille.x, p.y * taille.y);
+                        a.Axe.localEulerAngles = new Vector3(0f, 0f, angle);
+                        a.Pointe.color = f.Couleur;
+                        a.Jeton.color = f.Couleur;
+                        Former(a.Jeton, e.ParEquipes && f.Equipe == 2);
+                        Texte(a.Numero, f.Joueur.ToString());
+                    }
                 }
             }
             for (int i = n; i < reperes.Count; i++) reperes[i].Rect.gameObject.SetActive(false);
+            for (int i = nf; i < fleches.Count; i++) fleches[i].Rect.gameObject.SetActive(false);
+            EtiquettesVisibles = n;
+            FlechesVisibles = nf;
         }
 
         // deux Froggy proches : la seconde étiquette monte au-dessus de la première au lieu de la recouvrir
@@ -841,6 +894,8 @@ namespace Froggy.Interface
         private void CacherReperes()
         {
             foreach (var r in reperes) r.Rect.gameObject.SetActive(false);
+            foreach (var f in fleches) f.Rect.gameObject.SetActive(false);
+            EtiquettesVisibles = FlechesVisibles = 0;
         }
 
         private void MontrerFin(EtatHud e)
