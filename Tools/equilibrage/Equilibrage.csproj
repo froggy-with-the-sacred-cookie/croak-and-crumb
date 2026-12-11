@@ -20,6 +20,7 @@
     <Compile Include="Programme.cs" />
     <Compile Include="$(Racine)/Editor/Equilibrage/*.cs" Exclude="$(Racine)/Editor/Equilibrage/OutilEquilibrage.cs;$(Racine)/Editor/Equilibrage/ReglesEnJeu.cs" />
     <Compile Include="$(Racine)/Scripts/Regles/ReglesPartie.cs;$(Racine)/Scripts/Regles/ModeDeJeu.cs;$(Racine)/Scripts/Regles/ReglesEquipes.cs;$(Racine)/Scripts/Regles/ReglesCookies.cs;$(Racine)/Scripts/Regles/ReglesTorgnole.cs;$(Racine)/Scripts/Regles/ReglesCookieSacre.cs;$(Racine)/Scripts/Regles/ReglesDash.cs" />
+    <Compile Include="$(Racine)/Scripts/Deplacement/ReglesElan.cs" />
     <Compile Include="$(Racine)/Scripts/Bots/ReglesBot.cs;$(Racine)/Scripts/Bots/ReglagesBot.cs" />
     <Compile Include="$(Racine)/Scripts/Objets/ReglesObjets.cs;$(Racine)/Scripts/Objets/ReglesGelEclair.cs;$(Racine)/Scripts/Objets/ReglesSuperCroassement.cs;$(Racine)/Scripts/Objets/ReglesCamouflage.cs;$(Racine)/Scripts/Objets/ReglagesCamouflage.cs;$(Racine)/Scripts/Objets/FicheObjet.cs" />
     <Compile Include="$(Racine)/Scripts/Meteo/ReglesMeteo.cs;$(Racine)/Scripts/Meteo/DefinitionEvenement.cs" />

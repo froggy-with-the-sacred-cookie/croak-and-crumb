@@ -1,4 +1,5 @@
 using FishNet.Object;
+using FishNet.Object.Synchronizing;
 using Froggy.Deplacement;
 using Froggy.Especes;
 using Froggy.Personnages;
@@ -19,6 +20,8 @@ namespace Froggy.Reseau
     ///   s'anime d'après sa vitesse et le sol sous elle (FroggyApparence.VitesseExterne / AuSolExterne).
     /// La copie porte les cookies sous le numéro du joueur dans le salon (PorteurCookies) : l'hôte décide avec elle.
     /// Chaque copie prend l'espèce choisie par son joueur dans le salon (MembreSalon.Espece).
+    /// L'élan (PartieElan) se calcule chez le propriétaire ; il envoie sa part, arrondie à un seizième, et les autres la
+    /// dessinent sur sa copie (traits de vitesse, poussière). Cosmétique : sa vitesse arrive déjà par sa position.
     /// Pas encore : la prédiction (l'hôte qui fait foi), les coups et les objets en réseau (#128).
     /// </summary>
     public class FroggyReseau : NetworkBehaviour
@@ -35,6 +38,18 @@ namespace Froggy.Reseau
         private Vector3 dernierePosition, vitesse;
         private bool auSol = true;
         private readonly RaycastHit[] touches = new RaycastHit[8];
+
+        // l'élan de ce joueur, de 0 à 255 (0 à 1), écrit par l'hôte à la demande du propriétaire
+        private readonly SyncVar<byte> elan = new(0);
+        private byte elanEnvoye;
+        private float prochainEnvoiElan;
+        private DeplacementWow deplacement;
+
+        /// <summary>Intervalle minimal entre deux envois de l'élan par le propriétaire, en s (l'état part toutes les 0,1 s).</summary>
+        public const float IntervalleElan = 0.1f;
+
+        /// <summary>La part d'élan telle qu'elle part sur le réseau : arrondie à un seizième, de 0 à 255.</summary>
+        public static byte ElanEnOctet(float part) => (byte)(Mathf.RoundToInt(Mathf.Clamp01(part) * 15f) * 17);
 
         /// <summary>La Froggy de ce joueur (la copie qui se voit), ou null avant son arrivée.</summary>
         public GameObject Froggy => froggy;
@@ -53,6 +68,7 @@ namespace Froggy.Reseau
             }
             froggy = Copier(source, IsOwner);
             collisionFroggy = froggy.GetComponent<Collider>();
+            deplacement = froggy.GetComponent<DeplacementWow>();
             dernierePosition = transform.position;
             if (IsOwner) Locale = this;
         }
@@ -67,6 +83,7 @@ namespace Froggy.Reseau
                 // de la détruire, sinon il disparaîtrait avec elle (l'hôte, puis l'état reçu, le reposent au sol).
                 var sacre = FindAnyObjectByType<Froggy.Regles.PartieCookieSacre>();
                 if (sacre != null) sacre.Decrocher(froggy.transform);
+                PartieElan.Actuel?.OublierPartExterne(deplacement);
                 Destroy(froggy);
             }
             froggy = null;
@@ -79,6 +96,7 @@ namespace Froggy.Reseau
             {
                 // c'est ma Froggy qui bouge : l'objet réseau prend sa place, le NetworkTransform l'envoie
                 transform.SetPositionAndRotation(froggy.transform.position, froggy.transform.rotation);
+                EnvoyerElan();
                 return;
             }
             // une Froggy des autres : elle suit la position reçue (déjà lissée par le NetworkTransform)
@@ -89,7 +107,24 @@ namespace Froggy.Reseau
             vitesse = Vector3.Lerp(vitesse, mesure, 1f - Mathf.Exp(-dt / Mathf.Max(1e-3f, lissageVitesse)));
             dernierePosition = ici;
             auSol = ToucheLeSol();
+            PartieElan.Actuel?.FixerPartExterne(deplacement, elan.Value / 255f);
         }
+
+        // Chez le propriétaire : sa part d'élan, quand elle a changé d'un seizième, au plus dix fois par seconde.
+        private void EnvoyerElan()
+        {
+            var partie = PartieElan.Actuel;
+            if (partie == null || deplacement == null) return;
+            byte octet = ElanEnOctet(partie.Part(deplacement));
+            if (octet == elanEnvoye || Time.unscaledTime < prochainEnvoiElan) return;
+            elanEnvoye = octet;
+            prochainEnvoiElan = Time.unscaledTime + IntervalleElan;
+            DemanderElan(octet);
+        }
+
+        // RequireOwnership (vrai par défaut) : seul le propriétaire de cette Froggy donne son élan
+        [ServerRpc]
+        private void DemanderElan(byte octet) => elan.Value = octet;
 
         // Une marge sous le bas de sa boîte de collision : du décor, pas elle-même.
         private bool ToucheLeSol()

@@ -179,6 +179,42 @@ Constats (des bots, pas des humains ; rien n'est décidé) :
 Limites : « Cookies du gagnant », « Écart premier - dernier » et « Victoires par place » restent comptés par joueur
 (le gagnant est le représentant de l'équipe : le porteur du sacré, sinon celui qui a le plus de cookies).
 
+## La course (11 décembre 2026, série « course »)
+
+Florent : « par moment je cours après un joueur pendant un bon moment sans pouvoir le rattraper », même vitesse et même
+dash pour toutes. Retenues par lui : **la pile pèse sur le dash** (recharge allongée de 20 % par cookie porté, au plus
+×2 ; `ReglesDash.FacteurPile`) et **l'élan** (+15 % de course en 2 s sans s'arrêter, au sol seulement ;
+`ReglesElan`). Écartées : le poids des cookies sur la vitesse (« ça pénalise trop »), la langue. L'aspiration, sa
+première idée, est mesurée pour comparer. Le simulateur joue désormais la course du jeu par défaut (élan, pile 20 %) ;
+« Avant (11 déc.) » est la course d'avant. Tableau complet : `rapports/course-2026-12-11.md` (1 000 parties par colonne).
+
+| | Avant | Pile 20 % | Élan 15 % | **Élan + pile 20 % (le jeu)** | Aspiration 15 % | Poids −5 %/cookie |
+|---|---:|---:|---:|---:|---:|---:|
+| Le meneur à 2:00 gagne | 26 % | 23 % | 23 % | 27 % | 27 % | 12 % |
+| Changements de tête | 11,6 | 11,5 | 12,5 | 12,2 | 14,5 | 13,2 |
+| Rencontres (< 4 m) par minute | 28,0 | 24,9 | 30,0 | 26,9 | 38,7 | 28,8 |
+| Bousculades de dash par partie | 31,3 | 30,4 | 34,2 | 32,2 | 47,7 | 30,8 |
+| Secondes pour attraper le gobelin | 8,2 | 10,2 | 6,8 | 7,6 | 8,0 | 11,4 |
+| Poursuites qui finissent par une torgnole | 22 % | 23 % | 22 % | 22 % | 21 % | 25 % |
+| Secondes pour rattraper et toucher | 5,3 | 5,3 | 5,0 | 5,1 | 5,1 | 4,6 |
+| Joueurs à 0 cookie | 6 % | 5 % | 6 % | 6 % | 8 % | 6 % |
+| Victoires par place | 26/25/24/25 | 24/25/28/22 | 27/24/23/26 | 26/27/25/23 | 24/25/26/24 | 25/26/26/23 |
+
+- **Rien ne casse l'équilibre** avec l'élan et la pile : places à 25 % ± 3, meneur à 2:00 et joueurs à zéro inchangés.
+  L'élan fait courir plus (+9 % de distance) et attrape le gobelin plus vite ; la pile fait dasher le porteur moins
+  souvent (6,5 dashs par minute au lieu de 7,5).
+- **La poursuite des bots change peu** (22 % abouties partout) : les bots ne fuient pas en ligne droite comme un
+  humain, ils vont aux cookies. Le cas de Florent se calcule plutôt : à même vitesse, la poursuivante (à vide) gagne
+  sur une fuyarde qui porte 3 cookies 4/3 − 4/4,8 ≈ 0,5 m/s grâce au dash, soit 2,4 m (de 4 m à la portée de la
+  torgnole) en 5 s environ ; avec 5 cookies, 0,67 m/s, 3,6 s. Avant : jamais. Contre une fuyarde à vide, rien ne
+  change (on la poursuit rarement : elle n'a rien à lâcher).
+- **L'aspiration fait une mêlée** : +38 % de rencontres, +52 % de bousculades, le cookie sacré change de mains 11,6 fois
+  au lieu de 8,8. Pas retenue.
+- **Le poids des cookies sur la vitesse** confirme la crainte de Florent : le meneur à 2:00 ne gagne plus que 12 %
+  (le début de partie ne compte plus du tout), et le gagnant finit à 4,4 cookies au lieu de 7,7.
+- À juger en jeu, à plusieurs : le ressenti de l'élan (montée en 2 s, perte au demi-tour), la jauge du dash qui
+  s'allonge, et si +15 % se sent. Froggy ▸ Course ▸ Course d'avant pour comparer.
+
 ## Trouvé en passant (deux défauts du jeu, pas de la simulation)
 
 - **Les mares de l'arène n'ont pas de zone de nage** (`ZoneEau`). Froggy marche au fond de l'eau, à pleine vitesse.

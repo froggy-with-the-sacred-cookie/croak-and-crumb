@@ -40,6 +40,7 @@ namespace Froggy.Equilibrage
             float dashs = 0f, bouscul = 0f, assom = 0f, objets = 0f, gels = 0f, croass = 0f;
             float attrape = 0f, attrapeN = 0f, jamais = 0f, mains = 0f, sansCookie = 0f, distance = 0f, fort = 0f, aucunPoint = 0f;
             float equipe1 = 0f, coupsAllies = 0f;
+            float poursuites = 0f, abouties = 0f, dureeAbouties = 0f, elanPlein = 0f, aspiration = 0f;
             float moyen = 0f;   // cookies d'un joueur en fin de partie (la monnaie de la progression)
             bool enEquipes = c[0].enEquipes;
             foreach (var r in c)
@@ -47,6 +48,9 @@ namespace Froggy.Equilibrage
                 int vainqueur = r.enEquipes ? r.equipeGagnante : r.gagnant;   // en 2v2, le meneur est une équipe
                 if (r.equipeGagnante == 1) equipe1++;
                 coupsAllies += r.coupsEntreAllies;
+                poursuites += r.poursuites; abouties += r.poursuitesAbouties; dureeAbouties += r.dureePoursuitesAbouties;
+                elanPlein += r.secondesElanPlein / n / System.Math.Max(1f, r.duree);
+                aspiration += r.secondesAspiration / n / System.Math.Max(1f, r.duree);
                 float mn = r.duree / 60f;
                 minutes += mn;
                 if (r.gagnant >= 1 && r.gagnant <= n) victoiresParPlace[r.gagnant - 1]++;
@@ -113,6 +117,11 @@ namespace Froggy.Equilibrage
             Ajouter("mains", "Le cookie sacré change de mains (par partie)", mains / P, "0.0");
             Ajouter("sansCookie", "Part du temps passé sans rien porter", sansCookie / P, "%");
             Ajouter("distance", "Mètres parcourus par joueur et par minute", distance / P, "0");
+            Ajouter("poursuites", "Poursuites (rivale visée à plus de 3 m) par joueur et par minute", poursuites / minutes / n, "0.0");
+            Ajouter("abouties", "… qui finissent par une torgnole qui la touche", poursuites > 0 ? abouties / poursuites : float.NaN, "%");
+            Ajouter("dureePoursuite", "Secondes pour rattraper et toucher (poursuites abouties)", abouties > 0 ? dureeAbouties / abouties : float.NaN, "0.0");
+            Ajouter("elanPlein", "Part du temps à élan plein", elanPlein / P, "%");
+            Ajouter("aspiration", "Part du temps en aspiration", aspiration / P, "%");
             if (enEquipes)
             {
                 Ajouter("equipe1", "Victoires de l'équipe 1 (joueurs 1 et 2)", equipe1 / P, "%");

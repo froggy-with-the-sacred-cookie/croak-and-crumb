@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b8aaf228ada04f998f722723b038a58, type: 3}
+  m_Name: ReglagesElan
+  m_EditorClassIdentifier: Assembly-CSharp::Froggy.Deplacement.ReglagesElan
+  actif: 1
+  bonus: 0.15
+  montee: 2
+  seuil: 0.8
+  chute: 0.2
+  visuel: 1

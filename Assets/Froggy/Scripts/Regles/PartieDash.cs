@@ -178,7 +178,7 @@ namespace Froggy.Regles
             Preparer();
             if (froggy == null || !froggy.isActiveAndEnabled || EnPause() || Entravee(froggy)) return false;
             int cle = Cle(froggy);
-            if (!Regles.Dasher(cle)) return false;
+            if (!Regles.Dasher(cle, FacteurRecharge(froggy))) return false;
             if (!froggy.Dasher(froggy.DirectionVoulue, reglages.distance, reglages.duree))
             {
                 Regles.Rendre(cle);   // refusé par le contrôleur (en l'air, dans l'eau) : la recharge n'a pas commencé
@@ -186,6 +186,18 @@ namespace Froggy.Regles
             }
             froggy.SendMessage("Jouer", "Dash", SendMessageOptions.DontRequireReceiver);   // le geste du modèle, s'il en a un
             return true;
+        }
+
+        /// <summary>
+        /// La pile pèse sur le dash (11 décembre 2026) : le facteur de la recharge qui commence, selon les cookies portés
+        /// (ReglesDash.FacteurPile). 1 sans cookie, avec rechargeParCookie à 0, ou en « course d'avant ».
+        /// </summary>
+        public float FacteurRecharge(DeplacementWow froggy)
+        {
+            Preparer();
+            if (froggy == null || VersionCourse.Avant) return 1f;
+            var porteur = froggy.GetComponent<PorteurCookies>();
+            return ReglesDash.FacteurPile(porteur != null ? porteur.Nombre : 0, reglages.rechargeParCookie, reglages.rechargeMax);
         }
 
         /// <summary>Un pas, au pas physique (un test l'appelle hors jeu) : recharges, relevés, chocs.</summary>

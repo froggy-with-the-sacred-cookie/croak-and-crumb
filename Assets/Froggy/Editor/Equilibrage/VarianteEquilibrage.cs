@@ -47,6 +47,17 @@ namespace Froggy.Equilibrage
         public float facteurEau = 1f;
         public bool dash = true;
         public float dashDistance = 4f, dashDuree = 0.2f, dashRecharge = 3f, rayonChoc = 1.1f, reculDash = 9f, dureeAssomme = 1.5f;
+        /// <summary>La pile pèse sur le dash (11 décembre 2026) : recharge allongée de cette part par cookie porté
+        /// (ReglesDash.FacteurPile), au plus « dashRechargeMax » fois. 0 : comme avant. Le jeu : 0,2 (ReglagesDash).</summary>
+        public float dashRechargeParCookie = 0.2f, dashRechargeMax = 2f;
+        /// <summary>L'élan (11 décembre 2026, ReglesElan) : jusqu'à « elanBonus » de course en courant sans s'arrêter.</summary>
+        public bool elan = true;   // le jeu (ReglagesElan)
+        public float elanBonus = 0.15f, elanMontee = 2f, elanSeuil = 0.8f, elanChute = 0.2f;
+        /// <summary>L'aspiration (première idée de Florent, pour comparer) : derrière une rivale à moins de
+        /// « aspirationDistance » m dans un cône de « aspirationDemiAngle »°, on va « aspirationBonus » plus vite qu'elle
+        /// après « aspirationCharge » s.</summary>
+        public bool aspiration = false;
+        public float aspirationBonus = 0.15f, aspirationDistance = 6f, aspirationDemiAngle = 30f, aspirationCharge = 1f;
 
         // la torgnole (ReglagesTorgnole)
         public float torgnoleRecharge = 5f, torgnolePortee = 1.6f, torgnoleDemiAngle = 60f, reculTorgnole = 4f;

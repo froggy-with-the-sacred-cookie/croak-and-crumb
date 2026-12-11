@@ -401,7 +401,7 @@ namespace Froggy.Interface
             {
                 int cle = dash.Cle(froggy);
                 e.RechargeDash = dash.Regles.Reste(cle);
-                e.DureeRechargeDash = dash.Regles.DureeRecharge;
+                e.DureeRechargeDash = dash.Regles.DureeRechargeDe(cle);   // allongée par la pile de cookies
                 e.Assomme = dash.Regles.Assomme(cle);
                 e.ToucheDash = Touche(dash.ActionDash, out iconeDash);
             }
