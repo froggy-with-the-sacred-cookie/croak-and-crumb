@@ -18,6 +18,8 @@ namespace Froggy.Regles
     /// Le score à l'écran est provisoire aussi : le HUD est P6-02.
     /// En réseau (P2-04, PartieReseau) : l'hôte le fait tourner normalement ; chez les autres joueurs il est en
     /// « Miroir » : il ne décide rien et montre l'état reçu de l'hôte (Refleter).
+    /// Un cookie lâché qui tombe de la tête (GestesFroggy, 11 décembre 2026) : RetenirAuSol cache le cookie au sol le
+    /// temps de son vol, puis le fait apparaître d'un petit rebond. Rien que du dessin : la règle l'a déjà posé.
     /// </summary>
     public class PartieCookies : MonoBehaviour
     {
@@ -38,6 +40,11 @@ namespace Froggy.Regles
         private readonly List<(int, Vector3)> positions = new List<(int, Vector3)>();
         private readonly List<ReglesCookies.Prise> prises = new List<ReglesCookies.Prise>();
         private GUIStyle style;
+
+        // les cookies au sol cachés le temps du vol de celui qui tombe de la tête, et ceux qui viennent d'apparaître
+        private const float RayonRetenue = 0.5f, DureeRebond = 0.22f;
+        private readonly List<(Vector3 ou, float reste)> retenues = new List<(Vector3, float)>();
+        private readonly List<(GameObject cookie, Vector3 echelle, float age)> rebonds = new List<(GameObject, Vector3, float)>();
 
         public ReglesCookies Regles { get; private set; }
 
@@ -128,6 +135,8 @@ namespace Froggy.Regles
             foreach (var c in auSol.Values) if (c != null) Detruire(c);
             cookies.Clear();
             auSol.Clear();
+            retenues.Clear();
+            rebonds.Clear();
             porteurs.Clear();
 
             // un ordre qui ne dépend pas de la machine : les numéros de points et de joueurs sont les mêmes partout
@@ -143,6 +152,9 @@ namespace Froggy.Regles
                 cookies.Add(cookie);
             }
         }
+
+        /// <summary>Le préfabriqué du cookie (vide : le disque provisoire) ; les cookies portés sur la tête le copient.</summary>
+        public GameObject Visuel => visuel;
 
         /// <summary>Le joueur de ce numéro, ou null.</summary>
         public PorteurCookies Trouver(int joueur)
@@ -168,7 +180,7 @@ namespace Froggy.Regles
             foreach (var (numero, position) in tombes)
             {
                 encore.Add(numero);
-                if (!auSol.ContainsKey(numero)) auSol[numero] = Montrer(position);
+                if (!auSol.ContainsKey(numero)) auSol[numero] = MontrerAuSol(position);
             }
             foreach (int numero in auSol.Keys.Where(n => !encore.Contains(n)).ToList())
             {
@@ -254,7 +266,7 @@ namespace Froggy.Regles
             Vector3 chute = PointDeChute(porteur.transform, direction);
             int numero = Regles.Lacher(porteur.Joueur, chute);
             if (numero < 0) return false;
-            GameObject cookie = Montrer(chute);
+            GameObject cookie = MontrerAuSol(chute);
             auSol[numero] = cookie;
             MettreAJour(porteur);
             EvenementsPartie.Emettre(TypeEvenement.CookieLache, porteur.gameObject, cookie, chute);
@@ -293,6 +305,85 @@ namespace Froggy.Regles
         }
 
         private readonly RaycastHit[] touches = new RaycastHit[16];
+
+        /// <summary>
+        /// Le cookie qui tombe vers « position » est encore en l'air pour « duree » secondes : le cookie au sol à cet
+        /// endroit (déjà là, ou montré plus tard, en Miroir) reste caché jusque-là, puis apparaît.
+        /// </summary>
+        public void RetenirAuSol(Vector3 position, float duree)
+        {
+            if (duree <= 0f) return;
+            retenues.Add((position, duree));
+            foreach (var c in auSol.Values)
+                if (c != null && c.activeSelf && Pres(c.transform.position, position)) c.SetActive(false);
+        }
+
+        /// <summary>Un cookie au sol est-il caché en attendant celui qui tombe ? (un test le lit)</summary>
+        public bool Retenu(Vector3 position)
+        {
+            foreach (var c in auSol.Values)
+                if (c != null && !c.activeSelf && Pres(c.transform.position, position)) return true;
+            return false;
+        }
+
+        private static bool Pres(Vector3 a, Vector3 b)
+        {
+            a.y = b.y = 0f;
+            return (a - b).sqrMagnitude <= RayonRetenue * RayonRetenue;
+        }
+
+        private GameObject MontrerAuSol(Vector3 position)
+        {
+            var cookie = Montrer(position);
+            foreach (var (ou, _) in retenues)
+                if (Pres(position, ou)) { cookie.SetActive(false); break; }
+            return cookie;
+        }
+
+        private void Update() => Avancer(Time.deltaTime);
+
+        /// <summary>Le temps des cookies retenus avance (un test l'appelle hors jeu) : à l'arrivée, ils apparaissent.</summary>
+        public void Avancer(float dt)
+        {
+            for (int i = 0; i < retenues.Count; i++)
+            {
+                var (ou, reste) = retenues[i];
+                reste -= dt;
+                if (reste > 0f) { retenues[i] = (ou, reste); continue; }
+                retenues.RemoveAt(i--);
+                foreach (var c in auSol.Values)
+                    if (c != null && !c.activeSelf && Pres(c.transform.position, ou) && !EncoreRetenu(c.transform.position))
+                    {
+                        c.SetActive(true);
+                        rebonds.Add((c, c.transform.localScale, 0f));
+                    }
+            }
+            // il arrive d'un petit rebond : un peu plus gros, puis sa taille (pas d'apparition sèche)
+            for (int i = 0; i < rebonds.Count; i++)
+            {
+                var (c, echelle, age) = rebonds[i];
+                age += dt;
+                if (c == null) { rebonds.RemoveAt(i--); continue; }
+                float u = Mathf.Clamp01(age / DureeRebond);
+                c.transform.localScale = echelle * Rebond(u);
+                if (u >= 1f) rebonds.RemoveAt(i--);
+                else rebonds[i] = (c, echelle, age);
+            }
+        }
+
+        private bool EncoreRetenu(Vector3 position)
+        {
+            foreach (var (ou, _) in retenues) if (Pres(position, ou)) return true;
+            return false;
+        }
+
+        private static float Rebond(float t)
+        {
+            if (t >= 1f) return 1f;
+            const float c1 = 1.70158f, c3 = c1 + 1f;
+            float u = t - 1f;
+            return Mathf.Lerp(0.6f, 1f, 1f + c3 * u * u * u + c1 * u * u);
+        }
 
         private GameObject Montrer(Vector3 position)
         {

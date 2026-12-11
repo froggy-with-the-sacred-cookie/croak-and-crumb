@@ -1,6 +1,7 @@
 """Les trois espèces de l'accès anticipé (ouaouaron, rainette du Japon, dendrobate) : le squelette de Froggy P posé par
 script sur leurs modèles Meshy (9 décembre 2026), pour qu'elles rejouent les gestes de P (design : RETENTION.md § 4,
-« toutes partagent le squelette et les gestes de Froggy P »).
+« toutes partagent le squelette et les gestes de Froggy P »). Le 11 décembre 2026, Froggy elle-même, refaite dans le
+même style (Meshy, Captures/especes/), rejoint la liste.
 
 Même méthode que le kappa (kappa_squelette.py) : modèle ramené à 1 m, pieds au sol, centré, regard vers -Y ; os aux noms
 Mixamo de P (Hips, Spine, Spine1, Neck, Head, Shoulder, Arm, ForeArm, Hand, UpLeg, Leg, Foot, ToeBase), que Unity
@@ -47,6 +48,15 @@ ESPECES = {
         clavicule=(0.05, 0.07, 0.66), epaule=(0.23, 0.07, 0.65), coude=(0.365, 0.08, 0.515),
         poignet=(0.48, 0.08, 0.385), main=(0.56, 0.085, 0.31),
         hanche=(0.14, 0.06, 0.30), genou=(0.15, 0.04, 0.17), cheville=(0.15, 0.07, 0.05)),
+    # Froggy refaite dans le style des espèces (11 décembre 2026, version 1 retenue par Florent) ; repères mesurés sur
+    # des vues quadrillées à 5 cm et des tranches de 2 cm. Genou 2,5 cm en avant de la ligne hanche-cheville, coude
+    # 1 cm en arrière de la ligne épaule-poignet : Unity en tire le sens des plis.
+    "Froggy": dict(
+        glb="Froggy_Meshy.glb",
+        colonne=[(0.04, 0.32), (0.05, 0.43), (0.06, 0.55), (0.05, 0.69), (0.02, 0.77), (-0.04, 1.0)],
+        clavicule=(0.04, 0.05, 0.665), epaule=(0.165, 0.045, 0.675), coude=(0.268, 0.045, 0.557),
+        poignet=(0.36, 0.02, 0.445), main=(0.42, 0.0, 0.36),
+        hanche=(0.115, 0.03, 0.32), genou=(0.12, 0.015, 0.19), cheville=(0.118, 0.06, 0.055)),
 }
 NOMS_COLONNE = ["Hips", "Spine", "Spine1", "Neck", "Head"]
 
@@ -148,10 +158,20 @@ def peser(corps, arm, hanche_z):
     for cote in ("Left", "Right"):
         for n in (cote + "UpLeg", cote + "Leg"):
             rendu = W[:, idx[n]] * k; W[:, idx[n]] -= rendu; W[:, idx["Hips"]] += rendu
-    a = np.array([e.vertices[:] for e in me.edges]); deg = np.bincount(a.ravel(), minlength=V)[:, None]
+    # Lissage sur les positions, pas sur les sommets : le GLB de Meshy dédouble chaque sommet d'une couture de texture
+    # (40 % des sommets). Lissés à part, les deux moitiés d'une couture prenaient des poids différents (jusqu'à 0,14)
+    # et le corps s'ouvrait en fines fêlures quand il pliait (11 décembre 2026, ventre de Froggy et du ouaouaron).
+    cle = np.round(P / 1e-5).astype(np.int64)
+    _, pos, nb = np.unique(cle, axis=0, return_inverse=True, return_counts=True)
+    pos = pos.ravel(); N = len(nb)
+    Wp = np.zeros((N, W.shape[1])); np.add.at(Wp, pos, W); Wp /= nb[:, None]
+    a = pos[np.array([e.vertices[:] for e in me.edges])]
+    a = np.unique(np.sort(a[a[:, 0] != a[:, 1]], axis=1), axis=0)
+    deg = np.bincount(a.ravel(), minlength=N)[:, None]
     for _ in range(3):
-        S = np.zeros_like(W); np.add.at(S, a[:, 0], W[a[:, 1]]); np.add.at(S, a[:, 1], W[a[:, 0]])
-        W = 0.5 * W + 0.5 * S / np.maximum(deg, 1)
+        S = np.zeros_like(Wp); np.add.at(S, a[:, 0], Wp[a[:, 1]]); np.add.at(S, a[:, 1], Wp[a[:, 0]])
+        Wp = 0.5 * Wp + 0.5 * S / np.maximum(deg, 1)
+    W = Wp[pos]
     W[W < 0.01] = 0; W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
     for gi, g in enumerate(corps.vertex_groups):
         g.remove(range(V))

@@ -273,7 +273,8 @@ namespace Froggy.Reseau
         /// <summary>
         /// Hôte : renvoie chaque événement de partie à tous les autres joueurs (fiable). Le message porte aussi le
         /// nouveau score de l'auteur : il arrive souvent avant la copie de l'état (envoyée toutes les 0,1 s), et un écran
-        /// qui réagit à l'événement doit déjà lire le bon score (ou le bon gagnant).
+        /// qui réagit à l'événement doit déjà lire le bon score (ou le bon gagnant). Quand « Objet » est une Froggy (la
+        /// cible d'une torgnole), son numéro part aussi : chez les autres, le HUD l'annonce et elle joue « touché ».
         /// </summary>
         private void Relayer(EvenementPartie e)
         {
@@ -281,11 +282,12 @@ namespace Froggy.Reseau
             var porteur = e.Auteur != null ? e.Auteur.GetComponent<PorteurCookies>() : null;
             int joueur = porteur != null ? porteur.Joueur : ReglesPartie.Personne;
             int nombre = porteur != null && cookies.Regles != null ? cookies.Regles.Portes(joueur) : 0;
-            EvenementChezTous(e.Type, joueur, nombre, e.Position);
+            var touche = e.Objet != null ? e.Objet.GetComponent<PorteurCookies>() : null;
+            EvenementChezTous(e.Type, joueur, nombre, e.Position, touche != null ? touche.Joueur : ReglesPartie.Personne);
         }
 
         [ObserversRpc(ExcludeServer = true)]
-        private void EvenementChezTous(TypeEvenement type, int joueur, int nombre, Vector3 position)
+        private void EvenementChezTous(TypeEvenement type, int joueur, int nombre, Vector3 position, int cible)
         {
             var auteur = cookies.Trouver(joueur);
             if (auteur != null && (type == TypeEvenement.CookieRamasse || type == TypeEvenement.CookieLache))
@@ -293,7 +295,9 @@ namespace Froggy.Reseau
             if (type == TypeEvenement.PartieFinie)
                 finEnAvance = (auteur != null ? joueur : ReglesPartie.Personne, Time.unscaledTime + 1f);
             Refleter();
-            EvenementsPartie.Emettre(type, auteur != null ? auteur.gameObject : null, null, position);
+            var objet = cible != ReglesPartie.Personne ? cookies.Trouver(cible) : null;
+            EvenementsPartie.Emettre(type, auteur != null ? auteur.gameObject : null, objet != null ? objet.gameObject : null,
+                position);
         }
 
         // Ce que les messages d'événement ont appris avant la copie de l'état : gardé jusqu'à ce que la copie le

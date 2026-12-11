@@ -46,5 +46,9 @@ namespace Froggy.Objets
 
         [Tooltip("Temps de recharge après utilisation, en s : le joueur ne peut pas utiliser un autre objet avant. PROVISOIRE.")]
         [Min(0f)] public float recharge = 2f;
+
+        [Tooltip("Le geste de Froggy quand elle l'utilise : un état de son contrôleur (Croassement, Lancer). Vide : aucun " +
+                 "(GestesPartie, P7-04).")]
+        public string geste;
     }
 }

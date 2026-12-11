@@ -91,8 +91,9 @@ personnages de LoL ou de Valorant.
   - `ReglesTorgnole` (ouaouaron).
 
   Seul le bond chargé de Froggy est un geste neuf pour le contrôleur.
-- **En 3D :** toutes partagent le squelette et les animations de Froggy P ; seules les proportions et la texture
-  changent.
+- **En 3D :** toutes partagent le squelette de Froggy P ; chacune a ses proportions, sa texture et, depuis le
+  11 décembre 2026, ses propres gestes, qui jouent son caractère (proposition : `Docs/Design/CARACTERES.md`). Les
+  gestes de P restent commutables pour comparer (Froggy ▸ Espèces ▸ Gestes de Froggy P).
 - **Avant d'écrire le détail :** une recherche sur les vraies espèces (skill `recherche-reference`), puis une mesure
   de chacune au simulateur. Cible : aucune espèce au-dessus de 30 % de victoires à 4.
 - **En juin :** la grenouille volante (elle plane au-dessus des mares), puis d'autres espèces.

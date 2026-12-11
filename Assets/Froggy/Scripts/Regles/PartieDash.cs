@@ -240,6 +240,7 @@ namespace Froggy.Regles
         // le recul dit « bousculé » (skill impact-feedback) ; un corps cinématique (une Froggy d'un autre joueur) ne bouge pas
         private void Bousculer(DeplacementWow cible, Vector3 sens)
         {
+            cible.SendMessage("FaireGeste", "Repousse", SendMessageOptions.DontRequireReceiver);   // GestesFroggy, s'il est là
             var corps = cible.GetComponent<Rigidbody>();
             if (corps == null || corps.isKinematic || reglages.recul <= 0f) return;
             Vector3 v = corps.linearVelocity;
@@ -254,7 +255,8 @@ namespace Froggy.Regles
             m.Poser(this, 0f, 0f);   // ni course ni saut
             m.Entraver(this);        // ni torgnole, ni objet, ni dash
             if (!etoiles.ContainsKey(froggy)) etoiles[froggy] = reglages.visuelProvisoire ? Etoiles(froggy) : null;
-            froggy.SendMessage("Jouer", "Assomme", SendMessageOptions.DontRequireReceiver);
+            // pas encore de geste « assommé » : le coup reçu en tient lieu (GestesFroggy, s'il est là)
+            froggy.SendMessage("FaireGeste", "Touche", SendMessageOptions.DontRequireReceiver);
         }
 
         private void Relever(DeplacementWow froggy)

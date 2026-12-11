@@ -245,6 +245,13 @@ Pièges :
   avant l'appel (ou le retrouver ensuite), sinon c'est la racine du préfabriqué qui bouge et l'instance reste à 0.
 - **Capturer la caméra du jeu** : `Unity_Camera_Capture` sans argument rend la vue Scène. Rendre `Camera.main` dans une
   `RenderTexture` (`targetTexture`, `Render()`, `ReadPixels`) et l'enregistrer dans le scratchpad.
+- **`Camera.Render()` d'une caméra de capture ne déclenche pas `RenderPipelineManager.beginCameraRendering`**
+  (Froggy, 11 décembre 2026, mesuré : 0 appel). Ce qui se tourne vers « la caméra qui dessine » dans ce rappel
+  (étoiles et mot de `CartoonCoup`) reste tourné vers `Camera.main` sur la capture : vu de profil ou **à l'envers**
+  (« ! MAB »). Lui donner une méthode publique (`TournerVers(cam)`) et l'appeler avant chaque `Render()`. De même, un
+  `Canvas` d'écran (`ScreenSpaceOverlay`) n'apparaît jamais dans ces captures.
+- **`Graphic.canvas` rend null quand le canevas est caché** (même jour) : garder soi-même la référence du canevas d'un
+  texte qu'on montre et cache, sinon `NullReferenceException` à chaque image où il est caché.
 - **Récupérer `develop` pendant que Unity est ouvert** (Froggy, 18 novembre 2026) : Unity importe pendant que git écrit
   les fichiers. Après la mise à jour, des `.meta` d'animations qui n'étaient à personne sont apparus : supprimés (Unity
   les a réécrits ensuite avec les mêmes identifiants, mais un bruit d'arrondi dans l'avatar), ou réimportés par

@@ -66,6 +66,8 @@ derrière les bâtiments).
 
 ## 4. Secousse
 
+Dans Froggy, une seule source : `Froggy.Socle.Ressenti` (11 décembre 2026), que `CameraOrbitale` ajoute à sa position
+(à 30 % en première personne) ; la visée et le suivi de l'atterrissage gardent la position sans secousse.
 Posée **aussitôt** dans le sens du coup, puis elle oscille et s'amortit **au temps du jeu** (le temps réel est faux en
 test accéléré et laisserait la secousse s'éteindre pendant un gel d'image). Deux secousses ne s'ajoutent pas : la plus
 forte l'emporte. Son intensité se dose dans les options du joueur (skill `accessibilite`). En première personne, une

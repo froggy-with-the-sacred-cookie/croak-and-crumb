@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Froggy.Arene;
+using Froggy.Personnages;
 using Froggy.Regles;
 using Froggy.Socle;
 using NUnit.Framework;
@@ -19,10 +20,20 @@ namespace Froggy.Outils.Tests
         private const float Dt = 1f / 50f;
         private readonly List<Object> aDetruire = new List<Object>();
         private Scene scene;
+        private bool torgnoleAvant;
+
+        // la bascule Froggy ▸ Personnages ▸ Torgnole (avant) de cet éditeur : la nouvelle torgnole le temps du test
+        [SetUp]
+        public void Preparer()
+        {
+            torgnoleAvant = VersionGestes.TorgnoleAvant;
+            VersionGestes.TorgnoleAvant = false;
+        }
 
         [TearDown]
         public void Ranger()
         {
+            VersionGestes.TorgnoleAvant = torgnoleAvant;
             if (scene.IsValid()) EditorSceneManager.ClosePreviewScene(scene);
             foreach (var o in aDetruire) if (o != null) Object.DestroyImmediate(o);
             aDetruire.Clear();
@@ -116,8 +127,18 @@ namespace Froggy.Outils.Tests
             try
             {
                 Assert.That(torgnoles.Frapper(frappeur), Is.SameAs(touche));
-                Assert.That(touche.Nombre, Is.EqualTo(0), "P4-10 : le joueur touché lâche un cookie");
-                Assert.That(corps.linearVelocity.z, Is.GreaterThan(1f), "et recule, à l'opposé du frappeur");
+                Assert.That(touche.Nombre, Is.EqualTo(0), "P4-10 : le joueur touché lâche un cookie (la règle, à l'appui)");
+                Assert.That(corps.linearVelocity.sqrMagnitude, Is.LessThan(1e-4f), "la main n'a pas encore touché : pas de recul");
+                Assert.That(torgnoles.ReculsEnAttente, Is.EqualTo(1));
+                float attente = ReglesImpact.Recul(false);
+                int pas = 0;
+                for (; pas * Dt < attente - 1e-4f; pas++)
+                {
+                    Assert.That(corps.linearVelocity.sqrMagnitude, Is.LessThan(1e-4f), $"{pas * Dt:0.00} s : pas avant le contact et le gel");
+                    torgnoles.Pas(Dt);
+                }
+                Assert.That(corps.linearVelocity.z, Is.GreaterThan(1f), "puis il recule, à l'opposé du frappeur");
+                Assert.That(torgnoles.ReculsEnAttente, Is.EqualTo(0));
                 Assert.That(recus.Count, Is.EqualTo(1));
                 Assert.That(recus[0].Auteur, Is.SameAs(froggy));
                 Assert.That(recus[0].Objet, Is.SameAs(cible));
@@ -125,7 +146,7 @@ namespace Froggy.Outils.Tests
                 Assert.That(torgnoles.Frapper(frappeur), Is.Null, "pas de second coup tout de suite");
                 Assert.That(recus.Count, Is.EqualTo(1));
 
-                for (int i = 0; i < 251; i++) torgnoles.Pas(Dt);   // 5,02 s
+                for (int i = pas; i < 251; i++) torgnoles.Pas(Dt);   // 5,02 s
                 touche.Intouchable = true;
                 int avant = cookies.Regles.Portes(touche.Joueur);
                 Assert.That(torgnoles.Frapper(frappeur), Is.SameAs(touche), "le coup part");
@@ -137,6 +158,52 @@ namespace Froggy.Outils.Tests
                 Assert.That(recus.Count, Is.EqualTo(2));
             }
             finally { EvenementsPartie.Emis -= ecoute; }
+        }
+
+        [Test]
+        public void LaTorgnoleDAvantReculeTouteDeSuite()
+        {
+            VersionGestes.TorgnoleAvant = true;   // Froggy ▸ Personnages ▸ Torgnole (avant) : tout à l'appui, comme avant
+            var reglagesCookies = ScriptableObject.CreateInstance<ReglagesCookies>();
+            var reglages = ScriptableObject.CreateInstance<ReglagesTorgnole>();
+            aDetruire.Add(reglagesCookies);
+            aDetruire.Add(reglages);
+            scene = EditorSceneManager.NewPreviewScene();
+            var froggy = Objet("Froggy", new Vector3(0f, 0.5f, 0f));
+            var cible = Objet("Cible", new Vector3(0f, 0.5f, 1.2f));
+            var corps = cible.AddComponent<Rigidbody>();
+            var cookies = Objet("Cookies", Vector3.zero).AddComponent<PartieCookies>();
+            cookies.Regler(reglagesCookies);
+            cookies.Demarrer(new RepereArene[0], new[] { froggy, cible });
+            var torgnoles = Objet("Torgnoles", Vector3.zero).AddComponent<PartieTorgnoles>();
+            torgnoles.Regler(reglages, cookies);
+            Assert.That(torgnoles.Frapper(froggy.GetComponent<PorteurCookies>()), Is.SameAs(cible.GetComponent<PorteurCookies>()));
+            Assert.That(corps.linearVelocity.z, Is.GreaterThan(1f), "recul tout de suite");
+            Assert.That(torgnoles.ReculsEnAttente, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void UneCibleTombeeEntreLAppuiEtLeContactNeReculePas()
+        {
+            var reglagesCookies = ScriptableObject.CreateInstance<ReglagesCookies>();
+            var reglages = ScriptableObject.CreateInstance<ReglagesTorgnole>();
+            aDetruire.Add(reglagesCookies);
+            aDetruire.Add(reglages);
+            scene = EditorSceneManager.NewPreviewScene();
+            var froggy = Objet("Froggy", new Vector3(0f, 0.5f, 0f));
+            var cible = Objet("Cible", new Vector3(0f, 0.5f, 1.2f));
+            var corps = cible.AddComponent<Rigidbody>();
+            var cookies = Objet("Cookies", Vector3.zero).AddComponent<PartieCookies>();
+            cookies.Regler(reglagesCookies);
+            cookies.Demarrer(new RepereArene[0], new[] { froggy, cible });
+            var torgnoles = Objet("Torgnoles", Vector3.zero).AddComponent<PartieTorgnoles>();
+            torgnoles.Regler(reglages, cookies);
+            var touche = cible.GetComponent<PorteurCookies>();
+            Assert.That(torgnoles.Frapper(froggy.GetComponent<PorteurCookies>()), Is.SameAs(touche));
+            touche.Intouchable = true;   // tombée à l'eau, réapparue ailleurs
+            for (int i = 0; i < 30; i++) torgnoles.Pas(Dt);
+            Assert.That(corps.linearVelocity.sqrMagnitude, Is.LessThan(1e-4f));
+            Assert.That(torgnoles.ReculsEnAttente, Is.EqualTo(0));
         }
 
         [Test]

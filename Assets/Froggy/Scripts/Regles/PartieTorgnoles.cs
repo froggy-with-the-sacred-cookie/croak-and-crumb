@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Froggy.Personnages;
 using Froggy.Socle;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,8 +12,10 @@ namespace Froggy.Regles
     /// frappeur, et recule. Un joueur intouchable (P3-04) ne lâche rien et ne recule pas. Les règles sont dans ReglesTorgnole.
     /// Le coup joue le geste « Torgnole » du modèle affiché (FroggyApparence.Jouer) et émet « coup donné ». Le cookie sacré
     /// écoute cet événement : le porteur touché le lâche aussi, même sans autre cookie (PartieCookieSacre, P5-08).
-    /// Pas encore : le gel d'image et la secousse (il n'y a pas encore de chemin unique pour eux), le son. Les touches
-    /// viennent d'ici en attendant les options (P6-05) : V (F est à l'objet, le clic gauche à la caméra).
+    /// Le coup se décide à l'appui, mais la main n'arrive qu'au contact (11 décembre 2026, ReglesImpact) : ce qui se
+    /// voit et s'entend sur la cible part à ce moment (GestesPartie, RetourCoup, SonsPartie), et le recul ici, à la fin
+    /// du gel d'image (dans Pas). Torgnole (avant), dans le menu Froggy ▸ Personnages : le recul tout de suite, comme
+    /// avant. La touche est l'action « Torgnole » (V ou bouton ouest, réaffectable, P6-05).
     /// </summary>
     public class PartieTorgnoles : MonoBehaviour
     {
@@ -22,6 +25,7 @@ namespace Froggy.Regles
         [SerializeField] private bool affichageProvisoire = true;
 
         private readonly List<(int, Vector3)> autres = new List<(int, Vector3)>();
+        private readonly List<(PorteurCookies cible, Vector3 direction, float reste)> reculs = new List<(PorteurCookies, Vector3, float)>();
         private InputAction frappe;
         private GUIStyle style;
         private string dernier = "";
@@ -89,12 +93,24 @@ namespace Froggy.Regles
 
         private void FixedUpdate() => Pas(Time.fixedDeltaTime);
 
-        /// <summary>Un pas, au pas physique (un test l'appelle hors jeu) : les recharges avancent.</summary>
+        /// <summary>Un pas, au pas physique (un test l'appelle hors jeu) : les recharges avancent, les reculs attendus partent.</summary>
         public void Pas(float dt)
         {
             Preparer();
             Regles.Pas(dt);
+            for (int i = 0; i < reculs.Count; i++)
+            {
+                var (cible, direction, reste) = reculs[i];
+                reste -= dt;
+                if (reste > 0f) { reculs[i] = (cible, direction, reste); continue; }
+                reculs.RemoveAt(i--);
+                // tombée ou réapparue entre-temps : plus de recul
+                if (cible != null && cible.isActiveAndEnabled && !cible.Intouchable) Reculer(cible, direction);
+            }
         }
+
+        /// <summary>Les reculs qui attendent la fin du contact (un test le lit).</summary>
+        public int ReculsEnAttente => reculs.Count;
 
         /// <summary>
         /// Le joueur de cette machine : le premier qui a un PlayerInput allumé (en réseau, celui qu'on possède). Les bots
@@ -150,7 +166,9 @@ namespace Froggy.Regles
             // proposition B (Docs/Equilibrage) : le cookie tombe vers le frappeur ; le recul, lui, part toujours à l'opposé
             bool versFrappeur = reglages != null && reglages.lacherVersFrappeur;
             bool lache = partie.FaireLacher(cible, versFrappeur ? -direction : direction);
-            Reculer(cible, direction);
+            float attente = ReglesImpact.Recul(ReglesImpact.Avant);   // la main touche, le gel passe, puis la cible part
+            if (attente <= 0f) Reculer(cible, direction);
+            else reculs.Add((cible, direction, attente));
             dernier = lache ? $"Joueur {cible.Joueur} touché : il lâche un cookie." : $"Joueur {cible.Joueur} touché (il n'a pas de cookie).";
             return cible;
         }

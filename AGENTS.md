@@ -86,6 +86,18 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
 - Torgnole (même dossier) : `ReglesTorgnole` (cône, portée, 5 s de recharge, en C# pur) et `PartieTorgnoles` dans la
   scène (touche V ou bouton ouest). Un bot ou l'hôte frappe par `PartieTorgnoles.Frapper(porteur)` ; le coup part en
   événement du socle (`CoupDonne`). Réglages : `Postes/4_ObjetsCapacites/ReglagesTorgnole.asset`.
+  **Impact au contact de la main** (11 décembre 2026, proposition, `Docs/Recherches/torgnole-impact-2026-12-11.md`) :
+  le coup se décide à l'appui, mais ce qui se voit et s'entend sur la cible attend le contact du geste
+  (`ReglesImpact.ContactTorgnole`, 0,2 s, égal à `CONTACT_TORGNOLE` du script Blender ; un test échoue sinon) :
+  « touché », éclair, éclat et gel (`RetourCoup`, posé seul par `GestesPartie`), son, puis le recul après le gel, et le
+  cookie lâché qui tombe de la tête (`GestesFroggy.LacherDeLaTete`, `CookieEnVol`, caché au sol par
+  `PartieCookies.RetenirAuSol`). **Secousse et vibration passent par `Froggy.Socle.Ressenti.Coup`, le seul chemin**
+  (dosé par les réglages du joueur, seulement pour le joueur de cette machine) ; jamais la caméra ou la manette en
+  direct. L'ancienne torgnole revient par **Froggy ▸ Personnages ▸ Torgnole (avant)** (`VersionGestes`).
+  **Éléments cartoon** (11 décembre 2026, proposition) : étoile d'impact à la place de l'anneau, étoiles qui tournent
+  au-dessus de la tête, traits de vitesse sur le bras, poussière au recul, « PAF ! » (coupé par défaut) ; `CartoonCoup`
+  (posé seul par `GestesPartie`), chiffres dans `ReglesImpact`, chacun se coupe dans **Froggy ▸ Personnages ▸ Torgnole
+  cartoon** (`VersionCartoon`). Ce qui flashe suit « Flashs » ; un camouflé ne se trahit pas plus que son corps.
 - Météo et événements (`Assets/Froggy/Scripts/Meteo/`) : `ReglesMeteo` (tirage pondéré, annonce, durée, en C# pur),
   `GestionnaireMeteo` dans la scène, une fiche `ReglagesMeteo` par arène (événements et poids) et une
   `DefinitionEvenement` par événement (durée, vitesse, saut, posés par les `Modificateurs`). Le rendu et le son d'un
@@ -181,9 +193,13 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   les bots tirent la leur au hasard. `FroggyApparence.Espece` habille la Froggy avec le modèle de son espèce
   (`ModelesEspeces`, fiche `Personnages/Resources/ModelesEspeces.asset`, remplie par **Froggy ▸ Espèces ▸ Brancher
   les modèles**) : modèles Meshy dans `Personnages/<Espece>/`, armés du squelette de P par
-  `Tools/blender/especes_squelette.py` (repères mesurés, poids, contour), importés en humanoïde, qui rejouent les
-  gestes de P (`FroggyP.controller`). L'ancienne version (P à la taille de l'espèce et reteinte) revient par
-  **Froggy ▸ Espèces ▸ Froggy P teinte** (`VersionEspeces`, pour cet éditeur) ; un build montre les modèles. GLB,
+  `Tools/blender/especes_squelette.py` (repères mesurés, poids, contour), importés en humanoïde. Chaque espèce joue
+  ses propres gestes (11 décembre 2026, son caractère : `Docs/Design/CARACTERES.md`, proposition) : FBX de
+  `Tools/blender/especes_animations.py` dans `Personnages/<Espece>/Gestes/`, contrôleur `<Espece>.controller` refait
+  par **Brancher les modèles** ; ses gestes de P reviennent par **Froggy ▸ Espèces ▸ Gestes de Froggy P**. Le geste
+  « Attente » part seul après 6 à 10 s immobile (`GestesFroggy`). L'ancienne version (P à la taille de l'espèce et
+  reteinte) revient par **Froggy ▸ Espèces ▸ Froggy P teinte** (`VersionEspeces`, pour cet éditeur) ; un build montre
+  les modèles et leurs gestes. GLB,
   planches et rendus de contrôle hors dépôt (`Captures/especes/`). Une espèce nouvelle a son portrait
   `Interface/Resources/Especes/<Espece>.png` et son modèle dans la fiche ; un test échoue sinon. Les dons ne sont pas
   encore en jeu.
@@ -214,6 +230,10 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   cinématiques (super croassement) joue partout et pousse chaque Froggy chez son propriétaire. Une nouvelle mécanique
   de partie s'ajoute à ce préfabriqué avec son script réseau ; la tester à deux fenêtres (skill
   `test-multijoueur-local`, section 7).
+- **Pas de marche : Froggy court dès qu'elle bouge** (décision de Florent du 11/12/2026 : « c'est une course donc il
+  doit courir »). C'est l'animation qui change, pas la vitesse : `FroggyApparence` donne au contrôleur
+  `ReglesGestes.VitesseAnimee` (repos à l'arrêt, course pleine sinon, même en reculant ou ralentie). La marche d'avant
+  revient par **Froggy ▸ Personnages ▸ Marche (avant)** (`VersionGestes`, pour cet éditeur).
 - **Pas de sprint : un dash** (#134, décision de Florent du 18/11/2026). Action « Dash » de l'Input System (Maj gauche,
   R1). Au sol seulement, 4 m en 0,2 s, recharge 3 s (`Postes/1_MouvementCamera/Resources/ReglagesDash.asset`). Le
   geste est dans `DeplacementWow.Dasher` (sauter ou quitter le sol le coupe à la vitesse de course : les portées de

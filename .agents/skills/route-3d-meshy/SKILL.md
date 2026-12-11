@@ -126,6 +126,11 @@ pour un modèle à armer. Budget de faces : ~6 000 pour un objet, ~30 000 pour u
   FBX, **vider `humanDescription`**, sinon l'avatar n'est plus humain. **Ne pas forcer la pose T** dans
   `humanDescription.skeleton` : la configuration automatique le fait (Lovecraft : l'écraser a penché le corps de 29°).
   Pour juger une pose, comparer les muscles (`HumanPoseHandler`) à un personnage de référence au même instant.
+- **Poser un personnage au sol par ses maillages, jamais par `Renderer.bounds`** (Froggy, 11 décembre 2026 : « Froggy
+  ne touche pas le sol »). La boîte d'un `SkinnedMeshRenderer` importé descendait de 9 à 19 cm sous les pieds (pieds à
+  0 dans le maillage, contour à −0,9 cm), et `FroggyApparence` calait cette boîte sur le bas du collider : les quatre
+  espèces flottaient d'autant. `FroggyApparence.Pieds` lit la boîte de `sharedMesh` (pose de liaison) ; mesurer le
+  vrai bas par `BakeMesh(m, true)` puis `TransformPoint` (`EspecesTests.LesPiedsDuModeleTouchentLeSol`).
 - Remplacer un FBX en gardant son GUID garde toutes les références. Clips de marche et de course en boucle, racine
   figée dans la pose s'ils sont sur place ; régler la vitesse de lecture sur la foulée **mesurée à la taille du jeu**
   (pied au sol), pas à l'œil.
@@ -154,6 +159,44 @@ pour un modèle à armer. Budget de faces : ~6 000 pour un objet, ~30 000 pour u
   le retargeting humanoïde rend les mêmes angles de muscle ; les moignons de P bougent à peine, les bras d'une rainette
   ou d'un ouaouaron s'ouvrent à l'horizontale (saut, croassement) ou montent (victoire). Et les formes (la gorge qui
   gonfle au croassement de P) ne passent pas d'un modèle à l'autre. Juger sur la planche, puis en jeu.
+- **Un script Blender qui exporte des clips pose lui-même la cadence** (`scene.render.fps`, Froggy, 11 décembre 2026).
+  `especes_animations.py` posait ses clés image par image à 30 images/s mais gardait les 24 images/s du fichier du rig :
+  le FBX disait 24, et Unity jouait chaque geste des espèces 25 % trop lentement (la torgnole de 0,73 s durait 0,92 s).
+  Rien ne se voyait sur les planches, rendues image par image. Contrôle : `AnimationClip.frameRate` dans Unity (un test
+  de `ImpactTests` le vérifie pour tous les gestes des espèces).
+- **Les gestes de chaque espèce, sur son propre squelette, par script** (Froggy, 11 décembre 2026,
+  `Tools/blender/especes_animations.py`, planches `especes_planche.py`). Les clés des gestes de P sont reprises telles
+  quelles, puis adaptées au corps :
+  - **bras le long du corps** : un angle mesuré sur le maillage, l'avant-bras et la main à 2,5 cm du ventre et des
+    cuisses (Froggy 13°, ouaouaron 24°, dendrobate 35°, rainette 40°). Mesurer sans le haut du bras : son aisselle
+    touche le torse d'abord, et le bras paraît collé alors que la main est à 15 cm ;
+  - **la correction s'efface quand le geste lève le bras**, nulle à l'horizontale. Appliquée partout, elle faisait
+    lever la victoire à l'horizontale par la rainette et la dendrobate, et en V par Froggy ;
+  - **bras levés de côté et tenus** (saut, gel, croassement) : réduits, sinon pose en T sur ces bras longs ;
+  - **Porter** : les angles qui posent la main au sommet de la tête se cherchent par cinématique directe ;
+  - **descentes, pas et sauts** : à la longueur de jambe ;
+  - **gorge** : une forme « Gorge » sur le corps lui-même, dans sa couleur. À 4 cm elle ne se voyait pas, à 8-11 cm
+    elle fait une poche.
+
+  Ce sont des humanoïdes : du réel, un seul trait par espèce, lisible en humain (skill `recherche-reference`, fiche
+  `Docs/Recherches/especes-gestes-2026-12-11.md`).
+- **Un coude plie autour de sa propre charnière, pas d'un axe du monde** (même jour, le caractère des espèces,
+  `Tools/blender/especes_caracteres.py`). Les gestes de P pliaient le coude autour de l'axe X du monde, à ~50° de
+  l'avant-bras en pose A : en pliant, l'avant-bras tournait en cône et les bras s'écartaient du corps. Charnière
+  mesurée par modèle : perpendiculaire au plan bras / avant-bras au repos. Et sans **rotation du bras sur lui-même**
+  (canal `tw`), aucune main ne se pose sur la hanche : le solveur trouvait des coudes tordus à −175°.
+- **Poser une main sur le corps (hanche, bouche, bras opposé, pile de cookies)** : un solveur, pas des angles à l'œil.
+  Cible attachée à un os, mesurée sur le maillage de l'espèce ; grille grossière (10°) sur les cinq angles du bras, les
+  400 meilleurs notés par la distance signée de l'avant-bras au maillage posé (torse, tête, cuisses ; BVH), puis
+  affinés à 5, 2 et 1°. Ce qu'il n'atteint pas s'écrit dans le bilan : juger à l'œil si la pose se lit quand même.
+- **Juger un caractère en mouvement** : un GIF des quatre côte à côte, de trois quarts face (`ANIM=1`, puis
+  `especes_planche.py <racine> gif`). Les planches à cinq instants ne montrent pas le rythme.
+- **Dans Unity, les gestes faits sur le squelette même du modèle passent l'humanoïde sans aplatir** (même soir, FBX
+  dans `Personnages/<Espece>/Gestes/`) : bras croisés, mains sur les hanches, mains jointes, dos tourné, vérifiés par
+  `AnimationMode` puis `BakeMesh` (le maillage cuit se pose avec la `lossyScale` de son `SkinnedMeshRenderer`, sinon il
+  sort au centième). Le kappa, lui, s'aplatissait en humanoïde (cause non trouvée) : toujours vérifier ainsi.
+- **Une forme (« Gorge ») ne joue que si le clip porte le maillage** : un FBX exporté sans maillage perd sa courbe
+  `blendShape.Gorge`. `especes_animations.py` exporte le maillage avec tout clip qui gonfle la gorge.
 
 ## 5. Le pont Meshy ▸ Blender
 
