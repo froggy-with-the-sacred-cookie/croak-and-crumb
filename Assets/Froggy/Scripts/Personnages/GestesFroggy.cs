@@ -30,6 +30,9 @@ namespace Froggy.Personnages
 
         // ballottement de la pile : un ressort amorti par axe, poussé par l'accélération. PROVISOIRE, à juger en jeu.
         private const float FrequencePile = 2.2f, AmortiPile = 0.3f, GainPile = 1.4f, PenteMax = 14f;
+        // pas d'intégration de ce ressort, au plus (comme Nenuphar) : calculé d'un bloc, un à-coup d'image de 0,2 s ou plus
+        // l'emballait et la pile se retrouvait sur la tranche (12 décembre 2026)
+        private const float PasRessort = 1f / 120f;
         private const float DureeApparition = 0.22f;
         private const float DoublonGeste = 0.2f;   // un même geste redemandé dans ce délai n'est pas relancé (coup + lâcher)
 
@@ -451,8 +454,13 @@ namespace Froggy.Personnages
             Vector3 cible = new Vector3(Mathf.Clamp(-locale.z * GainPile, -PenteMax, PenteMax), 0f,
                                         Mathf.Clamp(locale.x * GainPile, -PenteMax, PenteMax));
             float w = 2f * Mathf.PI * FrequencePile;
-            vitessePente += (w * w * (cible - pente) - 2f * AmortiPile * w * vitessePente) * dt;
-            pente += vitessePente * dt;
+            int pas = Mathf.Max(1, Mathf.CeilToInt(dt / PasRessort));
+            float h = dt / pas;
+            for (int i = 0; i < pas; i++)
+            {
+                vitessePente += (w * w * (cible - pente) - 2f * AmortiPile * w * vitessePente) * h;
+                pente += vitessePente * h;
+            }
             float t = Time.time + ReglesGestes.Hasard(Graine, 0, 7) * 10f;
             float ampleur = 1f + 0.25f * (cookies.Count - 1);
             Vector3 souffle = new Vector3(0.8f * Mathf.Sin(t * 2.7f), 0f, 1.2f * Mathf.Sin(t * 3.3f + 1.3f)) * ampleur;

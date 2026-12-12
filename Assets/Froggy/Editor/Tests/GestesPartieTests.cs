@@ -294,6 +294,37 @@ namespace Froggy.Outils.Tests
             Assert.That(pile.GetComponentsInChildren<Collider>(true), Is.Empty, "rien ne se ramasse sur la tête");
         }
 
+        /// <summary>
+        /// 12 décembre 2026 : après un à-coup d'image (0,33 s), la pile se retrouvait sur la tranche. Le ressort, calculé
+        /// d'un bloc, s'emballait. Elle penche d'au plus 14° (PenteMax), plus le dépassement du ballottement.
+        /// </summary>
+        [TestCase(0.334f, 0.04f)]
+        [TestCase(0.2f, 0.2f)]
+        [TestCase(0.1f, 0.1f)]
+        [TestCase(1f / 60f, 1f / 60f)]
+        public void LaPileResteAPlatMemeApresUnACoup(float premiere, float ensuite)
+        {
+            var froggy = Froggy("Froggy", 1);
+            var corps = froggy.gameObject.AddComponent<Rigidbody>();   // avant le premier appel, qui le cherche
+            froggy.GetComponent<PorteurCookies>().Fixer(3, 1f);
+            froggy.Empiler(0.02f);
+            var pile = froggy.transform.Find(GestesFroggy.NomPile);
+            float pire = 0f;
+            for (int coup = 0; coup < 3; coup++)   // départ, arrêt net, départ
+            {
+                corps.linearVelocity = coup == 1 ? Vector3.zero : froggy.transform.forward * 6.5f;
+                froggy.Empiler(premiere);
+                pire = Mathf.Max(pire, Vector3.Angle(pile.up, Vector3.up));
+                for (float t = 0f; t < 0.6f; t += ensuite)
+                {
+                    froggy.Empiler(ensuite);
+                    pire = Mathf.Max(pire, Vector3.Angle(pile.up, Vector3.up));
+                }
+            }
+            Assert.That(pire, Is.LessThan(30f), "la pile bascule");
+            Assert.That(pire, Is.GreaterThan(2f), "elle ballotte encore");
+        }
+
         [Test]
         public void LeGabaritDuCookieEstInerteEtAPlat()
         {
