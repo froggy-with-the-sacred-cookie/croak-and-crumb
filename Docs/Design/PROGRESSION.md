@@ -17,7 +17,7 @@ après celui-ci (section 11). Ce document ne le construit pas, mais il le prépa
 | Monnaie | Gratuite ou payante | Sert à | Dans ce projet |
 |---|---|---|---|
 | **Cookies** (remplacent les « miettes » de `RETENTION.md`) | gratuite, gagnée en jouant | débloquer les espèces | **oui** |
-| **Froggycoins** | payante | les skins et les objets de collection | non (juin) |
+| **Froggycoins** | payante | les skins et les objets de collection | la boutique de skins, sans argent réel (section 6 bis) ; la vente en juin |
 
 **Les cookies gagnés en partie deviennent la monnaie (décidé par Florent le 10 décembre).** Les cookies qu'on a à la
 fin de la partie s'ajoutent un pour un à son solde. Jouer sérieusement rapporte donc directement, et il n'y a plus
@@ -49,7 +49,8 @@ tard. Le joueur retrouve toujours sa progression, sans limite de durée (décid�
 
 - le compte Froggy, le site, la connexion Steam et Epic (projet 2) ;
 - les exploits, le carnet de la mare, le classé, le passe de saison ;
-- les froggycoins, les skins et les objets de collection ;
+- la vente de froggycoins contre de l'argent réel et les objets de collection (la boutique de skins, elle, est faite depuis
+  le 12 décembre 2026, fermée aux vrais joueurs : section 6 bis) ;
 - notre propre serveur de partie (projet 3, section 11) : ce projet-ci s'y prépare seulement ;
 - l'espèce gratuite de la semaine (facile à ajouter ensuite : une clé de plus dans les réglages) ;
 - le vote à la majorité contre un hôte qui ment (avec le classé, en juin) ;
@@ -108,6 +109,8 @@ tard. Le joueur retrouve toujours sa progression, sans limite de durée (décid�
   reconnexion.
 - Le nombre entre parenthèses compte les quêtes en cours.
 - Style : `FabriqueMenu`, à faire valider par Julien.
+- Depuis le 12 décembre 2026, avec l'interface « La peau », la barre de navigation montre les deux monnaies, et le ventre
+  de l'accueil le niveau et les quêtes du jour.
 
 ### Écran « Quêtes » (nouvel `Ecran.Quetes`)
 
@@ -315,6 +318,31 @@ Le serveur ne voit pas la partie : il croit le résumé qu'on lui envoie, mais i
   Seul change le contrôle de celui qui l'envoie.
 - À vérifier : comment un serveur appelle un module Cloud Code (compte de service, appel de serveur à serveur).
 
+## 6 bis. La boutique de skins (12 décembre 2026)
+
+Demandée par Florent le 12 décembre 2026 (« ajoute une boutique de skin in-game »). Les choix ci-dessous sont
+**proposés**.
+
+- **Un skin ne change que l'apparence**, et la boutique l'écrit. Chaque skin appartient à une espèce ; on n'achète pas
+  celui d'une espèce pas encore débloquée.
+- **Il se paie en froggycoins, jamais en cookies** : les cookies ne servent qu'aux espèces (décidé, section 6).
+- **Huit skins au départ, deux par espèce** : Sakura et Indigo (Froggy), Braise et Céladon (Ouaouaron), Érable et Givre
+  (Rainette du Japon), Corail et Orchidée (Dendrobate). 400 froggycoins, ou 600 pour Braise, Corail et Orchidée. Ces prix
+  ne reposent sur aucune mesure.
+- **Fermée aux vrais joueurs** tant que l'argent réel n'est pas branché : en `production`, le serveur n'envoie aucun prix
+  et refuse l'achat, et l'onglet est caché. Aucune partie ne donne de froggycoins ; en `development`, le menu de debug
+  en ajoute 1 000.
+- **Un achat se confirme**, prix et solde sous les yeux. Pas de compte à rebours, pas de boîte au hasard.
+- **Le serveur refuse, sans rien prendre** : un skin inconnu ou déjà acheté, une espèce pas débloquée, un solde trop
+  court.
+- **Porter un skin** est gratuit et gardé sur la machine (`tenue*.json`). Hors ligne, le certificat (section 13) ne porte
+  pas les skins : la grenouille reprend son habit d'origine jusqu'à la reconnexion.
+- **En ligne**, le salon envoie le numéro du skin (un octet, son rang dans `ReglesSkins.Catalogue`). L'hôte ne vérifie pas
+  que le joueur le possède : un tricheur peut se montrer avec un skin qu'il n'a pas acheté. À reprendre avant la vente.
+
+Avant de vendre des froggycoins : le droit applicable aux mineurs et l'affichage du prix en euros
+(`Docs/Recherches/menus-boutique-profil-2026-12-12.md`).
+
 ## 7. Les réglages à distance (« variables d'environnement »)
 
 **Décidé :** les paliers d'XP, et tous les chiffres de la section 6 (proposé), se changent **sans nouvelle version du
@@ -342,6 +370,7 @@ qu'un build de sortie vise `production` et que l'éditeur ne la vise jamais.
 | `gains_contre_bots` | 1.0 |
 | `quetes_par_jour` / `quetes_jour_max` | 1 / 3 (comme Hearthstone, décidé) |
 | `quetes_bienvenue` / `quetes_jour` / `quetes_semaine` | les quêtes de la section 6, en JSON |
+| `skins` | les huit skins et leur prix en froggycoins, en JSON (section 6 bis) |
 | `heure_remise_utc` | 4 |
 | `duree_min_partie_s` / `cookies_max_par_partie` / `sacres_max_par_partie` | 90 / 40 / 6 |
 
@@ -369,8 +398,9 @@ qui interdit au joueur d'écrire.
 {
   "version": 1,
   "niveau": 4, "xpDansNiveau": 320,
-  "monnaie": { "cookies": 545 },
+  "monnaie": { "cookies": 545, "froggycoins": 0 },
   "especes": ["Froggy", "Ouaouaron"],
+  "skins": ["Froggy_Sakura"],
   "quetes": {
     "bienvenueDonnee": true,
     "bienvenue": [ { "id": "bienvenue_sacre", "progres": 0 } ],
@@ -379,13 +409,16 @@ qui interdit au joueur d'écrire.
     "dernierJour": "2026-12-10", "derniereSemaine": "2026-12-07", "changementDuJour": "2026-12-10"
   },
   "premiereVictoire": "2026-12-09",
-  "parties": 37, "victoires": 9
+  "parties": 37, "victoires": 9,
+  "compteurs": { "cookies": 612, "sacres": 5, "especes": { "Froggy": 12, "Ouaouaron": 19 } }
 }
 ```
 
 - `version` permet de faire évoluer le format sans rien perdre. Un profil d'une version plus ancienne se convertit à
   la lecture, et un test le vérifie (décidé : retrouver sa progression, même des années après).
-- `monnaie` accueillera les froggycoins en juin. Ce sera à vérifier à ce moment-là : une monnaie achetée en argent
+- `compteurs` nourrit l'écran « Profil ». Il est compté depuis le 12 décembre 2026 : un profil plus ancien part de zéro,
+  alors que `parties` et `victoires` gardent leur total.
+- `monnaie` porte les froggycoins depuis le 12 décembre 2026. À vérifier avant de les vendre : une monnaie achetée en argent
   réel aura peut-être sa place ailleurs, par exemple chez Steam, Epic ou dans Economy.
 - La partie en cours (numéro, heure de début) va dans les données **Private** du joueur, que seul le serveur voit.
 
@@ -401,6 +434,7 @@ le simulateur, il **inclut les fichiers de règles du jeu** au lieu de les recop
 | `FinirPartie(resume)` | Vérifie le résumé, calcule les gains, avance les quêtes, écrit le profil, puis rend le détail des gains pour l'écran de fin. |
 | `ChangerQuete(index)` | Utilise le changement du jour. |
 | `DebloquerEspece(espece)` | Vérifie le prix et les cookies, puis débloque l'espèce. |
+| `AcheterSkin(skin)` | Vérifie le prix, l'espèce et les froggycoins, puis ajoute le skin. Refuse tout en `production` (section 6 bis). |
 
 Le **résumé de partie**, envoyé par le jeu, contient :
 

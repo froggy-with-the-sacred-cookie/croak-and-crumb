@@ -43,6 +43,15 @@ namespace Froggy.Interface
         private EcranSolo ecranSolo;
         private EcranQuetes ecranQuetes;
         private EnTeteProgression enTete;
+
+        // « La peau » (ThemePeau) : tout est rebâti aux couleurs de la grenouille quand le joueur en change
+        private RectTransform peau, coinHaut, coinBas;
+        private BarreNavigation barre;
+        private EcranAccueil ecranAccueil;
+        private EcranBoutique ecranBoutique;
+        private EcranProfil ecranProfil;
+        private Especes.Habit habitPeint;
+        private bool styleBati;   // le style (ThemePeau.Actif) des écrans en place
         private Ecran ecran = Ecran.Accueil;
 
         /// <summary>L'écran affiché.</summary>
@@ -156,6 +165,7 @@ namespace Froggy.Interface
                 }
             }
             if (!visible) return;
+            if (styleBati != ThemePeau.Actif) Rebatir();
 
             Reseau.Salon salon = Reseau.Salon.Local;
             bool dansUnSalon = salon != null && salon.Connecte && salon.Moi.HasValue;
@@ -163,6 +173,14 @@ namespace Froggy.Interface
             if (dansUnSalon && ecran != Ecran.SalleAttente && ecran != Ecran.Especes) Afficher(Ecran.SalleAttente);
             else if (!dansUnSalon && ecran == Ecran.SalleAttente) Afficher(Ecran.Salons);
 
+            if (peau != null)
+            {
+                // repeint à l'image suivante, jamais au milieu du clic qui a changé l'habit ; les réglages et le code d'un
+                // salon en cours de saisie ne se perdent pas : on attend d'en sortir
+                if (ecran != Ecran.Parametres && ecran != Ecran.Salons && !Actuel().Modal && !ThemePeau.Habit.Meme(habitPeint)) Repeindre();
+                int pas = barre.isActiveAndEnabled && !Actuel().Modal ? barre.Demande() : 0;
+                if (pas != 0) ParLaBarre(barre.Voisin(pas));
+            }
             if (RetourDemande()) Retour();
         }
 
@@ -193,7 +211,7 @@ namespace Froggy.Interface
         private void Retour()
         {
             EcranMenu actuel = Actuel();
-            if (actuel != null) actuel.Retour();
+            if (actuel != null && actuel.Retour()) SonsMenu.Jouer(Audio.IdSon.MenuRetour);
         }
 
         /// <summary>Montre un écran (un seul à la fois) et donne le focus à son premier élément.</summary>
@@ -201,6 +219,8 @@ namespace Froggy.Interface
         {
             if (cible == Ecran.Parametres && ecran != Ecran.Parametres && ecranParametres != null)
                 ecranParametres.Depuis(ecran);
+            bool change = cible != ecran;
+            Vector2 origine = Origine();   // avant que le focus ne parte ailleurs
             ecran = cible;
             if (menuPrincipal != null) menuPrincipal.gameObject.SetActive(cible == Ecran.Accueil);
             if (tableau != null) tableau.gameObject.SetActive(cible == Ecran.Accueil);
@@ -211,9 +231,26 @@ namespace Froggy.Interface
             if (ecranSolo != null) ecranSolo.gameObject.SetActive(cible == Ecran.Solo);
             if (ecranQuetes != null) ecranQuetes.gameObject.SetActive(cible == Ecran.Quetes);
             if (enTete != null) enTete.gameObject.SetActive(cible == Ecran.Accueil);
+            if (peau != null) MontrerPeau(cible);
 
             EcranMenu actuel = Actuel();
-            Selectionner(actuel != null ? actuel.PremierFocus : etang != null ? etang.Rejoindre : null);
+            Selectable focus = actuel != null ? actuel.PremierFocus : etang != null ? etang.Rejoindre : null;
+            Selectionner(focus != null ? focus : OngletActif);
+            if (change && peau != null && actuel != null) EntreePeau.Jouer(actuel.transform, origine);
+        }
+
+        // d'où part ce qui change à l'écran : le bouton qui vient d'agir, sinon le milieu
+        private static Vector2 Origine()
+        {
+            GameObject avant = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            return avant != null && avant.activeInHierarchy ? (Vector2)avant.transform.position : new Vector2(Screen.width, Screen.height) * .5f;
+        }
+
+        // un onglet, par un clic ou une gâchette : la tache file vers lui
+        private void ParLaBarre(Ecran cible)
+        {
+            if (BarreNavigation.Pour(cible)) SonsMenu.Jouer(cible != ecran ? Audio.IdSon.MenuOnglet : Audio.IdSon.MenuClic);
+            Afficher(cible);
         }
 
         private EcranMenu Actuel() => ecran switch
@@ -224,6 +261,9 @@ namespace Froggy.Interface
             Ecran.Especes => ecranEspeces,
             Ecran.Solo => ecranSolo,
             Ecran.Quetes => ecranQuetes,
+            Ecran.Boutique => ecranBoutique,
+            Ecran.Profil => ecranProfil,
+            Ecran.Accueil => ecranAccueil,   // null avec l'étang : c'est le préfabriqué
             _ => null
         };
 
@@ -265,12 +305,33 @@ namespace Froggy.Interface
             ecranEspeces = EcranMenu.Creer<EcranEspeces>("Écran - Espèces", parent, this, fabrique);
             ecranSolo = EcranMenu.Creer<EcranSolo>("Écran - Solo", parent, this, fabrique);
             ecranQuetes = EcranMenu.Creer<EcranQuetes>("Écran - Quêtes", parent, this, fabrique);
+            if (peau != null) return;   // sa barre de navigation et son accueil montrent la progression
             // l'en-tête de la progression, au-dessus du tableau du jardin (variante A) ou au milieu
             enTete = EnTeteProgression.Creer(parent, fabrique, () => Afficher(Ecran.Quetes), tableau != null ? .69f : .5f);
         }
 
+        /// <summary>
+        /// Froggy ▸ Menus ▸ Interface « La peau » a changé en jeu : tous les écrans sont à refaire. Sans ça, la moitié de
+        /// l'interface suivait la bascule et l'autre non (12 décembre 2026 : les quêtes en crème sur crème).
+        /// </summary>
+        private void Rebatir()
+        {
+            canvas.gameObject.SetActive(false);
+            Destroy(canvas.gameObject);
+            menuPrincipal = tableau = peau = coinHaut = coinBas = null;
+            etang = null;
+            enTete = null;
+            barre = null;
+            ecranAccueil = null;
+            ecranBoutique = null;
+            ecranProfil = null;
+            ConstruireInterface();
+            Afficher(Ecran.Accueil);
+        }
+
         private void ConstruireInterface()
         {
+            styleBati = ThemePeau.Actif;
             GameObject canevas = new GameObject("Interface du menu", typeof(RectTransform), typeof(Canvas),
                 typeof(CanvasScaler), typeof(GraphicRaycaster));
             canevas.transform.SetParent(transform, false);
@@ -293,7 +354,96 @@ namespace Froggy.Interface
 #endif
 
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            PoserEtang(canevas.transform);
+            if (ThemePeau.Actif) PoserPeau(canevas.transform);
+            else PoserEtang(canevas.transform);
+        }
+
+        // ---------------------------------------------------------------- « La peau »
+
+        /// <summary>L'onglet ouvert de la barre de navigation ; null quand elle est cachée, ou avec l'étang.</summary>
+        public Selectable OngletActif => barre != null && barre.isActiveAndEnabled ? barre.Actif : null;
+
+        /// <summary>La boutique montre un skin : la barre prend ses couleurs, comme le reste de l'écran.</summary>
+        public void TeindreLaBarre(Especes.Habit h)
+        {
+            if (barre != null && ecran == Ecran.Boutique) barre.Teindre(h);
+        }
+
+        private void PoserPeau(Transform parent)
+        {
+            habitPeint = ThemePeau.Habit;
+            peau = FabriqueMenu.Zone("La peau - " + (habitPeint.Skin ?? habitPeint.Espece.ToString()), parent, Vector2.zero, Vector2.zero);
+            FabriqueMenu.Etirer(peau);
+            Image fond = peau.gameObject.AddComponent<Image>();
+            fond.color = habitPeint.Fond;
+            fond.raycastTarget = false;
+            coinHaut = Etire("Coin haut", peau);
+            DecorPeau.CoinHaut(coinHaut, habitPeint);
+            coinBas = Etire("Coin bas", peau);
+            DecorPeau.CoinBas(coinBas, habitPeint);
+
+            var fabrique = new FabriqueMenu(null);
+            ecranAccueil = EcranMenu.Creer<EcranAccueil>("Écran - Accueil", peau, this, fabrique);
+            ecranBoutique = EcranMenu.Creer<EcranBoutique>("Écran - Boutique", peau, this, fabrique);
+            ecranProfil = EcranMenu.Creer<EcranProfil>("Écran - Profil", peau, this, fabrique);
+            ConstruireEcrans(peau);
+            barre = BarreNavigation.Creer(peau, fabrique, ParLaBarre);
+        }
+
+        private static RectTransform Etire(string nom, Transform parent)
+        {
+            RectTransform r = FabriqueMenu.Zone(nom, parent, Vector2.zero, Vector2.zero);
+            FabriqueMenu.Etirer(r);
+            return r;
+        }
+
+        private void MontrerPeau(Ecran cible)
+        {
+            ecranAccueil.gameObject.SetActive(cible == Ecran.Accueil);
+            ecranBoutique.gameObject.SetActive(cible == Ecran.Boutique);
+            ecranProfil.gameObject.SetActive(cible == Ecran.Profil);
+            // les écrans faits d'un panneau ont le motif dans leurs coins ; celui du haut laisse la place à la barre
+            bool panneau = cible == Ecran.Parametres || cible == Ecran.Salons;
+            coinHaut.gameObject.SetActive(panneau);
+            coinBas.gameObject.SetActive(panneau || cible == Ecran.Quetes);
+            Reseau.Salon salon = Reseau.Salon.Local;
+            bool dansUnSalon = salon != null && salon.Connecte && salon.Moi.HasValue;
+            barre.gameObject.SetActive(BarreNavigation.Pour(cible) && !dansUnSalon);
+            barre.Ouvrir(cible);
+            barre.Teindre(cible == Ecran.Boutique ? ecranBoutique.Vu : habitPeint);   // la boutique prend les couleurs du skin regardé
+        }
+
+        /// <summary>
+        /// Le joueur a changé de grenouille ou d'habit : les écrans se refont à ses couleurs, au même endroit. Les nouveaux
+        /// recouvrent les anciens depuis le bouton touché (BalayagePeau) ; sans mouvement, ils les remplacent d'un coup.
+        /// </summary>
+        private void Repeindre()
+        {
+            string message = Actuel().Message;
+            GameObject avant = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            string focus = avant != null ? avant.name : null;
+            Vector2 origine = Origine();
+            BalayagePeau.Finir();   // un changement encore en route se termine d'abord
+            RectTransform ancienne = peau;
+            bool anime = MouvementPeau.Dose > 0f;
+            if (anime) BalayagePeau.Figer(ancienne);
+            else
+            {
+                ancienne.gameObject.SetActive(false);
+                Destroy(ancienne.gameObject);
+            }
+            PoserPeau(ancienne.parent);
+            Afficher(ecran);
+            Actuel().Message = message;
+            SonsMenu.Jouer(Audio.IdSon.MenuHabit);
+            if (anime) BalayagePeau.Jouer(peau, ancienne, origine, habitPeint.Ventre);
+            if (focus == null) return;
+            foreach (Selectable s in peau.GetComponentsInChildren<Selectable>())
+                if (s.name == focus)
+                {
+                    Selectionner(s);
+                    break;
+                }
         }
 
         private void PoserEtang(Transform parent)

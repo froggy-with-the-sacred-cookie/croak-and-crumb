@@ -16,6 +16,10 @@ namespace Froggy.Interface
         Solo,
         /// <summary>« Quêtes » (progression) : bienvenue, du jour, de la semaine ; depuis l'en-tête de l'accueil.</summary>
         Quetes,
+        /// <summary>La boutique de skins (interface « La peau » seulement).</summary>
+        Boutique,
+        /// <summary>Le profil du joueur (interface « La peau » seulement).</summary>
+        Profil,
     }
 
     /// <summary>
@@ -29,6 +33,12 @@ namespace Froggy.Interface
 
         /// <summary>Ce qui reçoit le focus à l'ouverture de l'écran.</summary>
         public abstract Selectable PremierFocus { get; }
+
+        /// <summary>Une question est ouverte par-dessus l'écran : les onglets attendent.</summary>
+        public virtual bool Modal => false;
+
+        /// <summary>Ce que l'écran vient de dire au joueur (achat, refus) ; gardé quand l'interface se repeint.</summary>
+        public virtual string Message { get => ""; set { } }
 
         /// <summary>Échap ou bouton B : vrai si l'écran a géré le retour.</summary>
         public virtual bool Retour() => false;

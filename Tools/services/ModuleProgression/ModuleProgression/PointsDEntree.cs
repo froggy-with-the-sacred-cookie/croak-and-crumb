@@ -51,6 +51,10 @@ namespace Froggy.Progression.Module
         public async Task<string> DebloquerEspece(IExecutionContext ctx, string espece) =>
             ProgressionJson.Ecrire(await (await Service(ctx)).DebloquerEspece(espece));
 
+        [CloudCodeFunction("AcheterSkin")]
+        public async Task<string> AcheterSkin(IExecutionContext ctx, string skin) =>
+            ProgressionJson.Ecrire(await (await Service(ctx)).AcheterSkin(skin));
+
         [CloudCodeFunction("OutilsDev")]
         public async Task<string> OutilsDev(IExecutionContext ctx, string action, int valeur)
         {

@@ -15,7 +15,7 @@ namespace Froggy.Interface
     /// Chaque place montre l'espèce du joueur ; « Changer d'espèce » ouvre l'écran « Choisis ta grenouille »
     /// (EcranEspeces), et le choix fait avant d'entrer (ChoixEspece) part à l'hôte dès l'arrivée dans le salon.
     /// </summary>
-    public sealed class EcranSalleAttente : EcranMenu
+    public sealed partial class EcranSalleAttente : EcranMenu
     {
         private sealed class Ligne
         {
@@ -28,7 +28,7 @@ namespace Froggy.Interface
             public Text Etat;
         }
 
-        private static readonly Color BordLigne = new Color(0.43f, 0.80f, 0.78f, 0.45f);
+        private static Color BordLigne => new Color(0.43f, 0.80f, 0.78f, 0.45f);
 
         private Text nomSalon, compte, code, aide;
         private Button copier, quitter, couleur, espece, principal;
@@ -42,6 +42,11 @@ namespace Froggy.Interface
         protected override void Construire()
         {
             FabriqueMenu f = Fabrique;
+            if (ThemePeau.Actif)
+            {
+                ConstruirePeau(f);
+                return;
+            }
             f.Titre("Salle d'attente", transform, new Vector2(0f, 440f));
             RectTransform panneau = FabriqueMenu.Panneau("Panneau", transform, new Vector2(0f, -55f),
                 new Vector2(1240f, 830f), FabriqueMenu.Nuit, FabriqueMenu.Turquoise);
@@ -149,12 +154,14 @@ namespace Froggy.Interface
             PhaseSalon phase = abonne.Phase;
             bool pret = moi.HasValue && moi.Value.Pret;
 
-            nomSalon.text = $"Salon {abonne.Code}";
+            if (nomSalon != null) nomSalon.text = $"Salon {abonne.Code}";
             compte.text = ContenuSalle.Compte(abonne.Membres.Count);
             code.text = abonne.Code;
 
             PlaceSalle[] places = ContenuSalle.Places(abonne.Membres, moi.HasValue ? moi.Value.ClientId : (int?)null);
-            for (int i = 0; i < lignes.Length; i++) Dessiner(lignes[i], places[i]);
+            for (int i = 0; i < lignes.Length; i++)
+                if (cartesPeau == null) Dessiner(lignes[i], places[i]);
+                else DessinerPeau(i, places[i], SkinDe(places[i].Numero), places[i].Etat == EtatPlace.Libre ? Color.clear : abonne.Couleur(places[i].Couleur));
 
             aide.text = ContenuSalle.Aide(abonne.Membres, abonne.EstHote, pret, phase);
             FabriqueMenu.Libeller(principal, ContenuSalle.BoutonPrincipal(abonne.EstHote, pret, phase));
@@ -162,12 +169,21 @@ namespace Froggy.Interface
             // l'espèce choisie avant d'entrer (ou à l'écran des espèces) est celle de ce joueur : l'hôte la reçoit
             // une espèce verrouillée (pas débloquée, ou plus libre) ne part pas : on revient à Froggy
             if (!AccesEspeces.Possede(ChoixEspece.Locale)) ChoixEspece.Locale = Espece.Froggy;
-            if (enSalon && moi.HasValue && moi.Value.Espece != ChoixEspece.Locale) abonne.ChoisirEspece(ChoixEspece.Locale);
+            if (enSalon && moi.HasValue && (moi.Value.Espece != ChoixEspece.Locale
+                    || moi.Value.Skin != ContenuSkins.Numero(ChoixSkin.Porte(ChoixEspece.Locale))))
+                abonne.ChoisirEspece(ChoixEspece.Locale);   // avec le skin qu'elle porte
             FabriqueMenu.Activer(principal, enSalon && moi.HasValue && (!abonne.EstHote || abonne.PeutLancer));
             FabriqueMenu.Activer(couleur, enSalon && moi.HasValue);
             FabriqueMenu.Activer(espece, enSalon && moi.HasValue);
             FabriqueMenu.Activer(quitter, enSalon);
             Libeller(quitter, abonne.EstHote ? "Fermer le salon" : "Quitter le salon");
+        }
+
+        private byte SkinDe(int numero)
+        {
+            foreach (MembreSalon m in abonne.Membres)
+                if (m.Numero == numero) return m.Skin;
+            return 0;
         }
 
         private void Dessiner(Ligne l, PlaceSalle p)
@@ -185,7 +201,7 @@ namespace Froggy.Interface
             Color teinte = abonne.Couleur(p.Couleur);
             l.Pastille.color = teinte;
             l.Numero.text = p.Numero.ToString();
-            l.Numero.color = Luminance(teinte) > 0.45f ? FabriqueMenu.Encre : FabriqueMenu.Ivoire;
+            l.Numero.color = FabriqueMenu.Lisible(teinte);
             l.Etat.text = p.TexteEtat;
             l.FondEtat.color = p.Etat switch
             {
@@ -194,7 +210,5 @@ namespace Froggy.Interface
                 _ => FabriqueMenu.Ivoire
             };
         }
-
-        private static float Luminance(Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
     }
 }

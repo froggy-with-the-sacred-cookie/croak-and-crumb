@@ -65,6 +65,10 @@ namespace Froggy.Progression
         /// <summary>Le nombre de quêtes du jour au plus (« 3 au plus » sur l'écran des quêtes).</summary>
         public int QuetesJourMax;
         public FicheQuete[] Fiches;
+
+        /// <summary>Les skins en vente et leur prix ; null quand la boutique est fermée.</summary>
+        public FicheSkin[] Skins;
+
         public DateTime MaintenantUtc;
         public string Erreur;
 

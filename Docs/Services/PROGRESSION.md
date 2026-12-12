@@ -61,6 +61,11 @@ Quoi redéployer :
 | Un chiffre, une quête d'un genre qui existe | oui | non (conseillé : le module embarque le `.rc` comme valeurs de repli) |
 | Un fichier de `Progression/Regles/` ou du module | non | oui |
 | Un genre de quête ou une espèce nouvelle | si une fiche change | oui |
+| Un skin nouveau (section 5 bis) | oui | oui |
+
+**La boutique de skins (12 décembre 2026) attend ce déploiement, `.rc` et module.** Tant qu'il n'est pas fait, le serveur
+n'envoie aucun prix : l'onglet s'ouvre dans l'éditeur, mais rien ne s'achète. Pour l'essayer sans attendre : **Froggy ▸
+Progression ▸ Serveur d'essai local** (section 6).
 
 - Vérifier d'abord que le module compile, sans rien envoyer :
   `dotnet publish Tools/services/ModuleProgression/ModuleProgression/ModuleProgression.csproj -c Release -r linux-x64 -p:PublishReadyToRun=true --disable-build-servers`
@@ -122,14 +127,29 @@ résumé de partie (`ResumePartie`) doit porter une donnée de plus.
 Son nom s'ajoute à `ReglesBoutique.Especes`, puis le module se redéploie. Le reste de ce qu'une espèce demande (énum,
 portrait, modèle) est dans `AGENTS.md`, paragraphe « Espèces ». Le prix est le même pour toutes (`prix_espece`).
 
+## 5 bis. Ajouter un skin
+
+1. Ses couleurs dans `Tools/skins_textures.py`, à lancer (gratuit) : il écrit la texture dans
+   `Assets/Froggy/Personnages/Resources/Skins/`.
+2. Son identifiant (`Espece_Nom`) **à la fin** de `ReglesSkins.Catalogue` : son rang voyage sur le réseau.
+3. Sa fiche dans `ContenuSkins` (nom et couleurs de l'interface) et son prix dans `Progression.rc`, clé `skins`.
+4. **Froggy ▸ Skins ▸ Photographier les portraits**.
+5. Déployer le `.rc` et le module.
+
+`SkinsTests` échoue s'il manque un morceau, ou si le texte n'est pas assez contrasté sur ses couleurs (4,5 au moins).
+
 ## 6. Les outils d'essai
+
+- **Froggy ▸ Progression ▸ Serveur d'essai local** (éditeur, éteint par défaut, à cocher avant Play) : les règles du
+  module tournent sur la machine, en mémoire, avec un profil d'exemple (niveau 4, 1 500 froggycoins). Rien n'est envoyé ni enregistré. **Skins libres**, à côté, laisse
+  tout porter sans acheter.
 
 - **Froggy ▸ Progression ▸ Espèces libres** (menu de l'éditeur) : toutes les espèces se choisissent sans cadenas,
   comme avant. Cochée par défaut dans l'éditeur, toujours éteinte dans un build. Décochée, l'éditeur montre les
   cadenas comme un build. N'écrit rien dans le profil.
 - **Menu de debug** (touche au-dessus de Tab), section « Progression » :
   - « Espèces libres (session) », la même bascule pour la session ;
-  - dans `development` seulement : **+2000 cookies**, **Profil à zéro**, **Jour suivant** (une quête du jour de plus,
+  - dans `development` seulement : **+2000 cookies**, **+1000 froggycoins**, **Profil à zéro**, **Jour suivant** (une quête du jour de plus,
     changement et première victoire du jour rendus), **Semaine suivante** ;
   - le niveau et les cookies lus, et la réponse du serveur (« Fait », l'erreur, ou hors ligne) ;
   - toujours, même dans un build de sortie : l'état du hors-ligne (certificat valide ou refusé, tickets, parties en

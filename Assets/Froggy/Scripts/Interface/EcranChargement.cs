@@ -81,15 +81,28 @@ namespace Froggy.Interface
         /// <summary>Où en est la barre, de 0 à 1 (pour un test).</summary>
         public float Progression => progression;
 
+        // « La peau » : l'habit dont l'écran a les couleurs, et le cookie qui roule au bout de la barre
+        private Especes.Habit? habitPeint;
+        private RectTransform cookie, piste;
+
         private void Awake() => Construire();
 
         private void Commencer(string nomCarte, string image)
         {
-            titre.text = nomCarte;
+            if (ThemePeau.Actif != habitPeint.HasValue || (habitPeint.HasValue && !ThemePeau.Habit.Meme(habitPeint.Value)))
+            {
+                // l'écran survit d'une partie à l'autre : il se refait quand la grenouille du joueur a changé
+                DestroyImmediate(groupe.gameObject);
+                Construire();
+            }
+            titre.text = habitPeint.HasValue ? nomCarte.Replace(" ", "\n") : nomCarte;   // en géant, un mot par ligne
             astuce.text = ContenuChargement.Astuce(Random.Range(0, 1000));
-            Sprite s = Resources.Load<Sprite>(image);
-            peinture.sprite = s;
-            peinture.enabled = s != null;
+            if (peinture != null)
+            {
+                Sprite s = Resources.Load<Sprite>(image);
+                peinture.sprite = s;
+                peinture.enabled = s != null;
+            }
             if (!enCours) { progression = 0f; debut = Time.unscaledTime; }
             operation = null;
             pret = null;
@@ -125,14 +138,28 @@ namespace Froggy.Interface
             progression = Mathf.MoveTowards(progression, Mathf.Max(progression, cible), Time.unscaledDeltaTime * 1.5f);
             plein.anchorMax = new Vector2(Mathf.Max(.02f, progression), 1f);
 
+            if (habitPeint.HasValue) Rouler(t);
+            else Balancer(t);
+
+            if ((prete && progression >= .999f && t >= DureeMin) || t > limite) enCours = false;
+        }
+
+        // le cookie roule au bout de la barre : il tourne d'autant qu'il avance, et sautille un peu
+        private void Rouler(float t)
+        {
+            float x = piste.rect.width * Mathf.Max(.02f, progression);
+            cookie.anchoredPosition = new Vector2(x, 44f + 5f * Mathf.Abs(Mathf.Sin(t * 5.2f)));
+            cookie.localEulerAngles = new Vector3(0f, 0f, -x / 32f * Mathf.Rad2Deg);
+        }
+
+        private void Balancer(float t)
+        {
             // le lotus se balance et l'onde s'élargit sous lui (skill rendu-vivant : rythmes décalés, rien de mécanique)
             lotus.localEulerAngles = new Vector3(0f, 0f, 6f * Mathf.Sin(t * 1.7f));
             lotus.anchoredPosition = new Vector2(-120f, 112f + 4f * Mathf.Sin(t * 2.3f + 1f));
             float o = Mathf.Repeat(t * .6f, 1f);
             onde.localScale = Vector3.one * (.7f + .6f * o);
             onde.GetComponent<Image>().color = new Color(1f, 1f, 1f, .8f * (1f - o));
-
-            if ((prete && progression >= .999f && t >= DureeMin) || t > limite) enCours = false;
         }
 
         // la partie a commencé : son déroulement a passé l'attente (compte à rebours, ou en jeu)
@@ -161,6 +188,13 @@ namespace Froggy.Interface
             groupe.alpha = 0f;
             groupe.blocksRaycasts = false;
             Transform racine = canvasGo.transform;
+            if (ThemePeau.Actif)
+            {
+                echelle.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+                ConstruirePeau(racine);
+                return;
+            }
+            habitPeint = null;
             Font police = Resources.Load<Font>("MenuEtang/Nunito-ExtraBold");
 
             Image fond = NouvelleImage("Fond", racine, null, new Color32(13, 40, 62, 255));
@@ -214,6 +248,37 @@ namespace Froggy.Interface
             lotus = imageLotus.rectTransform;
             lotus.anchorMin = lotus.anchorMax = new Vector2(1f, 0f);
             lotus.sizeDelta = new Vector2(170f, 112f);
+        }
+
+        /// <summary>« La peau » : la couleur de la grenouille, le nom de la carte en géant, une astuce et la barre.</summary>
+        private void ConstruirePeau(Transform racine)
+        {
+            Especes.Habit h = ThemePeau.Habit;
+            habitPeint = h;
+            var f = new FabriqueMenu(null);
+            FabriqueMenu.Etirer(NouvelleImage("Fond", racine, null, h.Fond).rectTransform);
+            DecorPeau.Forme("Nuit", racine, DecorPeau.Bas, h.Nuit,
+                -900, 900, 60, 800, 420, 700, 860, 735, 1260, 830, 1640, 760, 2000, 790, 2900, 700, 2900, 1180, -900, 1180);
+            DecorPeau.CoinHaut(racine, h);
+
+            titre = f.Affiche("", racine, 210, h.Ventre, TextAnchor.MiddleLeft, Vector2.zero, Vector2.zero);
+            titre.lineSpacing = .85f;
+            DecorPeau.Poser(titre.rectTransform, DecorPeau.Gauche, 100f, 130f, 1480f, 520f);
+            astuce = f.Texte("", racine, 32, h.Ventre, TextAnchor.MiddleLeft, Vector2.zero, Vector2.zero);
+            DecorPeau.Poser(astuce.rectTransform, DecorPeau.BasGauche, 104f, 850f, 1500f, 60f);
+
+            piste = NouvelleImage("Barre", racine, null, Color.clear).rectTransform;
+            piste.anchorMin = Vector2.zero;
+            piste.anchorMax = new Vector2(1f, 0f);
+            piste.offsetMin = new Vector2(104f, 76f);
+            piste.offsetMax = new Vector2(-104f, 92f);
+            FabriqueMenu.Etirer(FabriqueMenu.Arrondi("Piste", piste, true, Color.Lerp(h.Nuit, h.Ventre, .25f), 3f).rectTransform);
+            plein = FabriqueMenu.Arrondi("Remplissage", piste, true, h.Ventre, 3f).rectTransform;
+            plein.anchorMin = Vector2.zero;
+            plein.anchorMax = new Vector2(.02f, 1f);
+            plein.offsetMin = plein.offsetMax = Vector2.zero;
+            cookie = DecorPeau.Cookie(piste, Vector2.zero, 68f).rectTransform;
+            cookie.anchorMin = cookie.anchorMax = new Vector2(0f, .5f);
         }
 
         private static Image NouvelleImage(string nom, Transform parent, Sprite sprite, Color couleur)

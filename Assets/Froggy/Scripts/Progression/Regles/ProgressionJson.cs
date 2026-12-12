@@ -61,13 +61,17 @@ namespace Froggy.Progression
                 ["version"] = p.Version,
                 ["niveau"] = p.Niveau,
                 ["xpDansNiveau"] = p.XpDansNiveau,
-                ["monnaie"] = new JObject { ["cookies"] = p.Cookies },
+                ["monnaie"] = new JObject { ["cookies"] = p.Cookies, ["froggycoins"] = p.Froggycoins },
                 ["especes"] = new JArray((p.Especes ?? new List<string>()).Cast<object>().ToArray()),
+                ["skins"] = new JArray((p.Skins ?? new List<string>()).Cast<object>().ToArray()),
                 ["quetes"] = quetes,
             };
             Texte(o, "premiereVictoire", p.PremiereVictoire);
             o["parties"] = p.Parties;
             o["victoires"] = p.Victoires;
+            var especes = new JObject();
+            foreach (var kv in p.PartiesParEspece ?? new Dictionary<string, int>()) especes[kv.Key] = kv.Value;
+            o["compteurs"] = new JObject { ["cookies"] = p.CookiesRapportes, ["sacres"] = p.Sacres, ["especes"] = especes };
             return o;
         }
 
@@ -96,6 +100,13 @@ namespace Froggy.Progression
                 Victoires = (int?)o["victoires"] ?? 0,
                 Especes = (o["especes"] as JArray)?.Select(e => (string)e).Where(e => !string.IsNullOrEmpty(e))
                     .Distinct().ToList() ?? new List<string>(),
+                Froggycoins = Math.Max(0, (int?)o["monnaie"]?["froggycoins"] ?? 0),
+                Skins = (o["skins"] as JArray)?.Select(e => (string)e).Where(e => !string.IsNullOrEmpty(e))
+                    .Distinct().ToList() ?? new List<string>(),
+                CookiesRapportes = (int?)o["compteurs"]?["cookies"] ?? 0,
+                Sacres = (int?)o["compteurs"]?["sacres"] ?? 0,
+                PartiesParEspece = (o["compteurs"]?["especes"] as JObject)?.Properties()
+                    .ToDictionary(e => e.Name, e => (int?)e.Value ?? 0) ?? new Dictionary<string, int>(),
                 BienvenueDonnee = (bool?)q["bienvenueDonnee"] ?? false,
                 Bienvenue = Quetes(q["bienvenue"]),
                 Jour = Quetes(q["jour"]),

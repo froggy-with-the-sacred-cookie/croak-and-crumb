@@ -147,6 +147,7 @@ namespace Froggy.Progression
             ReglesGains.Appliquer(g, p, jour, v);
             g.Quetes = ReglesQuetes.Avancer(p, resume, v);
             g.CookiesQuetes = g.Quetes.Where(q => q.Finie).Sum(q => q.Recompense);
+            Compter(p, resume);
             g.Profil = p;
             g.XpParNiveau = v.XpParNiveau;
             g.Certificat = Certificat(p, maintenant);
@@ -184,8 +185,33 @@ namespace Froggy.Progression
             return Reponse(p, maintenant, refus);
         }
 
+        /// <summary>La boutique de skins : fermée en production tant que l'argent réel n'est pas branché (design, 6 bis).</summary>
+        public bool BoutiqueOuverte => !string.IsNullOrEmpty(environnement) && environnement != Production;
+
+        /// <summary>Achète un skin contre des froggycoins. Erreur : la raison du refus (rien n'est écrit).</summary>
+        public async Task<ReponseProfil> AcheterSkin(string skin)
+        {
+            var maintenant = maintenantUtc();
+            var (p, avant) = await LireOuCreer().ConfigureAwait(false);
+            ReglesQuetes.Echoir(p, v, maintenant, alea);
+            var refus = BoutiqueOuverte ? ReglesSkins.Refus(p, skin, v) : "la boutique n'est pas encore ouverte";
+            if (refus == null) ReglesSkins.Acheter(p, skin, v);
+            await EcrireSiChange(p, avant).ConfigureAwait(false);
+            return Reponse(p, maintenant, refus);
+        }
+
+        // les compteurs de l'écran « Profil », sur un résumé déjà borné par ControleResume
+        private static void Compter(Profil p, ResumePartie r)
+        {
+            p.CookiesRapportes += Math.Max(0, r.Score);
+            p.Sacres += Math.Max(0, r.Sacres);
+            p.PartiesParEspece ??= new Dictionary<string, int>();
+            p.PartiesParEspece.TryGetValue(r.Espece ?? "Froggy", out int n);
+            p.PartiesParEspece[r.Espece ?? "Froggy"] = n + 1;
+        }
+
         /// <summary>
-        /// Les outils d'essai (design, section 8) : « cookies » (+valeur), « zero » (profil neuf), « jour » (comme si
+        /// Les outils d'essai (design, section 8) : « cookies » et « froggycoins » (+valeur), « zero » (profil neuf), « jour » (comme si
         /// un nouveau jour commençait), « semaine » (nouvelle quête de la semaine). Refusés hors de development et des
         /// environnements d'essai : en production (ou sans environnement), rien n'est lu ni écrit.
         /// </summary>
@@ -202,6 +228,9 @@ namespace Froggy.Progression
             {
                 case "cookies":
                     p.Cookies = (int)Math.Max(0, Math.Min(int.MaxValue, (long)p.Cookies + valeur));
+                    break;
+                case "froggycoins":
+                    p.Froggycoins = (int)Math.Max(0, Math.Min(int.MaxValue, (long)p.Froggycoins + valeur));
                     break;
                 case "zero":
                     p = new Profil();
@@ -251,6 +280,7 @@ namespace Froggy.Progression
             HeureRemiseUtc = v.HeureRemiseUtc,
             QuetesJourMax = v.QuetesJourMax,
             Fiches = v.ToutesLesFiches(),
+            Skins = BoutiqueOuverte ? v.Skins : null,
             MaintenantUtc = maintenant,
             Erreur = erreur,
             Certificat = Certificat(p, maintenant),

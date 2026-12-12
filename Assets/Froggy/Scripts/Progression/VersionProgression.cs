@@ -36,6 +36,28 @@ namespace Froggy.Progression
             }
         }
 
+        private const string CleSkins = "Froggy.Progression.skinsLibres";
+
+        /// <summary>Tous les skins se portent sans les acheter (éditeur, menu Froggy ▸ Progression) ; faux par défaut.</summary>
+        public static bool SkinsLibres
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return UnityEditor.EditorPrefs.GetBool(CleSkins, false);
+#else
+                return false;
+#endif
+            }
+            set
+            {
+#if UNITY_EDITOR
+                UnityEditor.EditorPrefs.SetBool(CleSkins, value);
+#endif
+                Change?.Invoke();
+            }
+        }
+
         public static bool EspecesLibresSession
         {
             get => session;

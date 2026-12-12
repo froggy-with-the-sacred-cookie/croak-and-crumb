@@ -159,7 +159,7 @@ namespace Froggy.Interface
 
         private static List<string> Cookies(GainsPartie g)
         {
-            var l = new List<string> { $"+{g.CookiesGagnes} gagnés" };
+            var l = new List<string> { $"+{g.CookiesGagnes} cookies" };
             if (g.CookiesPartie > 0) l.Add($"+{g.CookiesPartie} partie");
             if (g.CookiesVictoire > 0) l.Add($"+{g.CookiesVictoire} victoire");
             if (g.CookiesPremiereVictoire > 0) l.Add($"+{g.CookiesPremiereVictoire} 1re du jour");

@@ -13,6 +13,9 @@ namespace Froggy.Interface
         public Color Couleur;
         /// <summary>Son équipe en 2v2 (1 : Nénuphar, 2 : Lotus) ; ReglesEquipes.Aucune sinon.</summary>
         public int Equipe;
+        /// <summary>Sa grenouille et son skin (null : d'origine), pour sa carte à l'écran de fin.</summary>
+        public Especes.Espece Espece;
+        public string Skin;
     }
 
     /// <summary>

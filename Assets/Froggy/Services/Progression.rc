@@ -10,6 +10,16 @@
     "cookies_victoire": 10,
     "cookies_premiere_victoire": 50,
     "prix_espece": 2000,
+    "skins": [
+      { "id": "Froggy_Sakura", "prix": 400 },
+      { "id": "Froggy_Indigo", "prix": 400 },
+      { "id": "Ouaouaron_Braise", "prix": 600 },
+      { "id": "Ouaouaron_Celadon", "prix": 400 },
+      { "id": "RainetteDuJapon_Erable", "prix": 400 },
+      { "id": "RainetteDuJapon_Givre", "prix": 400 },
+      { "id": "Dendrobate_Corail", "prix": 600 },
+      { "id": "Dendrobate_Orchidee", "prix": 600 }
+    ],
     "gains_contre_bots": 1.0,
     "quetes_par_jour": 1,
     "quetes_jour_max": 3,

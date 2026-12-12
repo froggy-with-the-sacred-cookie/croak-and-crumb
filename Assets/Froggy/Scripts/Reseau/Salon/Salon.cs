@@ -175,6 +175,14 @@ namespace Froggy.Reseau
             return false;
         }
 
+        /// <summary>Le skin d'un joueur, null pour l'habit d'origine ou un joueur hors du salon.</summary>
+        public string SkinDe(int clientId)
+        {
+            foreach (MembreSalon m in Membres)
+                if (m.ClientId == clientId) return ContenuSkins.DeNumero(m.Skin, m.Espece);
+            return null;
+        }
+
         /// <summary>Espèce d'un joueur d'après son identifiant FishNet ; faux s'il n'est pas dans le salon.</summary>
         public bool EspeceDe(int clientId, out Espece espece)
         {
@@ -258,7 +266,8 @@ namespace Froggy.Reseau
         }
 
         /// <summary>Change d'espèce (écran « Choisis ta grenouille ») ; plusieurs joueurs peuvent prendre la même.</summary>
-        public void ChoisirEspece(Espece espece) => SalonReseau.Actuel?.DemanderEspece(espece);
+        public void ChoisirEspece(Espece espece) =>
+            SalonReseau.Actuel?.DemanderEspece(espece, ContenuSkins.Numero(ChoixSkin.Porte(espece)));
 
         /// <summary>Hôte seulement : lance la partie pour tous (si PeutLancer).</summary>
         public void Lancer() => SalonReseau.Actuel?.DemanderLancement();
@@ -489,9 +498,9 @@ namespace Froggy.Reseau
             if (qui != null && etat.ChoisirCouleur(qui.ClientId, couleur)) Publier();
         }
 
-        internal void QuandEspece(NetworkConnection qui, Espece espece)
+        internal void QuandEspece(NetworkConnection qui, Espece espece, byte skin)
         {
-            if (qui != null && etat.ChoisirEspece(qui.ClientId, espece)) Publier();
+            if (qui != null && etat.ChoisirEspece(qui.ClientId, espece, skin)) Publier();
         }
 
         internal void QuandLancement(NetworkConnection qui)

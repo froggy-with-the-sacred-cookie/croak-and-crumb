@@ -16,7 +16,7 @@ namespace Froggy.Interface
     /// </summary>
     public sealed class EcranQuetes : EcranMenu
     {
-        private const float Ligne = 50f, Section = 48f;
+        private float ligne = 50f, section = 48f;   // « La peau » : plus hautes quand il y a peu de quêtes
 
         private RectTransform lignes;
         private Button retour;
@@ -71,7 +71,8 @@ namespace Froggy.Interface
         protected override void Construire()
         {
             FabriqueMenu f = Fabrique;
-            f.Titre("Quêtes", transform, new Vector2(0f, 440f));
+            // « La peau » : l'onglet ouvert dit déjà le nom de l'écran
+            if (!ThemePeau.Actif) f.Titre("Quêtes", transform, new Vector2(0f, 440f));
             RectTransform panneau = FabriqueMenu.Panneau("Panneau", transform, new Vector2(0f, -55f),
                 new Vector2(1500f, 830f), FabriqueMenu.Nuit, FabriqueMenu.Turquoise);
             lignes = FabriqueMenu.Zone("Quêtes", panneau, new Vector2(0f, 40f), new Vector2(1400f, 700f));
@@ -99,7 +100,8 @@ namespace Froggy.Interface
             Vider();
 
             Profil p = r?.Profil;
-            float y = 330f;
+            if (ThemePeau.Actif) Aerer(p);
+            float y = ThemePeau.Actif ? 315f : 330f;
             if (p == null)
             {
                 bienvenue = false;
@@ -139,6 +141,14 @@ namespace Froggy.Interface
             if (focusPerdu && EventSystem.current != null && PremierFocus != null) PremierFocus.Select();
         }
 
+        // les lignes se partagent la hauteur du panneau : trois sections et dix quêtes y tiennent, deux ou trois respirent
+        private void Aerer(Profil p)
+        {
+            int n = 4 + (p?.Jour?.Count ?? 0);   // deux titres, la semaine, « Nouvelle quête dans… »
+            if (p?.Bienvenue != null && p.Bienvenue.Count > 0) n += 1 + p.Bienvenue.Count;
+            ligne = section = Mathf.Clamp(620f / n, 48f, 78f);
+        }
+
         // une quête : son texte, où elle en est, ce qu'elle rapporte, puis « Changer » (du jour) ou ce qui lui reste (semaine)
         private void Quete(ReponseProfil r, QueteEnCours q, ref float y, UnityEngine.Events.UnityAction changerAction = null,
             bool changerPermis = false, string reste = null)
@@ -146,37 +156,55 @@ namespace Froggy.Interface
             FicheQuete f = Fiche(r, q.Id);
             FabriqueMenu fab = Fabrique;
             string texte = f != null ? ContenuProgression.TexteQuete(f, q) : q.Id;
-            textes.Add(fab.Texte(texte, lignes, 30, FabriqueMenu.Ivoire, TextAnchor.MiddleLeft, new Vector2(-310f, y), new Vector2(740f, 44f)));
+            if (ThemePeau.Actif)
+            {
+                Text t = fab.Texte(texte, lignes, 32, FabriqueMenu.Ivoire, TextAnchor.MiddleLeft, new Vector2(-370f, y), new Vector2(620f, 46f));
+                t.resizeTextForBestFit = true;
+                t.resizeTextMaxSize = 32;
+                t.resizeTextMinSize = 22;
+                textes.Add(t);
+                if (f != null)
+                {
+                    Especes.Habit h = ThemePeau.Habit;
+                    DecorPeau.Remplir(DecorPeau.Barre(lignes, DecorPeau.Centre, 920f, 540f - y - 9f, 220f, 18f, ThemePeau.Creux(h, .2f), h.Nuit),
+                        q.Progres / (float)Mathf.Max(1, f.Objectif));
+                }
+            }
+            else textes.Add(fab.Texte(texte, lignes, 30, FabriqueMenu.Ivoire, TextAnchor.MiddleLeft, new Vector2(-310f, y), new Vector2(740f, 44f)));
             if (f != null)
             {
                 textes.Add(fab.Texte($"{q.Progres} / {f.Objectif}", lignes, 30, FabriqueMenu.Ivoire, TextAnchor.MiddleRight,
-                    new Vector2(150f, y), new Vector2(160f, 44f)));
+                    new Vector2(ThemePeau.Actif ? 260f : 150f, y), new Vector2(160f, 44f)));
                 textes.Add(fab.Texte($"+{f.Recompense}", lignes, 30, FabriqueMenu.Anis, TextAnchor.MiddleRight,
-                    new Vector2(300f, y), new Vector2(110f, 44f)));
-                Cookie(new Vector2(380f, y));
+                    new Vector2(ThemePeau.Actif ? 395f : 300f, y), new Vector2(110f, 44f)));
+                Cookie(new Vector2(ThemePeau.Actif ? 476f : 380f, y));
             }
             if (changerAction != null)
             {
-                Button b = fab.Pilule("Changer", lignes, new Vector2(560f, y), new Vector2(200f, 46f), changerAction);
+                Button b = fab.Pilule("Changer", lignes, new Vector2(ThemePeau.Actif ? 610f : 560f, y),
+                    ThemePeau.Actif ? new Vector2(176f, Mathf.Min(60f, ligne - 8f)) : new Vector2(200f, 46f), changerAction);
                 FabriqueMenu.Activer(b, changerPermis);
                 changer.Add(b);
             }
             else if (!string.IsNullOrEmpty(reste))
-                textes.Add(fab.Texte(reste, lignes, 28, FabriqueMenu.Brume, TextAnchor.MiddleCenter, new Vector2(560f, y), new Vector2(200f, 44f)));
-            y -= Ligne;
+                textes.Add(fab.Texte(reste, lignes, 28, FabriqueMenu.Brume, TextAnchor.MiddleCenter, new Vector2(ThemePeau.Actif ? 602f : 560f, y), new Vector2(200f, 44f)));
+            y -= ligne;
         }
 
         private void TitreSection(string titre, ref float y)
         {
-            if (y < 330f) y -= 8f;   // un peu d'air avant une nouvelle section
-            textes.Add(Fabrique.Texte(titre, lignes, 32, FabriqueMenu.Turquoise, TextAnchor.MiddleLeft, new Vector2(-330f, y), new Vector2(740f, 44f)));
-            y -= Section;
+            if (y < (ThemePeau.Actif ? 315f : 330f)) y -= 8f;   // un peu d'air avant une nouvelle section
+            bool peau = ThemePeau.Actif;
+            Text t = Fabrique.Texte(titre, lignes, peau ? 34 : 32, FabriqueMenu.Turquoise, TextAnchor.MiddleLeft, new Vector2(peau ? -310f : -330f, y), new Vector2(740f, peau ? 50f : 44f));
+            if (peau) t.font = Fabrique.PoliceTitre;
+            textes.Add(t);
+            y -= section;
         }
 
         private void Ecrire(string texte, Color couleur, ref float y)
         {
-            textes.Add(Fabrique.Texte(texte, lignes, 28, couleur, TextAnchor.MiddleLeft, new Vector2(-310f, y), new Vector2(1000f, 44f)));
-            y -= Ligne;
+            textes.Add(Fabrique.Texte(texte, lignes, 28, couleur, TextAnchor.MiddleLeft, new Vector2(ThemePeau.Actif ? -180f : -310f, y), new Vector2(1000f, 44f)));
+            y -= ligne;
         }
 
         private void Cookie(Vector2 position)
@@ -225,7 +253,7 @@ namespace Froggy.Interface
                 chaine[i].navigation = new Navigation
                 {
                     mode = Navigation.Mode.Explicit,
-                    selectOnUp = i > 0 ? chaine[i - 1] : null,
+                    selectOnUp = i > 0 ? chaine[i - 1] : Menu != null ? Menu.OngletActif : null,
                     selectOnDown = i < chaine.Count - 1 ? chaine[i + 1] : null,
                 };
         }

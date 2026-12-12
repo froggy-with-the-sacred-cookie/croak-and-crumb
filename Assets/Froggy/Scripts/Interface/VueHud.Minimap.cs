@@ -53,7 +53,7 @@ namespace Froggy.Interface
         {
             minimap = Rect("Minimap", haut, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-Marge, -Marge),
                 new Vector2(ReglesMinimap.Largeur + 12f, ReglesMinimap.Largeur + 12f));
-            Cadre("Fond", minimap, new Color(.07f, .15f, .1f, .94f), true);
+            Cadre("Fond", minimap, habit.HasValue ? FondSombre : new Color(.07f, .15f, .1f, .94f), true);
             minimapCarte = Rect("Carte", minimap, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero,
                 new Vector2(ReglesMinimap.Largeur, ReglesMinimap.Largeur));
             var photo = new GameObject("Photo", typeof(RectTransform), typeof(RawImage));

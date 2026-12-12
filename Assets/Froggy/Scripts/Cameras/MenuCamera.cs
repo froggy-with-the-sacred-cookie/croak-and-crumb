@@ -44,6 +44,7 @@ namespace Froggy.Cameras
         public static readonly (string Libelle, string Action, int Valeur)[] OutilsProgression =
         {
             ("+2000 cookies", "cookies", 2000),
+            ("+1000 froggycoins", "froggycoins", 1000),
             ("Profil à zéro", "zero", 0),
             ("Jour suivant", "jour", 0),
             ("Semaine suivante", "semaine", 0),

@@ -53,14 +53,15 @@ namespace Froggy.Interface
             for (int i = 0; i < n; i++)
             {
                 float x = -largeur * 0.5f + largeurCase * 0.5f + i * (largeurCase + ecart);
-                Image fond = FabriqueMenu.Arrondi($"Case {i + 1}", zone.transform, true, FabriqueMenu.Ivoire, 1.5f);
+                Image fond = FabriqueMenu.Arrondi($"Case {i + 1}", zone.transform, true, FabriqueMenu.Ivoire, ThemePeau.Actif ? 1f : 1.5f);
                 FabriqueMenu.Placer(fond.rectTransform, new Vector2(x, 0f), new Vector2(largeurCase, hauteur));
-                Image bord = FabriqueMenu.Arrondi("Bord", fond.transform, false, FabriqueMenu.Anis, 0.7f);
+                Image bord = FabriqueMenu.Arrondi("Bord", fond.transform, false, FabriqueMenu.Anis, ThemePeau.Actif ? 1f : 0.7f);
                 FabriqueMenu.Etirer(bord.rectTransform);
                 champ.cases[i] = fond;
                 champ.bords[i] = bord;
                 champ.lettres[i] = f.Texte("", fond.transform, 70, FabriqueMenu.Encre, TextAnchor.MiddleCenter,
                     new Vector2(0f, -2f), new Vector2(largeurCase, hauteur));
+                if (ThemePeau.Actif) ArriveePeau.Poser(champ.lettres[i], .45f);   // la lettre tapée surgit
             }
             champ.Redessiner();
             return champ;
@@ -118,9 +119,18 @@ namespace Froggy.Interface
             Keyboard clavier = Keyboard.current;
             if (clavier != null && (clavier.leftCommandKey.isPressed || clavier.rightCommandKey.isPressed
                                     || clavier.leftCtrlKey.isPressed || clavier.rightCtrlKey.isPressed)) return;
+            int place = saisie.Curseur;
             if (!saisie.Taper(c)) return;
             Modifie();
+            Surgir(place);
             Prendre();
+        }
+
+        // une lettre vient de changer : elle surgit dans sa case, avec une petite goutte
+        private void Surgir(int place)
+        {
+            SonsMenu.Jouer(Audio.IdSon.MenuCurseur);
+            if (lettres[place].TryGetComponent(out ArriveePeau lettre)) lettre.Jouer(0f);
         }
 
         // ---------------------------------------------------------------- Manette et navigation
@@ -132,16 +142,19 @@ namespace Froggy.Interface
                 case MoveDirection.Up:
                     saisie.Defiler(+1);
                     Modifie();
+                    Surgir(saisie.Curseur);
                     e.Use();
                     return;
                 case MoveDirection.Down:
                     saisie.Defiler(-1);
                     Modifie();
+                    Surgir(saisie.Curseur);
                     e.Use();
                     return;
                 case MoveDirection.Left when saisie.Deplacer(-1):
                 case MoveDirection.Right when saisie.Deplacer(+1):
                     Redessiner();
+                    SonsMenu.Jouer(Audio.IdSon.MenuSurvol);
                     e.Use();
                     return;
             }
@@ -166,6 +179,7 @@ namespace Froggy.Interface
             }
             Select();
             Redessiner();
+            SonsMenu.Jouer(Audio.IdSon.MenuClic);
         }
 
         public override void OnSelect(BaseEventData e)
@@ -173,6 +187,7 @@ namespace Froggy.Interface
             base.OnSelect(e);
             aLeFocus = true;
             Redessiner();
+            if (e is AxisEventData) SonsMenu.Jouer(Audio.IdSon.MenuSurvol);
         }
 
         public override void OnDeselect(BaseEventData e)
@@ -188,6 +203,9 @@ namespace Froggy.Interface
             Change?.Invoke();
         }
 
+        private static Color CaseVide => ThemePeau.Actif ? FabriqueMenu.NuitProfonde : new Color(0.98f, 0.94f, 0.81f, 0.78f);
+        private static Color CasePleine => FabriqueMenu.Ivoire;
+
         /// <summary>Les lettres dans les cases ; la case active a un bord anis quand le champ a le focus.</summary>
         private void Redessiner()
         {
@@ -197,7 +215,7 @@ namespace Froggy.Interface
                 char c = saisie[i];
                 lettres[i].text = c == CodeEnSaisie.Vide ? "" : c.ToString();
                 bords[i].enabled = aLeFocus && i == saisie.Curseur;
-                cases[i].color = c == CodeEnSaisie.Vide ? new Color(0.98f, 0.94f, 0.81f, 0.78f) : FabriqueMenu.Ivoire;
+                cases[i].color = c == CodeEnSaisie.Vide ? CaseVide : CasePleine;
             }
         }
     }
