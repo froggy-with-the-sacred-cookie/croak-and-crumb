@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: ReglagesTorgnole
   m_EditorClassIdentifier: Assembly-CSharp::Froggy.Regles.ReglagesTorgnole
   recharge: 5
+  rechargeRateDePres: 2
+  distanceRateDePres: 3
   portee: 1.6
   demiAngle: 60
   hauteur: 1.2

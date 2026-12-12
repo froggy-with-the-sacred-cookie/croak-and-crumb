@@ -9,7 +9,7 @@ namespace Froggy.Equilibrage
     /// </summary>
     public static class SeriesEquilibrage
     {
-        public static readonly string[] Noms = { "diagnostic", "sacre", "leviers", "combos", "equipes", "course", "verglas" };
+        public static readonly string[] Noms = { "diagnostic", "sacre", "leviers", "combos", "equipes", "course", "torgnole", "verglas" };
 
         public static string Description(string nom)
         {
@@ -20,6 +20,7 @@ namespace Froggy.Equilibrage
                 case "leviers": return "Un levier à la fois, à partir du cookie sacré à 5 cookies";
                 case "combos": return "Les combinaisons retenues le 8 décembre 2026";
                 case "course": return "La course (11 décembre 2026) : la pile pèse sur le dash, l'élan, l'aspiration, le poids des cookies";
+                case "torgnole": return "Le raté de près (11 décembre 2026) : recharge courte après un coup raté au contact d'une rivale";
                 case "verglas": return "Le verglas (12 décembre 2026) : sans plaque, celles du jeu, plus, plus glissantes";
                 case "equipes": return "Le 2v2 (MODES-MATCHMAKING) : 4 joueurs chacun pour soi contre 2v2, gagne d'office puis sacré à 5 cookies";
                 default: return "";
@@ -84,6 +85,20 @@ namespace Froggy.Equilibrage
                     l.Add(Avec(avant, "Élan 25 % + pile 10 %", v => { v.elan = true; v.elanBonus = 0.25f; v.dashRechargeParCookie = 0.1f; }));
                     l.Add(Avec(avant, "Aspiration 15 %", v => v.aspiration = true));
                     l.Add(Avec(avant, "Poids −5 %/cookie (écarté)", v => v.ralentissementParCookie = 0.05f));
+                    break;
+                }
+                case "torgnole":
+                {
+                    // 11 décembre 2026, Florent : « si on est proche d'un joueur et qu'on loupe la torgnole, elle doit se
+                    // recharger plus vite ». « Avant » : 5 s même raté de près.
+                    var avant = Avec(jeu, "Avant (5 s toujours)", v => v.torgnoleDistanceRate = 0f);
+                    l.Add(avant);
+                    l.Add(Avec(avant, "Raté à 3 m : 3 s", v => { v.torgnoleDistanceRate = 3f; v.torgnoleRechargeRate = 3f; }));
+                    l.Add(Avec(avant, "Raté à 3 m : 2 s (le jeu)", v => { v.torgnoleDistanceRate = 3f; v.torgnoleRechargeRate = 2f; }));
+                    l.Add(Avec(avant, "Raté à 3 m : 1 s", v => { v.torgnoleDistanceRate = 3f; v.torgnoleRechargeRate = 1f; }));
+                    l.Add(Avec(avant, "Raté à 2 m : 2 s", v => { v.torgnoleDistanceRate = 2f; v.torgnoleRechargeRate = 2f; }));
+                    l.Add(Avec(avant, "Raté à 5 m : 2 s", v => { v.torgnoleDistanceRate = 5f; v.torgnoleRechargeRate = 2f; }));
+                    l.Add(Avec(avant, "Torgnole 3 s toujours", v => v.torgnoleRecharge = 3f));
                     break;
                 }
                 case "verglas":

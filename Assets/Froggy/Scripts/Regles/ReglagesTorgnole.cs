@@ -9,6 +9,14 @@ namespace Froggy.Regles
         [Tooltip("Temps avant de pouvoir refrapper, en s, coup raté compris. P4-10 : 5 s.")]
         [Min(0f)] public float recharge = 5f;
 
+        [Tooltip("Recharge après un coup raté de près (une rivale à moins de « distance de près »), en s, au plus la " +
+                 "recharge. Décision de Florent du 11/12/2026 ; le chiffre est PROVISOIRE (Docs/Equilibrage, série « torgnole »).")]
+        [Min(0f)] public float rechargeRateDePres = 2f;
+
+        [Tooltip("Un coup raté est « de près » si une rivale était à moins de cette distance à plat, en m (la portée est " +
+                 "de 1,6 m). 0 : comme avant, recharge entière même raté de près. PROVISOIRE.")]
+        [Min(0f)] public float distanceRateDePres = 3f;
+
         [Tooltip("Distance à plat jusqu'où le coup touche, en m (Froggy fait 1 m de large). PROVISOIRE.")]
         [Min(0f)] public float portee = 1.6f;
 
