@@ -102,23 +102,24 @@ namespace Froggy.Interface
             vueReglages = FabriqueMenu.Panneau("Panneau", transform, new Vector2(0f, -20f), new Vector2(1100f, 720f),
                 FabriqueMenu.Nuit, FabriqueMenu.Turquoise);
             ReglagesJoueur r = ReglagesJoueur.Actuels;
-            Section(vueReglages, "Son", 300f);
-            premier = Ligne(vueReglages, "Général", 240f, () => r.volumeGeneral, v => r.volumeGeneral = v);
-            Ligne(vueReglages, "Musique", 182f, () => r.volumeMusique, v => r.volumeMusique = v);
-            Ligne(vueReglages, "Effets", 124f, () => r.volumeEffets, v => r.volumeEffets = v);
-            Ligne(vueReglages, "Ambiance", 66f, () => r.volumeAmbiance, v => r.volumeAmbiance = v);
-            Section(vueReglages, "Confort", -4f);
-            Ligne(vueReglages, "Secousses", -64f, () => r.secousses, v => r.secousses = v);
+            Section(vueReglages, "Son", 310f);
+            premier = Ligne(vueReglages, "Général", 254f, () => r.volumeGeneral, v => r.volumeGeneral = v);
+            Ligne(vueReglages, "Musique", 202f, () => r.volumeMusique, v => r.volumeMusique = v);
+            Ligne(vueReglages, "Effets", 150f, () => r.volumeEffets, v => r.volumeEffets = v);
+            Ligne(vueReglages, "Ambiance", 98f, () => r.volumeAmbiance, v => r.volumeAmbiance = v);
+            Ligne(vueReglages, "Voix", 46f, () => r.volumeVoix, v => r.volumeVoix = v);   // le commentateur
+            Section(vueReglages, "Confort", -12f);
+            Ligne(vueReglages, "Secousses", -70f, () => r.secousses, v => r.secousses = v);
             Ligne(vueReglages, "Flashs", -122f, () => r.flashs, v => r.flashs = v);
-            Ligne(vueReglages, "Vibrations", -180f, () => r.vibrations, v => r.vibrations = v);
-            Ligne(vueReglages, "Champ de vision", -238f, () => r.champDeVision, v => r.champDeVision = v,
+            Ligne(vueReglages, "Vibrations", -174f, () => r.vibrations, v => r.vibrations = v);
+            Ligne(vueReglages, "Champ de vision", -226f, () => r.champDeVision, v => r.champDeVision = v,
                 ReglagesJoueur.ChampMin, ReglagesJoueur.ChampMax, v => Mathf.RoundToInt(v) + "°");
             // la taille du HUD de partie (de loin, sur une télé, on l'agrandit) ; pas entière : 75 à 150 %
-            Slider taille = Ligne(vueReglages, "Taille du HUD", -296f, () => r.tailleHud, v => r.tailleHud = v,
+            Slider taille = Ligne(vueReglages, "Taille du HUD", -278f, () => r.tailleHud, v => r.tailleHud = v,
                 ReglagesJoueur.TailleHudMin, ReglagesJoueur.TailleHudMax, v => Mathf.RoundToInt(v * 100f) + " %");
             taille.wholeNumbers = false;
             f.Texte("0 % coupe l'effet · gardé sur cet ordinateur", vueReglages, 24, FabriqueMenu.Brume,
-                TextAnchor.MiddleRight, new Vector2(150f, -4f), new Vector2(620f, 40f));
+                TextAnchor.MiddleRight, new Vector2(150f, -12f), new Vector2(620f, 40f));
             boutonCommandes = f.Feuille("Commandes", vueReglages, true, new Vector2(-220f, -435f),
                 new Vector2(380f, 100f), () => Montrer(true, premiereTouche));
             f.Feuille("Retour", vueReglages, false, new Vector2(220f, -435f), new Vector2(380f, 100f),

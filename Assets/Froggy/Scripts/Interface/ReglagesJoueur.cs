@@ -23,6 +23,8 @@ namespace Froggy.Interface
         [Range(0f, 1f)] public float volumeMusique = 1f;
         [Range(0f, 1f)] public float volumeEffets = 1f;
         [Range(0f, 1f)] public float volumeAmbiance = 1f;
+        /// <summary>Les phrases du commentateur (Annonceur).</summary>
+        [Range(0f, 1f)] public float volumeVoix = 1f;
         [Range(0f, 1f)] public float secousses = 1f;
         [Range(0f, 1f)] public float flashs = 1f;
         [Range(0f, 1f)] public float vibrations = 1f;
@@ -65,6 +67,7 @@ namespace Froggy.Interface
             volumeMusique = Borne(volumeMusique);
             volumeEffets = Borne(volumeEffets);
             volumeAmbiance = Borne(volumeAmbiance);
+            volumeVoix = Borne(volumeVoix);
             secousses = Borne(secousses);
             flashs = Borne(flashs);
             vibrations = Borne(vibrations);

@@ -314,6 +314,16 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   `mus_v02_manifeste.json`). `ReglesMusique` (C# pur) décide ce qui joue d'après la partie, en ligne comme en solo
   (il lit `PartieReseau` comme le HUD). Dosage : `Postes/6_InterfaceSon/Resources/`. Volume : « Musique » des
   Paramètres. Menu **Froggy ▸ Musique** pour la couper dans l'éditeur.
+- Annonceur (12 décembre 2026, demandé par Florent, `Assets/Froggy/Scripts/Audio/`) : `Annonceur` s'installe seul et lit
+  la partie que cette machine montre, en ligne comme en solo. **Le départ** : trois notes sur 3, 2, 1, puis une plus haute
+  avec « Partez ! » à l'écran (`ContenuHud.Decompte`) ; la musique attend ce moment (`PhotoMusique.AttendreLeDepart`).
+  **Les phrases** : une rainette surexcitée (voix créée pour le jeu, choisie par Florent) annonce la météo, la dernière minute avec le gobelin (une seule phrase :
+  ils arrivent ensemble) et la prolongation ; ni victoire ni défaite pour l'instant (choix de Florent). `ReglesAnnonceur`
+  (C# pur) : une phrase à la fois, jamais coupée, oubliée après 3 s d'attente. Pendant une phrase, musique et météo
+  baissent (`Annonceur.Baisse`). Volumes : Paramètres ▸ Voix, et ▸ Effets pour le départ ; dosage
+  `Postes/6_InterfaceSon/Resources/ReglagesAnnonceur`. **Une météo nouvelle a sa phrase** dans cette fiche ; un test
+  échoue sinon. Tout ce qu'il dit se lit aussi à l'écran. Le départ muet d'avant : **Froggy ▸ Annonceur**. Fichiers :
+  `Tools/sons/genere_voix.py` (payant), puis `voix_annonceur.py` (montage, gratuit).
 - **Sons d'avant** (Sound Forge) : menu **Froggy ▸ Sons d'avant (Sound Forge) ▸ Effets / Musique** (`VersionSons`,
   pour cet éditeur, tout de suite) : les effets de Pauline (`Audio/Froggy_Sons.asset`) et la musique en quatre couches
   (`ReglagesMusique.asset`, partition `Tools/musique/froggy_musique.py` ; ses couches gardent la même longueur, sinon

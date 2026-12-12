@@ -163,4 +163,15 @@ SONS = {
                  "icy twinkles, constant level without a start or an end, no howling, no birds, no voice, no music",
         "duree": 20.0, "prises": 2, "evenement": "Météo : nappe de neige", "boucle": True,
     },
+    # --- Départ de la partie (12/12/2026) : trois notes sur 3, 2, 1, puis une plus haute et plus longue ---------------
+    "depart_note": {
+        "texte": "One single short bright note hit on a hollow bamboo tube with a tiny rubbery frog-like bloop, game "
+                 "countdown tick, clean pitch, close, dry, no voice, no music",
+        "duree": 0.5, "prises": 2, "evenement": "Annonceur (3, 2, 1)",
+    },
+    "depart_partez": {
+        "texte": "One single long bright high note hit on a bamboo chime with a small gong shimmer, joyful game start "
+                 "signal, clean high pitch, rings out, close, dry, no voice, no music",
+        "duree": 1.4, "prises": 2, "evenement": "Annonceur (Partez !)",
+    },
 }

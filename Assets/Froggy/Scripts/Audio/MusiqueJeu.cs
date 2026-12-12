@@ -20,6 +20,7 @@ namespace Froggy.Audio
     {
         private const string CleActive = "Froggy.Musique.active";
         private const float Recherche = .5f;       // tant qu'il manque une partie, on la cherche toutes les 0,5 s
+        private const float FonduDepart = .05f;    // au « Partez ! », la musique entre d'un coup
         private const double Avance = .1;          // les couches partent 0,1 s après la demande, toutes au même échantillon
 
         public static MusiqueJeu Actuelle { get; private set; }
@@ -193,6 +194,7 @@ namespace Froggy.Audio
                 Gagnant = ReglesPartie.Personne,
                 Local = ReglesPartie.Personne,
                 Equipes = ReglesEquipes.Actuelles,   // 2v2 : l'allié du gagnant entend la victoire
+                AttendreLeDepart = VersionAnnonceur.Depart,
             };
             if (!p.PartieConnue) return p;
             ReglesPartie r = deroulement.Regles;
@@ -239,11 +241,15 @@ namespace Froggy.Audio
             double debut = maintenant;
             if (couchesEnMarche && ReglesMusique.AttendLaMesure(avant, apres))
                 debut = ReglesMusique.ProchaineMesure(debutCouches, maintenant, reglages.DureeMesure);
-            float montee = apres == EtatMusique.DerniereMinute ? reglages.fonduTension : reglages.fonduEntree;
+            float montee = apres == EtatMusique.DerniereMinute ? reglages.fonduTension
+                : AuDepart(avant, apres) ? FonduDepart : reglages.fonduEntree;
             float descente = ReglesMusique.JoueUnJingle(apres) ? reglages.fonduFin : reglages.fonduSortie;
             melangeur.Viser(dosage, debut, maintenant, montee, descente);
             Jingle(apres);
         }
+
+        private static bool AuDepart(EtatMusique avant, EtatMusique apres) =>
+            avant == EtatMusique.Silence && apres == EtatMusique.Partie;
 
         private void Jingle(EtatMusique apres)
         {
@@ -284,7 +290,7 @@ namespace Froggy.Audio
                 if (m.Rempli) Lecteur(c).Demarrer(m, barre);
                 melangeur.Forcer(c, bascule ? 1f : 0f);
             }
-            float montee = bascule ? 0f : reglages.fonduEntree;
+            float montee = bascule ? 0f : AuDepart(avant, apres) ? FonduDepart : reglages.fonduEntree;
             float descente = ReglesMusique.JoueUnJingle(apres) ? reglages.fonduFin
                 : bascule ? reglages.fonduBascule : reglages.fonduSortie;
             melangeur.Viser(dosage, debut, maintenant, montee, descente);
@@ -338,7 +344,8 @@ namespace Froggy.Audio
 
         private void Appliquer()
         {
-            float general = reglages.volume * ReglagesJoueur.Actuels.volumeMusique;
+            float jingle = reglages.volume * ReglagesJoueur.Actuels.volumeMusique;
+            float general = jingle * Annonceur.Baisse;   // elle s'efface sous une phrase du commentateur
             foreach (var c in VoixDesMorceaux)
             {
                 var lecteur = Lecteur(c);
@@ -350,9 +357,9 @@ namespace Froggy.Audio
                 sourceMenu.Stop();
             for (int i = 0; i < couches.Length; i++) couches[i].volume = melangeur.Volume((Couche)(i + 1)) * general;
             if (couchesEnMarche && melangeur.JardinMuet) ArreterCouches();
-            sourceJingle.volume = general;
-            sourceMonteeXp.volume = general;
-            sourceNiveau.volume = general;
+            sourceJingle.volume = jingle;
+            sourceMonteeXp.volume = jingle;
+            sourceNiveau.volume = jingle;
         }
 
         // la barre d'XP de l'écran de fin (VueHud) : une boucle pendant qu'elle monte, un effet à chaque niveau passé
