@@ -171,6 +171,30 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   **Froggy ▸ Équilibrage ▸ Règles en jeu** (`ReglesEnJeu` : valeur du cookie sacré dans `ReglagesPartie`, cookies en
   jeu, lâcher vers le frappeur dans `ReglagesTorgnole`). Le dépôt reste sur « jeu actuel » (règle V1 de Notion) tant
   que l'équipe n'a pas tranché ; un test échoue sinon.
+- **Interface « La peau »** (12 décembre 2026, demandée par Florent, « quelque chose de neuf » ; à juger par l'équipe) :
+  les menus, le HUD et l'écran de fin prennent les trois couleurs de la grenouille portée (`ContenuSkins` : `Fond`,
+  `Nuit` pour le texte, `Ventre` pour les panneaux) et se repeignent quand elle change. Code dans
+  `Scripts/Interface/Peau/` : `ThemePeau` (la bascule et l'habit), `DecorPeau` et `FormePeau` (formes), `FocusPeau`
+  (l'anneau), `BarreNavigation` (onglets, LB et RB ou Page préc. et suiv.), `EcranAccueil`, `EcranBoutique`,
+  `EcranProfil`, et un `<Écran>.Peau.cs` pour chaque écran d'avant. **Un écran nouveau prend ses couleurs dans
+  `ThemePeau.Habit`, jamais en dur**, titres en Dela Gothic One (`FabriqueMenu.PoliceTitre`) ; un test vérifie le contraste.
+  L'interface d'avant, décrite plus bas (maquettes de Julien), revient par **Froggy ▸ Menus ▸ Interface « La peau »**,
+  même en jeu : un écran modifié se regarde dans les deux styles. Recherche :
+  `Docs/Recherches/menus-boutique-profil-2026-12-12.md`.
+  **Mouvement et sons des menus** (12 décembre 2026, demandés par Florent, à juger en jeu,
+  `Docs/Recherches/menus-mouvement-2026-12-12.md`) : chiffres dans `ReglesMouvement`. **Un bouton nouveau passe par
+  `FocusPeau.Poser`** (les boutons de `FabriqueMenu` le font déjà) : il y gagne survol, anneau, écrasement, onde, « non »
+  (`Refuser`) et sons ; un test échoue sinon. Un panneau qui arrive : `ArriveePeau.Poser`, jamais sur un objet qui a un
+  `FocusPeau` ; une couleur qui change : `FonduPeau.Vers` ; un nombre : `CompteurPeau.Montrer`. Un son de menu part par
+  `SonsMenu.Jouer(IdSon.Menu…)` (gouttes, caoutchouc, plouf, montés par `Tools/sons/sons_menu.py` depuis les effets du jeu,
+  sans crédit). Le joueur dose tout par Paramètres ▸ Confort ▸ Menus animés ; **lire `MouvementPeau.Dose`, 0 doit tout
+  poser d'un coup**. L'interface figée et muette revient par **Froggy ▸ Menus ▸ Interface animée**.
+- **Skins** (12 décembre 2026, `Docs/Design/PROGRESSION.md` § 6 bis) : huit, deux par espèce, achetés en froggycoins et
+  sans effet sur le jeu. `ReglesSkins` (C# pur, dans le module) décide ; `ContenuSkins` porte noms et couleurs,
+  `ChoixSkin` ce que le joueur porte, `PeauSkin` pose la texture. La boutique est fermée en `production`. **Un skin
+  nouveau s'ajoute à la fin de `ReglesSkins.Catalogue`** (son rang part sur le réseau), avec sa texture, son portrait et
+  son prix : `Docs/Services/PROGRESSION.md` § 5 bis ; un test échoue sinon. Essayer sans les services : **Froggy ▸
+  Progression ▸ Serveur d'essai local**, avant Play.
 - Menus (`Assets/Froggy/Scripts/Interface/`) : la scène `Assets/Froggy/Scenes/Menu.unity`, première du build, porte le
   salon (P2-03) ; `MenuPrincipal` s'y installe seul et montre un écran à la fois (accueil de Julien, Paramètres,
   Rejoindre un salon, Salle d'attente), à la souris comme à la manette. La partie se charge par-dessus et le menu se
