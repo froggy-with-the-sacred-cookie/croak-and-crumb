@@ -42,13 +42,16 @@ namespace Froggy.Personnages
         public float DepuisEtourdi => etourdi;
 
         /// <summary>Les étoiles tournent en ce moment.</summary>
-        public bool Etourdi => etourdi < ReglesImpact.DureeEtourdi;
+        public bool Etourdi => etourdi < dureeEtourdi;
+
+        /// <summary>Combien de temps tournent les étoiles du dernier coup, en s.</summary>
+        public float DureeEtourdi => dureeEtourdi;
 
         /// <summary>Les traits de vitesse sont tracés en ce moment.</summary>
         public bool TraitsTraces { get; private set; }
 
         private float elan = float.PositiveInfinity, contactElan, opaciteElan = 1f;
-        private float etourdi = float.PositiveInfinity, phase, inclinaison;
+        private float etourdi = float.PositiveInfinity, phase, inclinaison, dureeEtourdi = ReglesImpact.DureeEtourdi;
         private float avantPoussiere = -1f;
         private Vector3 sensPoussiere;
         private float mot = float.PositiveInfinity, rotationMot;
@@ -85,16 +88,19 @@ namespace Froggy.Personnages
 
         /// <summary>
         /// La cible est touchée en « point » (là où naît l'éclat), dans le sens « sens » ; elle reculera dans « avantRecul »
-        /// secondes. « opaciteCible » : 1, ou celle de son camouflage.
+        /// secondes. « opaciteCible » : 1, ou celle de son camouflage. « etourdi » : combien de temps les étoiles
+        /// tournent au-dessus de sa tête (0 : pas d'étoiles, une bousculade).
         /// </summary>
-        public void Encaisser(Vector3 point, Vector3 sens, float opaciteCible, float avantRecul)
+        public void Encaisser(Vector3 point, Vector3 sens, float opaciteCible, float avantRecul,
+            float etourdi = ReglesImpact.DureeEtourdi)
         {
             opacite = Mathf.Clamp01(opaciteCible);
             Hasard();
-            if (VersionCartoon.Etourdi)
+            if (VersionCartoon.Etourdi && etourdi > 0f)
             {
                 Etourdissements++;
-                etourdi = 0f;
+                dureeEtourdi = etourdi;
+                this.etourdi = 0f;
                 phase = (float)(hasard.NextDouble() * 2.0 * Mathf.PI);
                 inclinaison = ((float)hasard.NextDouble() * 2f - 1f) * 12f;
             }
@@ -127,7 +133,7 @@ namespace Froggy.Personnages
                 if (voulu != TraitsTraces) Tracer(voulu);
                 if (elan > contactElan + 1f) elan = float.PositiveInfinity;
             }
-            if (etourdi < ReglesImpact.DureeEtourdi) etourdi += dt;
+            if (etourdi < dureeEtourdi) etourdi += dt;
             if (avantPoussiere >= 0f)
             {
                 avantPoussiere -= dt;
@@ -277,7 +283,7 @@ namespace Froggy.Personnages
             Vector3 centre = tete != null
                 ? tete.position + Vector3.up * (auDessusTete + 0.04f * hauteur)
                 : transform.position + Vector3.up * 1.04f * hauteur;
-            float s = ReglesImpact.EchelleEtourdi(etourdi);
+            float s = ReglesImpact.EchelleEtourdi(etourdi, dureeEtourdi);
             Quaternion penche = Quaternion.AngleAxis(inclinaison, transform.right);
             float rayon = ReglesImpact.RayonEtourdi * hauteur;
             float echelleParent = Mathf.Max(1e-4f, transform.lossyScale.x);

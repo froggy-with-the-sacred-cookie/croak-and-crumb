@@ -238,6 +238,104 @@ namespace Froggy.Outils.Tests
             }
         }
 
+        // ---------------------------------------------------------------- En ligne (DashReseau)
+
+        [Test]
+        public void UneFroggyPiloteeAilleursResteUneCible()
+        {
+            var physique = Terrain();
+            var a = Froggy("A", Vector3.zero, 0f, physique);
+            var b = Ailleurs(Froggy("B", new Vector3(0f, 0f, 3f), 0f, physique));
+            var dash = Partie(a, b);
+            var chocs = new List<ChocDash>();
+            dash.Choc += (choc, x, y, sens) =>
+            {
+                chocs.Add(choc);
+                Assert.That(x, Is.SameAs(a));
+                Assert.That(y, Is.SameAs(b));
+            };
+            var partis = new List<DeplacementWow>();
+            dash.Parti += (f, d) => partis.Add(f);
+            float dt = 1f / 50f;
+            for (int i = 0; i < 25; i++) Pas(dash, physique, dt, a, b);
+
+            Assert.That(dash.Dasher(a), Is.True);
+            Assert.That(partis, Is.EqualTo(new[] { a }), "le dash est annoncé (l'hôte doit le savoir)");
+            for (int i = 0; i < 15 && dash.Bousculades == 0; i++) Pas(dash, physique, dt, a, b);
+            Assert.That(dash.Bousculades, Is.EqualTo(1), "son contrôleur est éteint, mais elle se percute");
+            Assert.That(chocs, Is.EqualTo(new[] { ChocDash.Bouscule }), "le choc décidé part aux autres");
+        }
+
+        [Test]
+        public void ChezLHoteLeDashAnnonceDUnAutreCompte()
+        {
+            var physique = Terrain();
+            var a = Froggy("A", Vector3.zero, 0f, physique);
+            var b = Ailleurs(Froggy("B", new Vector3(0f, 0f, 3f), 180f, physique));
+            var dash = Partie(a, b);
+            float dt = 1f / 50f;
+            for (int i = 0; i < 25; i++) Pas(dash, physique, dt, a, b);
+
+            dash.DashExterne(b, Vector3.back);
+            Assert.That(dash.EnDash(b), Is.True, "B dashe chez son propriétaire");
+            Assert.That(dash.Dasher(a), Is.True);
+            for (int i = 0; i < 15 && dash.Assommements == 0; i++) Pas(dash, physique, dt, a, b);
+            Assert.That(dash.Assommements, Is.EqualTo(1), "deux dashs qui se rencontrent, dont un annoncé");
+            Assert.That(dash.EnDash(b), Is.False, "le choc arrête aussi le dash annoncé");
+        }
+
+        [Test]
+        public void LeDashAnnonceNeDurePasPlusQueLeGesteEtSaMarge()
+        {
+            var physique = Terrain();
+            var b = Ailleurs(Froggy("B", Vector3.zero, 0f, physique));
+            var dash = Partie(b);
+            dash.DashExterne(b, Vector3.forward);
+            float duree = reglages.duree + PartieDash.MargeDashExterne;
+            dash.Pas(duree - 0.02f);
+            Assert.That(dash.EnDash(b), Is.True);
+            dash.Pas(0.04f);
+            Assert.That(dash.EnDash(b), Is.False);
+        }
+
+        [Test]
+        public void EnMiroirRienNeSeDecideMaisLeChocRecuSApplique()
+        {
+            var physique = Terrain();
+            var a = Froggy("A", Vector3.zero, 0f, physique);
+            var b = Froggy("B", new Vector3(0f, 0f, 3f), 0f, physique);
+            var dash = Partie(a, b);
+            dash.Miroir = true;
+            float dt = 1f / 50f;
+            for (int i = 0; i < 25; i++) Pas(dash, physique, dt, a, b);
+
+            Assert.That(dash.Dasher(a), Is.True, "chez un joueur, sa Froggy dashe toujours");
+            Pas(dash, physique, dt, a, b);
+            Assert.That(dash.Bousculades, Is.Zero, "c'est l'hôte qui décide");
+            Assert.That(a.EnDash, Is.True);
+
+            dash.Appliquer(ChocDash.Bouscule, a, b, Vector3.forward);   // le choc envoyé par l'hôte
+            Assert.That(a.EnDash, Is.False);
+            Assert.That(b.GetComponent<Rigidbody>().linearVelocity.z, Is.GreaterThan(5f), "B est la Froggy de cette machine : elle recule");
+
+            dash.Appliquer(ChocDash.DoubleAssomme, a, b, Vector3.forward);
+            Assert.That(dash.Regles.Assomme(dash.Cle(a)) && dash.Regles.Assomme(dash.Cle(b)), Is.True);
+            Assert.That(dash.Pret(a), Is.False, "assommée : pas de dash");
+            Assert.That(b.GetComponent<Modificateurs>().Entrave, Is.True);
+        }
+
+        [Test]
+        public void LeReculNeBougePasLaFroggyDUnAutre()
+        {
+            var physique = Terrain();
+            var a = Froggy("A", Vector3.zero, 0f, physique);
+            var b = Ailleurs(Froggy("B", new Vector3(0f, 0f, 3f), 0f, physique));
+            var dash = Partie(a, b);
+            dash.Appliquer(ChocDash.Bouscule, a, b, Vector3.forward);
+            Assert.That(b.GetComponent<Rigidbody>().linearVelocity, Is.EqualTo(Vector3.zero),
+                "elle suit le réseau : c'est son propriétaire qui la fait reculer");
+        }
+
         // ---------------------------------------------------------------- HUD
 
         [Test]
@@ -279,6 +377,14 @@ namespace Froggy.Outils.Tests
             return joueur;
         }
 
+        // une Froggy pilotée par une autre machine, comme FroggyReseau la copie : contrôleur éteint, corps cinématique
+        private static DeplacementWow Ailleurs(DeplacementWow froggy)
+        {
+            froggy.GetComponent<Rigidbody>().isKinematic = true;
+            froggy.enabled = false;
+            return froggy;
+        }
+
         private PartieDash Partie(params DeplacementWow[] froggys)
         {
             var go = new GameObject("Dash (test)");
@@ -296,7 +402,7 @@ namespace Froggy.Outils.Tests
 
         private static void Pas(PartieDash dash, PhysicsScene physique, float dt, params DeplacementWow[] froggys)
         {
-            foreach (var f in froggys) f.Pas(dt);
+            foreach (var f in froggys) if (f.enabled) f.Pas(dt);   // une Froggy pilotée ailleurs ne bouge pas ici
             physique.Simulate(dt);
             dash.Pas(dt);
         }

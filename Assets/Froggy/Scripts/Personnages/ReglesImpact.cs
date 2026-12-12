@@ -37,6 +37,44 @@ namespace Froggy.Personnages
         /// <summary>Le vol du cookie lâché : durée en s, bosse au-dessus de la ligne droite en m, tours sur lui-même.</summary>
         public const float VolCookie = 0.45f, HauteurVol = 0.5f, ToursCookie = 1.5f;
 
+        /// <summary>
+        /// Le poids d'un coup qui arrive (skill impact-feedback § 1) : le gel d'image des deux Froggy, la secousse et la
+        /// vibration de celle qui le reçoit puis de celle qui le donne, et combien de temps les étoiles tournent au-dessus
+        /// de la tête de la cible (0 : pas d'étoiles).
+        /// </summary>
+        public readonly struct PoidsCoup
+        {
+            public readonly float Gel, SecousseRecue, VibrationRecue, SecousseDonnee, VibrationDonnee, Etourdi;
+
+            public PoidsCoup(float gel, float secousseRecue, float vibrationRecue, float secousseDonnee, float vibrationDonnee,
+                float etourdi)
+            {
+                Gel = gel;
+                SecousseRecue = secousseRecue;
+                VibrationRecue = vibrationRecue;
+                SecousseDonnee = secousseDonnee;
+                VibrationDonnee = vibrationDonnee;
+                Etourdi = etourdi;
+            }
+        }
+
+        /// <summary>La torgnole : un coup appuyé, qui fait lâcher un cookie.</summary>
+        public static readonly PoidsCoup Torgnole =
+            new PoidsCoup(GelTorgnole, SecousseRecue, VibrationRecue, SecousseDonnee, VibrationDonnee, DureeEtourdi);
+
+        /// <summary>
+        /// La bousculade d'un dash (11 décembre 2026, PROVISOIRE) : un petit coup de l'échelle (gel 0,05 s), sous la
+        /// torgnole puisqu'elle ne fait rien lâcher ; pas d'étoiles au-dessus de la tête (la cible n'est pas sonnée).
+        /// </summary>
+        public static readonly PoidsCoup Bousculade = new PoidsCoup(0.05f, 0.11f, 0.5f, 0.05f, 0.25f, 0f);
+
+        /// <summary>
+        /// Deux dashs qui se rencontrent (11 décembre 2026, PROVISOIRE) : le poids de la torgnole au plus (rien n'est lâché),
+        /// et les étoiles tournent tout le temps de l'assommement, au-dessus des deux têtes.
+        /// </summary>
+        public static PoidsCoup Assommement(float dureeAssomme) =>
+            new PoidsCoup(GelTorgnole, 0.16f, 0.7f, 0f, 0f, Mathf.Max(0f, dureeAssomme));
+
         /// <summary>Le geste et le temps d'avant le 11 décembre 2026 (tout à l'appui), coché dans le menu.</summary>
         public static bool Avant => VersionGestes.TorgnoleAvant;
 
@@ -153,7 +191,10 @@ namespace Froggy.Personnages
         }
 
         /// <summary>La taille des étoiles qui tournent, t secondes après le coup : elles jaillissent, puis rapetissent à la fin.</summary>
-        public static float EchelleEtourdi(float t) => Jaillir(t, 0.12f) * Sortie(t, DureeEtourdi, 0.25f);
+        public static float EchelleEtourdi(float t) => EchelleEtourdi(t, DureeEtourdi);
+
+        /// <summary>Comme EchelleEtourdi(t), pour des étoiles qui tournent « duree » secondes (l'assommement du dash).</summary>
+        public static float EchelleEtourdi(float t, float duree) => Jaillir(t, 0.12f) * Sortie(t, duree, 0.25f);
 
         /// <summary>La taille de l'onomatopée : elle jaillit, puis tient.</summary>
         public static float EchelleMot(float t) => Jaillir(t, 0.12f);

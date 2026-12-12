@@ -27,6 +27,7 @@ GameObject:
   - component: {fileID: 837134008996484863}
   - component: {fileID: 8012796949891533176}
   - component: {fileID: 3853200025710250469}
+  - component: {fileID: 4013654628685284329}
   m_Layer: 0
   m_Name: PartieReseau
   m_TagString: Untagged
@@ -362,6 +363,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f709525a6f0afa488f2ba2eb732fbb0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Froggy.Reseau.ReapparitionReseau
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8323199054783479740}
+  _networkObjectCache: {fileID: 0}
+--- !u!114 &4013654628685284329
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1757615929357730268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b933c053441964f259fe77d6e257eda6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Froggy.Reseau.DashReseau
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 8323199054783479740}
   _networkObjectCache: {fileID: 0}
