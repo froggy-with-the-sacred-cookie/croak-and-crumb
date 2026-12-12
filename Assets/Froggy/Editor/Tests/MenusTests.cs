@@ -187,7 +187,7 @@ namespace Froggy.Outils.Tests
         public void SansFichierToutEstA100()
         {
             ReglagesJoueur r = ReglagesJoueur.Lire(fichierTest);
-            Assert.That(new[] { r.volumeGeneral, r.volumeMusique, r.volumeEffets, r.volumeAmbiance, r.secousses, r.flashs,
+            Assert.That(new[] { r.volumeGeneral, r.volumeMusique, r.volumeEffets, r.volumeAmbiance, r.volumeVoix, r.secousses, r.flashs,
                 r.vibrations }, Is.All.EqualTo(1f));
         }
 

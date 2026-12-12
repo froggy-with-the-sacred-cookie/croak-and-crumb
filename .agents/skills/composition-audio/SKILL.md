@@ -106,6 +106,17 @@ bloop, boing, plucks qui montent). Outils : `Tools/sons/` (`prompts_sons.py`, `g
 - **Dans le jeu** (8 décembre 2026) : `integre_sons.py` (effets choisis → WAV mono 48 kHz, 5 pas triés dans les
   coupes d'une prise, catalogue `Froggy_Sons_ElevenLabs`) et `boucles_musique.py` (intro + boucle, jingles, réglages) ;
   la sélection vit dans `~/GameAssets/sfx/elevenlabs/selection_florent.json`. Branchement : skill `son-integration`.
+- **Voix sur mesure** (12 décembre 2026, commentateur de Froggy, `Tools/sons/genere_voix.py`) : la création d'une voix
+  (`/v1/text-to-voice/design`, `eleven_ttv_v3`) rend trois candidates qui disent un texte au choix (100 caractères au
+  moins). Y mettre **toutes les phrases du jeu**, une par paragraphe : chaque candidate est déjà le jeu complet, découpé
+  aux silences par `voix_annonceur.py`. Coût mesuré : 166 crédits pour 166 caractères, les trois candidates comprises. Les
+  balises (`[pause]`) se paient au caractère. Garder la voix pour de futures phrases (`--garder N`) demande une place
+  libre sur le compte (10 voix créées au plus, « voice_limit_reached » sinon) ; l'enregistrer dès le choix fait.
+- **Le filtre d'ElevenLabs** a bloqué (403, « blocked_generation », raison non dite) une grenouille « tiny, cute, squeaky,
+  giggling » ; la même idée écrite « an adult male comedian performing a cartoon frog in falsetto » est passée.
+- **Vérifier des paroles sans les entendre** : la reconnaissance vocale de macOS 26 (`SpeechTranscriber`, hors ligne, gratuite)
+  relit chaque phrase coupée ; « gobelin » entendu « gobelet » désignait la voix la moins claire. Une prise d'effet de 0,5 s
+  peut sortir muette (crête −74 dB) : mesurer avant de monter.
 - Avant de payer une prise : chercher dans la banque de drawn-by-code (`node assets/bank.mjs find "…"` dans
   `~/Dev/LOCAL/InstagramAnimate/drawn-by-code`), faite avec le même compte.
 

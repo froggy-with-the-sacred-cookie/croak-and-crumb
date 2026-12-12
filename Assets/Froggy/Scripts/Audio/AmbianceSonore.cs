@@ -74,7 +74,7 @@ namespace Froggy.Audio
             return s;
         }
 
-        private static float Volume => VersionMeteo.Son ? ReglagesJoueur.Actuels.volumeAmbiance : 0f;
+        private static float Volume => VersionMeteo.Son ? ReglagesJoueur.Actuels.volumeAmbiance * Annonceur.Baisse : 0f;
 
         private void LateUpdate()
         {

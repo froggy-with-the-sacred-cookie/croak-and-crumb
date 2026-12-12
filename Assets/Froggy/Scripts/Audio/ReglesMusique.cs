@@ -69,6 +69,8 @@ namespace Froggy.Audio
         public int Local;
         /// <summary>Les équipes (ReglesEquipes.Actuelles) : en 2v2, l'allié du gagnant entend la victoire. Vide : chacun pour soi.</summary>
         public ReglesEquipes Equipes;
+        /// <summary>Vrai : muette jusqu'au départ, les notes de l'Annonceur sonnent seules (12 décembre 2026).</summary>
+        public bool AttendreLeDepart;
     }
 
     /// <summary>
@@ -104,7 +106,7 @@ namespace Froggy.Audio
             {
                 case Phase.Attente:
                 case Phase.Decompte:
-                    return EtatMusique.Depart;
+                    return p.AttendreLeDepart ? EtatMusique.Silence : EtatMusique.Depart;
                 case Phase.EnJeu:
                     bool dedans = Etat == EtatMusique.DerniereMinute ? p.Reste <= seuil + marge : p.Reste <= seuil;
                     return dedans ? EtatMusique.DerniereMinute : EtatMusique.Partie;

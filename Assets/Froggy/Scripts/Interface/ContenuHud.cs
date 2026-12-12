@@ -103,6 +103,19 @@ namespace Froggy.Interface
             }
         }
 
+        /// <summary>Combien de temps « Partez ! » reste à l'écran, en s.</summary>
+        public const float DureePartez = .9f;
+
+        /// <summary>
+        /// Le grand texte au centre : 3, 2, 1, puis « Partez ! » au début de la partie (il double le signal sonore de
+        /// l'Annonceur : jamais une information par le son seul). Vide ensuite.
+        /// </summary>
+        public static string Decompte(EtatHud e)
+        {
+            if (e.Phase == Phase.Decompte) return Minuteur(e);
+            return e.Phase == Phase.EnJeu && e.Duree > 0f && e.Duree - e.Reste < DureePartez ? "Partez !" : "";
+        }
+
         /// <summary>La ligne sous le minuteur : ce que le temps veut dire. Le texte double la couleur (accessibilité).</summary>
         public static string SousMinuteur(EtatHud e)
         {

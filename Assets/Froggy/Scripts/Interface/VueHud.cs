@@ -637,7 +637,7 @@ namespace Froggy.Interface
             bool decompteEnCours = e.PartieConnue && e.Phase == Phase.Decompte;
             bool enJeu = e.PartieConnue && (e.Phase == Phase.EnJeu || e.Phase == Phase.Prolongation);
 
-            string chiffre = decompteEnCours ? ContenuHud.Minuteur(e) : "";
+            string chiffre = e.PartieConnue ? ContenuHud.Decompte(e) : "";
             if (chiffre != decompteVu) { decompteVu = chiffre; decomptePop = Time.unscaledTime; }
             Texte(decompte, chiffre);
             Texte(decompteSous, decompteEnCours ? ContenuHud.SousMinuteur(e) : "");
