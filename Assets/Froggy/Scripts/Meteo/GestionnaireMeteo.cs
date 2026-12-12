@@ -24,6 +24,9 @@ namespace Froggy.Meteo
         private readonly List<Modificateurs> touches = new List<Modificateurs>();
         private readonly List<DefinitionEvenement> definitions = new List<DefinitionEvenement>();
         private IEnumerable<Modificateurs> ciblesImposees;
+        private readonly List<Vector4> plaques = new List<Vector4>();
+        private readonly object glissade = new object();   // sa propre source : l'adhérence se pose et se retire sans toucher à la vitesse
+        private System.Random alea;
         private GUIStyle style;
 
         public ReglesMeteo Regles { get; private set; }
@@ -35,6 +38,16 @@ namespace Froggy.Meteo
         public DefinitionEvenement Courant => Regles != null && Regles.Courant >= 0 ? definitions[Regles.Courant] : null;
 
         public event Action<DefinitionEvenement> Annonce, Debut, Fin;
+
+        /// <summary>La graine de l'événement annoncé ou en cours, la même chez tous (les instants de la foudre, ReglesOrage).</summary>
+        public int Graine { get; private set; }
+
+        /// <summary>Les plaques de verglas de l'événement (xyz : centre au sol, w : rayon), posées dès l'annonce. Elles restent
+        /// connues après la fin, le temps de fondre à l'écran ; elles ne glissent que pendant l'événement.</summary>
+        public IReadOnlyList<Vector4> Plaques => plaques;
+
+        /// <summary>Le temps écoulé depuis le début de l'événement en cours ; négatif s'il n'y en a pas.</summary>
+        public float Ecoule => EnMarche && Regles != null && Regles.Phase == PhaseMeteo.Actif ? Courant.duree - Regles.Reste : -1f;
 
         /// <summary>
         /// En réseau, chez un joueur qui n'est pas l'hôte (#128) : il ne tire rien et montre l'état reçu (Refleter).
@@ -89,6 +102,8 @@ namespace Froggy.Meteo
             }
             int graine = reglages.graine != 0 ? reglages.graine : Environment.TickCount;
             Regles = new ReglesMeteo(poids, durees, reglages.annonce, reglages.pauseMin, reglages.pauseMax, graine);
+            alea = new System.Random(graine ^ 0x2F0667);   // à part : la suite des événements d'une graine ne change pas
+            plaques.Clear();
             EnMarche = true;
         }
 
@@ -110,7 +125,41 @@ namespace Froggy.Meteo
             return ok;
         }
 
-        private void FixedUpdate() => Pas(Time.fixedDeltaTime);
+        private void FixedUpdate()
+        {
+            Pas(Time.fixedDeltaTime);
+            Glisser();
+        }
+
+        /// <summary>
+        /// Les Froggy sur une plaque de verglas perdent leur adhérence, les autres la retrouvent. Sur toutes les machines : en
+        /// ligne, chacun fait glisser la sienne, sur les plaques de l'hôte.
+        /// </summary>
+        public void Glisser()
+        {
+            if (plaques.Count == 0 || !EnMarche || Regles == null || Regles.Phase != PhaseMeteo.Actif || Courant.plaquesDeVerglas <= 0) return;
+            foreach (var m in touches)
+            {
+                if (m == null) continue;
+                if (ReglesVerglas.Dessus(m.transform.position, plaques)) m.Poser(glissade, adherence: Courant.adherence);
+                else m.Retirer(glissade);
+            }
+        }
+
+        // ce que l'événement tire au sort, une fois, chez celui qui décide : sa graine et ses plaques
+        private void Preparer(DefinitionEvenement evenement)
+        {
+            Graine = alea.Next(1, int.MaxValue);
+            PlacesVerglas.Tirer(Graine, evenement, plaques);
+        }
+
+        /// <summary>En Miroir : la graine et les plaques tirées par l'hôte (MeteoReseau, avant Refleter).</summary>
+        public void RefleterTirage(int graine, IEnumerable<Vector4> plaquesDeLHote)
+        {
+            Graine = graine;
+            plaques.Clear();
+            plaques.AddRange(plaquesDeLHote);
+        }
 
         /// <summary>Un pas, au pas physique (un test l'appelle hors jeu).</summary>
         public void Pas(float dt)
@@ -141,6 +190,7 @@ namespace Froggy.Meteo
                 switch (changement)
                 {
                     case ChangementMeteo.Annonce:
+                        if (!Miroir) Preparer(evenement);
                         Annonce?.Invoke(evenement);
                         break;
                     case ChangementMeteo.Debut:
@@ -170,7 +220,7 @@ namespace Froggy.Meteo
         private void Retirer()
         {
             foreach (var m in touches)
-                if (m != null) m.Retirer(this);
+                if (m != null) { m.Retirer(this); m.Retirer(glissade); }
             touches.Clear();
         }
 

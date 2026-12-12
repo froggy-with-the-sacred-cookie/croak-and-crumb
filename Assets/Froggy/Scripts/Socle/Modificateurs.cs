@@ -16,11 +16,12 @@ namespace Froggy.Socle
     ///
     /// Un modificateur « au sol seulement » (11 décembre 2026, l'élan de PartieElan) ne compte que dans VitesseAuSol :
     /// le contrôleur s'en sert au sol, jamais en l'air ni dans l'eau, pour que les sauts ne s'allongent pas.
+    /// L'adhérence (12 décembre 2026, le verglas) : la part de l'accélération au sol qui reste ; sous 1, on glisse.
     /// </summary>
     [DisallowMultipleComponent]
     public class Modificateurs : MonoBehaviour
     {
-        private struct Pose { public object source; public float vitesse, saut; public bool solSeulement; }
+        private struct Pose { public object source; public float vitesse, saut, adherence; public bool solSeulement; }
 
         // l'ordre de pose est gardé : le produit se calcule pareil chez tous les joueurs
         [NonSerialized] private readonly List<Pose> poses = new List<Pose>();
@@ -33,6 +34,9 @@ namespace Froggy.Socle
 
         /// <summary>Multiplie la hauteur du saut (la vitesse de départ en découle). 1 : rien ne change.</summary>
         public float Saut { get; private set; } = 1f;
+
+        /// <summary>Multiplie l'accélération au sol : départ, virage, arrêt. 1 : rien ne change ; 0,06 : du verglas.</summary>
+        public float Adherence { get; private set; } = 1f;
 
         // qui empêche cette Froggy d'agir (gel éclair…) : ni torgnole, ni objet
         [NonSerialized] private readonly List<object> entraves = new List<object>();
@@ -60,13 +64,13 @@ namespace Froggy.Socle
         /// Pose le modificateur de « source », ou remplace celui qu'elle avait déjà posé. Un facteur négatif vaut 0.
         /// « solSeulement » : la vitesse ne compte qu'au sol (VitesseAuSol), et le saut ne change pas.
         /// </summary>
-        public void Poser(object source, float vitesse = 1f, float saut = 1f, bool solSeulement = false)
+        public void Poser(object source, float vitesse = 1f, float saut = 1f, bool solSeulement = false, float adherence = 1f)
         {
             if (source == null) throw new ArgumentNullException(nameof(source));
             var pose = new Pose
             {
                 source = source, vitesse = Mathf.Max(0f, vitesse), saut = solSeulement ? 1f : Mathf.Max(0f, saut),
-                solSeulement = solSeulement,
+                solSeulement = solSeulement, adherence = Mathf.Clamp01(adherence),
             };
             int i = Indice(source);
             if (i >= 0) poses[i] = pose;
@@ -101,18 +105,21 @@ namespace Froggy.Socle
 
         private void Recalculer()
         {
-            float vitesse = 1f, saut = 1f, sol = 1f;
+            float vitesse = 1f, saut = 1f, sol = 1f, adherence = 1f;
             foreach (var p in poses)
             {
                 if (p.solSeulement) sol *= p.vitesse;
                 else vitesse *= p.vitesse;
                 saut *= p.saut;
+                adherence *= p.adherence;
             }
             float auSol = vitesse * sol;
-            if (Mathf.Approximately(vitesse, Vitesse) && Mathf.Approximately(saut, Saut) && Mathf.Approximately(auSol, VitesseAuSol)) return;
+            if (Mathf.Approximately(vitesse, Vitesse) && Mathf.Approximately(saut, Saut) && Mathf.Approximately(auSol, VitesseAuSol)
+                && Mathf.Approximately(adherence, Adherence)) return;
             Vitesse = vitesse;
             VitesseAuSol = auSol;
             Saut = saut;
+            Adherence = adherence;
             Change?.Invoke();
         }
     }

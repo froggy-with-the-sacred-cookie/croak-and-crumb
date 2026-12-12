@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28e6bd0cd96582048ae783490fee9064, type: 3}
+  m_Name: Verglas
+  m_EditorClassIdentifier: Assembly-CSharp::Froggy.Meteo.DefinitionEvenement
+  nom: Verglas
+  duree: 20
+  facteurVitesse: 0.8
+  facteurSaut: 1
+  rendu: 2
+  foudre: 0
+  plaquesDeVerglas: 10
+  rayonPlaqueMin: 2.5
+  rayonPlaqueMax: 4.2
+  adherence: 0.06

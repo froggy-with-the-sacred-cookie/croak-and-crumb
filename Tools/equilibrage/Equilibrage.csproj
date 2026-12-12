@@ -23,7 +23,7 @@
     <Compile Include="$(Racine)/Scripts/Deplacement/ReglesElan.cs" />
     <Compile Include="$(Racine)/Scripts/Bots/ReglesBot.cs;$(Racine)/Scripts/Bots/ReglagesBot.cs" />
     <Compile Include="$(Racine)/Scripts/Objets/ReglesObjets.cs;$(Racine)/Scripts/Objets/ReglesGelEclair.cs;$(Racine)/Scripts/Objets/ReglesSuperCroassement.cs;$(Racine)/Scripts/Objets/ReglesCamouflage.cs;$(Racine)/Scripts/Objets/ReglagesCamouflage.cs;$(Racine)/Scripts/Objets/FicheObjet.cs" />
-    <Compile Include="$(Racine)/Scripts/Meteo/ReglesMeteo.cs;$(Racine)/Scripts/Meteo/DefinitionEvenement.cs" />
+    <Compile Include="$(Racine)/Scripts/Meteo/ReglesMeteo.cs;$(Racine)/Scripts/Meteo/DefinitionEvenement.cs;$(Racine)/Scripts/Meteo/ReglesAmbiance.cs;$(Racine)/Scripts/Meteo/ReglesVerglas.cs" />
     <Reference Include="$(UnityManaged)/UnityEngine.CoreModule.dll" />
     <Reference Include="$(UnityManaged)/UnityEngine.ScriptingModule.dll" />
   </ItemGroup>

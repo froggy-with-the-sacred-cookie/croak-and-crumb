@@ -17,6 +17,10 @@ MonoBehaviour:
     poids: 1
   - evenement: {fileID: 11400000, guid: 9fa776a3d0a14ef6bcc066e91eecd03b, type: 2}
     poids: 1
+  - evenement: {fileID: 11400000, guid: e1a0e8b8c35e94d9ea09404154049dd4, type: 2}
+    poids: 1
+  - evenement: {fileID: 11400000, guid: 9f2b2140fa8e8481f92df467ab93ab29, type: 2}
+    poids: 1
   annonce: 5
   pauseMin: 30
   pauseMax: 50

@@ -22,6 +22,21 @@ namespace Froggy.Meteo
         [Tooltip("Hauteur de saut des Froggy pendant l'événement (1 : inchangée).")]
         [Min(0f)] public float facteurSaut = 1f;
 
+        [Tooltip("Ce qui se voit pendant l'événement (AmbianceMeteo) : le ciel, ce qui tombe, le sol.")]
+        public RenduMeteo rendu = RenduMeteo.Aucun;
+
+        [Tooltip("Orage : ciel plus noir, éclairs au loin et tonnerre. Un décor : la foudre ne touche personne (ReglesOrage).")]
+        public bool foudre;
+
+        [Tooltip("Plaques de verglas posées dans l'arène dès l'annonce, glissantes pendant l'événement (ReglesVerglas). 0 : aucune.")]
+        [Range(0, 16)] public int plaquesDeVerglas;
+
+        [Tooltip("Rayon d'une plaque, en m.")]
+        [Min(0.5f)] public float rayonPlaqueMin = 2.5f, rayonPlaqueMax = 4.2f;
+
+        [Tooltip("Part de l'accélération au sol qui reste sur une plaque (1 : rien ne change ; 0,06 : 1,3 s pour s'arrêter sous la neige).")]
+        [Range(0.01f, 1f)] public float adherence = 0.06f;
+
         /// <summary>Les effets en mots, pour l'annonce et le HUD : « vitesse +30 % · saut −50 % » ; vide sans effet.</summary>
         public string Effets
         {
@@ -30,6 +45,7 @@ namespace Froggy.Meteo
                 string texte = Effet("vitesse", facteurVitesse);
                 string saut = Effet("saut", facteurSaut);
                 if (saut.Length > 0) texte = texte.Length > 0 ? texte + " · " + saut : saut;
+                if (plaquesDeVerglas > 0) texte = texte.Length > 0 ? texte + " · plaques glissantes" : "plaques glissantes";
                 return texte;
             }
         }

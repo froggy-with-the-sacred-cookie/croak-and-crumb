@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2624fed193144e119a1b5c5f8a0f0cc, type: 3}
+  m_Name: ReglagesSonMeteo
+  m_EditorClassIdentifier: Assembly-CSharp::Froggy.Audio.ReglagesSonMeteo
+  pluie: {fileID: 8300000, guid: 9797ffb277ca4c83ba73ec85e056c516, type: 3}
+  volumePluie: 0.85
+  gouttes: {fileID: 8300000, guid: 542ece9be2a745fbb583987374452263, type: 3}
+  volumeGouttes: 0.8
+  neige: {fileID: 8300000, guid: 40631d0d37af42a68515743a8084d4ae, type: 3}
+  volumeNeige: 0.8
+  annonces:
+  - evenement: {fileID: 11400000, guid: 04d9627e273a1b448aa74d70dad03284, type: 2}
+    clip: {fileID: 8300000, guid: 6f4bd1ced9eb402fbf8011feb2d269a6, type: 3}
+    volume: 0.9
+  - evenement: {fileID: 11400000, guid: e1a0e8b8c35e94d9ea09404154049dd4, type: 2}
+    clip: {fileID: 8300000, guid: 209d202b3b4b44acb139f4ca14fdf33e, type: 3}
+    volume: 0.9
+  - evenement: {fileID: 11400000, guid: 9fa776a3d0a14ef6bcc066e91eecd03b, type: 2}
+    clip: {fileID: 8300000, guid: 3adfdfab36a6432088399a841059cb45, type: 3}
+    volume: 0.9
+  - evenement: {fileID: 11400000, guid: 9f2b2140fa8e8481f92df467ab93ab29, type: 2}
+    clip: {fileID: 8300000, guid: 7f9eec4e710b4366a664bd3c24e2f6ca, type: 3}
+    volume: 0.9
+  tonnerres:
+  - {fileID: 8300000, guid: 0aeecf5dc9824241af3adea640178c33, type: 3}
+  - {fileID: 8300000, guid: 209d202b3b4b44acb139f4ca14fdf33e, type: 3}
+  volumeTonnerre: 1

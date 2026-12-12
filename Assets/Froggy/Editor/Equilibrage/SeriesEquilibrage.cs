@@ -9,7 +9,7 @@ namespace Froggy.Equilibrage
     /// </summary>
     public static class SeriesEquilibrage
     {
-        public static readonly string[] Noms = { "diagnostic", "sacre", "leviers", "combos", "equipes", "course" };
+        public static readonly string[] Noms = { "diagnostic", "sacre", "leviers", "combos", "equipes", "course", "verglas" };
 
         public static string Description(string nom)
         {
@@ -20,6 +20,7 @@ namespace Froggy.Equilibrage
                 case "leviers": return "Un levier à la fois, à partir du cookie sacré à 5 cookies";
                 case "combos": return "Les combinaisons retenues le 8 décembre 2026";
                 case "course": return "La course (11 décembre 2026) : la pile pèse sur le dash, l'élan, l'aspiration, le poids des cookies";
+                case "verglas": return "Le verglas (12 décembre 2026) : sans plaque, celles du jeu, plus, plus glissantes";
                 case "equipes": return "Le 2v2 (MODES-MATCHMAKING) : 4 joueurs chacun pour soi contre 2v2, gagne d'office puis sacré à 5 cookies";
                 default: return "";
             }
@@ -83,6 +84,16 @@ namespace Froggy.Equilibrage
                     l.Add(Avec(avant, "Élan 25 % + pile 10 %", v => { v.elan = true; v.elanBonus = 0.25f; v.dashRechargeParCookie = 0.1f; }));
                     l.Add(Avec(avant, "Aspiration 15 %", v => v.aspiration = true));
                     l.Add(Avec(avant, "Poids −5 %/cookie (écarté)", v => v.ralentissementParCookie = 0.05f));
+                    break;
+                }
+                case "verglas":
+                {
+                    // 12 décembre 2026, Florent : « des zones de verglas où l'on peut glisser ». Le même tirage de météo partout.
+                    l.Add(Avec(jeu, "Sans plaque (neige seule)", v => v.verglasPlaques = 0));
+                    l.Add(Avec(jeu, "10 plaques, adhérence 6 % (le jeu)", v => { }));
+                    l.Add(Avec(jeu, "16 plaques", v => v.verglasPlaques = 16));
+                    l.Add(Avec(jeu, "Adhérence 3 %", v => v.verglasAdherence = 0.03f));
+                    l.Add(Avec(jeu, "Adhérence 12 %", v => v.verglasAdherence = 0.12f));
                     break;
                 }
                 case "combos":
