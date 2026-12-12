@@ -24,6 +24,9 @@ namespace Froggy.Progression
         public float GainsContreBots;
         public FicheQuete[] QuetesBienvenue, QuetesJour, QuetesSemaine;
 
+        /// <summary>Les skins en vente et leur prix en froggycoins (ReglesSkins).</summary>
+        public FicheSkin[] Skins;
+
         /// <summary>Lit les entrées de Remote Config ; chaque clé absente ou mal écrite prend la valeur de repli.</summary>
         public static ValeursProgression Lire(JObject entrees, ValeursProgression repli = null)
         {
@@ -50,6 +53,7 @@ namespace Froggy.Progression
                 QuetesBienvenue = Fiches(entrees["quetes_bienvenue"]) ?? repli?.QuetesBienvenue ?? new FicheQuete[0],
                 QuetesJour = Fiches(entrees["quetes_jour"]) ?? repli?.QuetesJour ?? new FicheQuete[0],
                 QuetesSemaine = Fiches(entrees["quetes_semaine"]) ?? repli?.QuetesSemaine ?? new FicheQuete[0],
+                Skins = LireSkins(entrees["skins"]) ?? repli?.Skins ?? new FicheSkin[0],
             };
             return v;
         }
@@ -121,6 +125,22 @@ namespace Froggy.Progression
                 r[i] = n.Value;
             }
             return r;
+        }
+
+        // tout ou rien, comme les quêtes : une fiche mal écrite fait reprendre la liste du dépôt
+        private static FicheSkin[] LireSkins(JToken t)
+        {
+            if (!(Deplier(t) is JArray a)) return null;
+            try
+            {
+                var fiches = a.ToObject<FicheSkin[]>();
+                return fiches == null || fiches.Any(f => f == null || ReglesSkins.EspeceDe(f.Id) == null || f.Prix <= 0)
+                    ? null : fiches;
+            }
+            catch (Exception e) when (e is JsonException || e is ArgumentException)
+            {
+                return null;
+            }
         }
 
         private static FicheQuete[] Fiches(JToken t)

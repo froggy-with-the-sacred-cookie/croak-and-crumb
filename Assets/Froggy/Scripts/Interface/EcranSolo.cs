@@ -12,7 +12,7 @@ namespace Froggy.Interface
     /// dessinée en deux traits : la police du menu (Nunito) n'a pas le caractère « ✓ ».
     /// À la manette : le focus part sur le mode choisi, « Suivant » est en dessous. Textes : Modes (PROPOSITIONS).
     /// </summary>
-    public sealed class EcranSolo : EcranMenu
+    public sealed partial class EcranSolo : EcranMenu
     {
         /// <summary>
         /// Ce que fait « Suivant » une fois le mode posé (un test le remplace). Vide : ouvre « Choisis ta grenouille »,
@@ -22,6 +22,9 @@ namespace Froggy.Interface
 
         // le dernier mode joué en Solo, pour la session : Modes.Choisi, lui, est oublié au retour du menu
         private static ModeDeJeu? dernier;
+
+        /// <summary>Le mode que « Jouer » lance : le dernier choisi en Solo, sinon 4 joueurs.</summary>
+        public static ModeDeJeu Prefere => dernier ?? ModeDeJeu.QuatreJoueurs;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reinitialiser() => dernier = null;
@@ -46,6 +49,11 @@ namespace Froggy.Interface
         {
             Selection = dernier ?? ModeDeJeu.QuatreJoueurs;
             FabriqueMenu f = Fabrique;
+            if (ThemePeau.Actif)
+            {
+                ConstruirePeau(f);
+                return;
+            }
             f.Titre("Solo", transform, new Vector2(0f, 440f));
             RectTransform panneau = FabriqueMenu.Panneau("Panneau", transform, new Vector2(0f, -55f),
                 new Vector2(1500f, 830f), FabriqueMenu.Nuit, FabriqueMenu.Turquoise);
@@ -103,6 +111,7 @@ namespace Froggy.Interface
             Modes.Choisi = Selection;
             dernier = Selection;
             if (Lanceur != null) Lanceur();
+            else if (ThemePeau.Actif) MenuPrincipal.LancerSolo();   // la grenouille se choisit dans son onglet
             else Menu.Afficher(Ecran.Especes);
         }
 
@@ -110,12 +119,14 @@ namespace Froggy.Interface
         private void Revenir()
         {
             Modes.Oublier();
+            if (ThemePeau.Actif) dernier = Selection;   // l'accueil montre le mode, et son « Jouer » le lance
             Menu.Afficher(Ecran.Accueil);
         }
 
         private void Rafraichir()
         {
-            for (int i = 0; i < pilules.Length; i++)
+            if (fondsPeau != null) RafraichirPeau();
+            else for (int i = 0; i < pilules.Length; i++)
             {
                 Button b = pilules[i];
                 if (b == null) continue;

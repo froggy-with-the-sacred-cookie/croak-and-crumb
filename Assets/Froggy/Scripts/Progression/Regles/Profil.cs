@@ -36,9 +36,23 @@ namespace Froggy.Progression
         /// <summary>Le solde de la monnaie (monnaie.cookies), à ne pas confondre avec les cookies d'une partie.</summary>
         public int Cookies;
 
+        /// <summary>Le solde de la monnaie des skins (monnaie.froggycoins). Aucun gain de partie n'en donne.</summary>
+        public int Froggycoins;
+
         public int Parties;
         public int Victoires;
         public List<string> Especes = new List<string> { "Froggy" };
+
+        /// <summary>Les skins achetés (ReglesSkins.Catalogue).</summary>
+        public List<string> Skins = new List<string>();
+
+        /// <summary>
+        /// Pour l'écran « Profil », comptés depuis le 12 décembre 2026 : les cookies rapportés, les cookies sacrés
+        /// attrapés, et les parties jouées avec chaque espèce.
+        /// </summary>
+        public int CookiesRapportes, Sacres;
+        public Dictionary<string, int> PartiesParEspece = new Dictionary<string, int>();
+
         public bool BienvenueDonnee;
         public List<QueteEnCours> Bienvenue = new List<QueteEnCours>();
         public List<QueteEnCours> Jour = new List<QueteEnCours>();

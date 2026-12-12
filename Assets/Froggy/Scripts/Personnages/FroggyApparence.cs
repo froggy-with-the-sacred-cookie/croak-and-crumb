@@ -86,6 +86,7 @@ namespace Froggy.Personnages
         }
 
         [System.NonSerialized] private Espece espece;
+        [System.NonSerialized] private string skin;
         [System.NonSerialized] private bool especeDonnee;
         [System.NonSerialized] private float hauteurModele;   // hauteur du modèle affiché à l'échelle 1, en m
 
@@ -118,6 +119,19 @@ namespace Froggy.Personnages
             {
                 espece = ContenuEspeces.Existe(value) ? value : Espece.Froggy;
                 especeDonnee = true;
+                if (instance != null && courant >= 0)
+                    Habiller();
+            }
+        }
+
+        /// <summary>Le skin de cette Froggy (ContenuSkins) ; null : son habit d'origine. À poser avant son espèce, ou après.</summary>
+        public string Skin
+        {
+            get => skin;
+            set
+            {
+                if (skin == value) return;
+                skin = value;
                 if (instance != null && courant >= 0)
                     Habiller();
             }
@@ -201,7 +215,9 @@ namespace Froggy.Personnages
             if (!especeDonnee)
             {
                 var entree = GetComponent<PlayerInput>();
-                espece = entree != null && entree.enabled ? ChoixEspece.Locale : Espece.Froggy;
+                bool local = entree != null && entree.enabled;
+                espece = local ? ChoixEspece.Locale : Espece.Froggy;
+                if (local) skin = ChoixSkin.Porte(espece);
             }
             int depart = choixDeLaPartie ?? modeleDeDepart;
             if (modeles.Count > 0 && depart >= 0)
@@ -313,6 +329,7 @@ namespace Froggy.Personnages
                     if (r.name == ModelesEspeces.NomContour) r.enabled = !VersionEspeces.SansContour;
             Poser();
             Teinter();
+            if (propre != null && ContenuSkins.De(espece, skin).Skin != null) PeauSkin.Poser(instance, skin);
 
             animator = instance.GetComponent<Animator>();
             if (animator == null)

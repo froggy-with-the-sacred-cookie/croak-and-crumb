@@ -28,6 +28,8 @@ namespace Froggy.Interface
         [Range(0f, 1f)] public float secousses = 1f;
         [Range(0f, 1f)] public float flashs = 1f;
         [Range(0f, 1f)] public float vibrations = 1f;
+        /// <summary>Combien les menus bougent (MouvementPeau) : 0, tout se pose d'un coup.</summary>
+        [Range(0f, 1f)] public float animationsMenus = 1f;
 
         public const float ChampMin = 50f, ChampMax = 90f, ChampDefaut = 60f;
 
@@ -71,6 +73,7 @@ namespace Froggy.Interface
             secousses = Borne(secousses);
             flashs = Borne(flashs);
             vibrations = Borne(vibrations);
+            animationsMenus = Borne(animationsMenus);
             champDeVision = float.IsNaN(champDeVision) || float.IsInfinity(champDeVision)
                 ? ChampDefaut : Mathf.Clamp(champDeVision, ChampMin, ChampMax);
             // un ancien fichier sans la taille du HUD la lit à 0 : elle redevient 1

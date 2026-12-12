@@ -34,6 +34,8 @@ namespace Froggy.Reseau
         public bool Hote;
         /// <summary>La grenouille choisie (Froggy à l'arrivée) ; plusieurs joueurs peuvent avoir la même.</summary>
         public Espece Espece;
+        /// <summary>Le numéro de son skin (ContenuSkins.Numero) ; 0 : l'habit d'origine.</summary>
+        public byte Skin;
     }
 
     /// <summary>
@@ -139,12 +141,13 @@ namespace Froggy.Reseau
         /// Change d'espèce. Plusieurs joueurs peuvent prendre la même (choix de Florent du 9 décembre 2026) ; refusé en
         /// partie ou pour une espèce inconnue.
         /// </summary>
-        public bool ChoisirEspece(int clientId, Espece espece)
+        public bool ChoisirEspece(int clientId, Espece espece, byte skin = 0)
         {
             int i = Trouver(clientId);
             if (i < 0 || Phase != PhaseSalon.Salon || !ContenuEspeces.Existe(espece)) return false;
             MembreSalon m = membres[i];
             m.Espece = espece;
+            m.Skin = ContenuSkins.DeNumero(skin, espece) != null ? skin : (byte)0;
             membres[i] = m;
             return true;
         }

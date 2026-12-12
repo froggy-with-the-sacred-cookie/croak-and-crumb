@@ -9,7 +9,9 @@ namespace Froggy.Audio
         Saut, Atterrissage, Plouf, Nage,
         TorgnoleElan, TorgnoleImpact, CookieRamasse, CookieLache,
         BoiteMystereOuverture, GelEclair, SuperCroassement, CamouflageCameleon,
-        GobelinArrivee, CookieSacreRamasse
+        GobelinArrivee, CookieSacreRamasse,
+        // l'interface « La peau » (Interface/Peau/SonsMenu.cs, montés par Tools/sons/sons_menu.py)
+        MenuSurvol, MenuClic, MenuRetour, MenuOnglet, MenuHabit, MenuAchat, MenuRefus, MenuCurseur, MenuCroa
     }
 
     [CreateAssetMenu(menuName = "Froggy/Audio/Catalogue de sons")]

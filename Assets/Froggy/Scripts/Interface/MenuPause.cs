@@ -82,15 +82,19 @@ namespace Froggy.Interface
             if (Ouvert && ReglagesOuverts && (bascule || retour))
             {
                 reglages.Retour();   // Paramètres : des Commandes aux réglages, puis à la pause
+                SonsMenu.Jouer(Audio.IdSon.MenuRetour);
                 return;
             }
-            if (bascule)
+            if (bascule && !Ouvert)
             {
-                if (Ouvert) Fermer();
-                else if (EnPartie) Ouvrir();
+                if (!EnPartie) return;
+                Ouvrir();
+                SonsMenu.Jouer(Audio.IdSon.MenuClic);
                 return;
             }
-            if (retour) Fermer();
+            if (!bascule && !retour) return;
+            Fermer();
+            SonsMenu.Jouer(Audio.IdSon.MenuRetour);
         }
 
         /// <summary>Ouvre la pause : en solo, la partie se fige.</summary>
@@ -197,11 +201,14 @@ namespace Froggy.Interface
                 new Vector2(720f, 760f), FabriqueMenu.Nuit, FabriqueMenu.Turquoise);
             panneauPause = panneau;
             f.Titre("Pause", panneau, new Vector2(0f, 275f));
-            reprendre = f.Feuille("Reprendre", panneau, true, new Vector2(0f, 135f), new Vector2(520f, 124f), Fermer);
-            parametres = f.Feuille("Paramètres", panneau, false, new Vector2(0f, 5f), new Vector2(480f, 112f),
+            // « La peau » entoure le bouton choisi d'un anneau : il lui faut un peu plus d'air qu'aux feuilles d'avant
+            bool peau = ThemePeau.Actif;
+            var petit = new Vector2(480f, peau ? 100f : 112f);
+            reprendre = f.Feuille("Reprendre", panneau, true, new Vector2(0f, peau ? 142f : 135f), new Vector2(520f, 124f), Fermer);
+            parametres = f.Feuille("Paramètres", panneau, false, new Vector2(0f, peau ? -8f : 5f), petit,
                 () => MontrerReglages(true));
-            rejouer = f.Feuille("Rejouer", panneau, false, new Vector2(0f, -120f), new Vector2(480f, 112f), Rejouer);
-            quitter = f.Feuille("Retour au menu", panneau, false, new Vector2(0f, -245f), new Vector2(480f, 112f),
+            rejouer = f.Feuille("Rejouer", panneau, false, new Vector2(0f, peau ? -135f : -120f), petit, Rejouer);
+            quitter = f.Feuille("Retour au menu", panneau, false, new Vector2(0f, peau ? -262f : -245f), petit,
                 Quitter);
             canvas.gameObject.SetActive(false);
         }

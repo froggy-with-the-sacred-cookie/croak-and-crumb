@@ -60,12 +60,13 @@ namespace Froggy.Interface
         private const string Police = "MenuEtang/Nunito-ExtraBold";
 
         // le projet mélange en espace linéaire : un fond sombre doit être plus opaque qu'on ne le croit
-        public static readonly Color Encre = new Color32(31, 58, 42, 255);
-        public static readonly Color Creme = new Color32(255, 246, 230, 255);
-        public static readonly Color FondSombre = new Color(.07f, .15f, .1f, .8f);
+        // « La peau » les remplace par celles de la grenouille du joueur (ChoisirLesCouleurs)
+        private Color Encre = new Color32(31, 58, 42, 255);
+        private Color Creme = new Color32(255, 246, 230, 255);
+        private Color FondSombre = new Color(.07f, .15f, .1f, .8f);
         public static readonly Color Or = new Color32(245, 196, 66, 255);
-        private static readonly Color Gris = new Color32(196, 202, 194, 255);
-        private static readonly Color Ruban = new Color32(36, 92, 58, 255);
+        private Color Gris = new Color32(196, 202, 194, 255);
+        private Color Ruban = new Color32(36, 92, 58, 255);
 
         private RectTransform racine;
         private Font police;
@@ -75,7 +76,7 @@ namespace Froggy.Interface
         private class Pastille
         {
             public RectTransform Rect, Toi;
-            public Image Contour, Jeton, Cookie, Couronne;
+            public Image Fond, Contour, Jeton, Cookie, Couronne;
             public Text Numero, Score;
             public int Vu = -1;
             public float Pop = -9f;
@@ -244,6 +245,7 @@ namespace Froggy.Interface
             racine = (RectTransform)transform;
             police = Resources.Load<Font>(Police);
             if (police == null) police = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            ChoisirLesCouleurs();
 
             haut = Zone("Haut", racine);
             bas = Zone("Bas", racine);
@@ -252,8 +254,10 @@ namespace Froggy.Interface
             ConstruireEtiquettes();
             ConstruireBoutons();
             ConstruireReperes();
+            haut.SetAsLastSibling();   // une annonce se lit : l'étiquette d'une rivale passe dessous
             ConstruireMinimap();
-            ConstruireFin();
+            if (habit.HasValue) ConstruireFinPeau();
+            else ConstruireFin();
         }
 
         private void ConstruirePastilles()
@@ -263,11 +267,12 @@ namespace Froggy.Interface
                 var p = new Pastille();
                 p.Rect = Rect("Joueur " + (i + 1), haut, new Vector2(0f, 1f), new Vector2(0f, 1f),
                     new Vector2(Marge + i * 156f, -Marge), new Vector2(146f, 58f));
-                Pilule("Fond", p.Rect, FondSombre, true);
+                p.Fond = Pilule("Fond", p.Rect, FondSombre, true);
                 p.Contour = Pilule("Toi", p.Rect, Color.white, false);
                 p.Jeton = Jeton(p.Rect, new Vector2(29f, -29f), 22f, out p.Numero, 26);
                 p.Cookie = Icone("Cookie", p.Rect, new Vector2(0f, .5f), new Vector2(72f, 0f), 30f);
-                p.Score = Ecrire("Score", p.Rect, "0", 40, Creme, TextAnchor.MiddleLeft, new Vector2(0f, .5f), new Vector2(92f, 1f), new Vector2(60f, 58f), 4f);
+                p.Score = Ecrire("Score", p.Rect, "0", 40, Creme, TextAnchor.MiddleLeft, new Vector2(0f, .5f), new Vector2(92f, 1f), new Vector2(60f, 58f), habit.HasValue ? 0f : 4f);
+                EnTitre(p.Score, 32);
                 p.Couronne = Icone("Couronne", p.Rect, new Vector2(0f, 1f), new Vector2(25f, 6f), 44f);
                 p.Couronne.rectTransform.localEulerAngles = new Vector3(0f, 0f, 14f);
                 p.Couronne.sprite = IconeHud("couronne");
@@ -280,7 +285,9 @@ namespace Froggy.Interface
 
         private void ConstruireMinuteur()
         {
-            minuteur = Ecrire("Minuteur", haut, "", 64, Creme, TextAnchor.UpperCenter, new Vector2(.5f, 1f), new Vector2(0f, -Marge + 8f), new Vector2(260f, 80f), 5f);
+            minuteur = Ecrire("Minuteur", haut, "", 64, Creme, TextAnchor.UpperCenter, new Vector2(.5f, 1f), new Vector2(0f, -Marge + 8f), new Vector2(260f, 80f), habit.HasValue ? 0f : 5f);
+            EnTitre(minuteur, 56);
+            PoserLaTacheDuMinuteur();
             barre = Rect("Barre de temps", haut, new Vector2(.5f, 1f), new Vector2(.5f, .5f), new Vector2(0f, -Marge - 78f), new Vector2(140f, 7f));
             Pilule("Fond", barre, FondSombre, true);
             barrePleine = (RectTransform)Pilule("Plein", barre, Creme, true).transform;
@@ -290,12 +297,13 @@ namespace Froggy.Interface
             // 2v2 : « Nénuphar 6 – 5 Lotus », une ligne de plus sous « Dernière minute » (jamais à sa place)
             scoreEquipes = Ecrire("Score des équipes", haut, "", 24, Creme, TextAnchor.UpperCenter, new Vector2(.5f, 1f), new Vector2(0f, -Marge - 120f), new Vector2(600f, 32f), 3f);
 
-            meteo = Rect("Météo", haut, new Vector2(.5f, 1f), new Vector2(0f, .5f), new Vector2(110f, -Marge - 30f), new Vector2(108f, 44f));
+            meteo = Rect("Météo", haut, new Vector2(.5f, 1f), new Vector2(0f, .5f), new Vector2(habit.HasValue ? 160f : 110f, -Marge - 30f), new Vector2(108f, 44f));
             Pilule("Fond", meteo, FondSombre, true);
             meteoIcone = Icone("Icône", meteo, new Vector2(0f, .5f), new Vector2(26f, 0f), 38f);
-            meteoTexte = Ecrire("Secondes", meteo, "", 26, Creme, TextAnchor.MiddleLeft, new Vector2(0f, .5f), new Vector2(52f, 1f), new Vector2(60f, 44f), 3f);
+            meteoTexte = Ecrire("Secondes", meteo, "", 26, Creme, TextAnchor.MiddleLeft, new Vector2(0f, .5f), new Vector2(52f, 1f), new Vector2(60f, 44f), habit.HasValue ? 0f : 3f);
 
             decompte = Ecrire("Décompte", racine, "", 180, Creme, TextAnchor.MiddleCenter, new Vector2(.5f, .5f), new Vector2(0f, 120f), new Vector2(400f, 220f), 7f);
+            EnTitre(decompte, 180);
             decompteSous = Ecrire("Prêts", racine, "", 34, Creme, TextAnchor.MiddleCenter, new Vector2(.5f, .5f), new Vector2(0f, 10f), new Vector2(600f, 50f), 4f);
         }
 
@@ -306,10 +314,14 @@ namespace Froggy.Interface
                 var e = new Etiquette();
                 e.Rect = Rect("Annonce " + (i + 1), haut, new Vector2(.5f, 1f), new Vector2(.5f, .5f),
                     new Vector2(0f, -Marge - 130f - i * 62f), new Vector2(500f, 52f));
-                e.Bord = Penchee("Bord", e.Rect, Encre, 4f);
-                e.Fond = Penchee("Fond", e.Rect, Ruban, 0f);
+                if (habit.HasValue) Pilule("Fond", e.Rect, FondSombre, true);
+                else
+                {
+                    e.Bord = Penchee("Bord", e.Rect, Encre, 4f);
+                    e.Fond = Penchee("Fond", e.Rect, Ruban, 0f);
+                }
                 e.Icone = Icone("Icône", e.Rect, new Vector2(0f, .5f), new Vector2(34f, 0f), 54f);
-                e.Texte = Ecrire("Texte", e.Rect, "", 28, Creme, TextAnchor.MiddleLeft, new Vector2(0f, .5f), new Vector2(70f, 1f), new Vector2(900f, 52f), 3f);
+                e.Texte = Ecrire("Texte", e.Rect, "", 28, Creme, TextAnchor.MiddleLeft, new Vector2(0f, .5f), new Vector2(70f, 1f), new Vector2(900f, 52f), habit.HasValue ? 0f : 3f);
                 e.Rect.gameObject.SetActive(false);
                 etiquettes[i] = e;
             }
@@ -376,7 +388,7 @@ namespace Froggy.Interface
                 r.Jeton = Jeton(r.Rect, new Vector2(22f, -22f), 13f, out r.Numero, 17);
                 Image cookie = Icone("Cookie", r.Rect, new Vector2(0f, .5f), new Vector2(54f, 0f), 26f);
                 cookie.sprite = IconeHud("cookie");
-                r.Score = Ecrire("Score", r.Rect, "", 28, Creme, TextAnchor.MiddleLeft, new Vector2(0f, .5f), new Vector2(72f, 1f), new Vector2(40f, 44f), 3f);
+                r.Score = Ecrire("Score", r.Rect, "", 28, Creme, TextAnchor.MiddleLeft, new Vector2(0f, .5f), new Vector2(72f, 1f), new Vector2(40f, 44f), habit.HasValue ? 0f : 3f);
                 r.Rect.gameObject.SetActive(false);
                 reperes.Add(r);
             }
@@ -582,13 +594,15 @@ namespace Froggy.Interface
             fin.gameObject.SetActive(finie);
             if (finie)
             {
-                MontrerFin(e);
+                if (habit.HasValue) MontrerFinPeau(e);
+                else MontrerFin(e);
                 CacherReperes();
                 CacherMinimap();
                 repere.gameObject.SetActive(false);
                 decompte.text = decompteSous.text = "";
                 return;
             }
+            finDepuis = -1f;
             MontrerPastilles(e);
             MontrerMinuteur(e);
             MontrerEtiquettes(e);
@@ -623,6 +637,11 @@ namespace Froggy.Interface
                 p.Cookie.sprite = IconeHud(j.Joueur == porteur ? "cookie_sacre" : "cookie");
                 bool local = j.Joueur == e.Local;
                 p.Contour.enabled = local;
+                if (habit.HasValue)   // la sienne est à la couleur de sa peau, et l'étiquette le dit
+                {
+                    p.Fond.color = local ? habit.Value.Fond : FondSombre;
+                    p.Score.color = local ? Encre : Creme;
+                }
                 p.Toi.gameObject.SetActive(local);
                 // 2v2 : la couronne va aux deux joueurs de l'équipe en tête
                 p.Couronne.enabled = e.ParEquipes
@@ -644,6 +663,7 @@ namespace Froggy.Interface
             decompte.rectTransform.localScale = Vector3.one * Rebond(decomptePop, .3f, .35f);
 
             minuteur.gameObject.SetActive(enJeu);
+            if (ombreMinuteur != null) ombreMinuteur.gameObject.SetActive(enJeu);
             sousMinuteur.gameObject.SetActive(enJeu);
             bool presse = ContenuHud.MinuteurPresse(e);
             if (enJeu)
@@ -1038,7 +1058,7 @@ namespace Froggy.Interface
             float t = (maintenant - niveauPop) / .45f;
             float s = t >= 0f && t < 1f ? 1f + .35f * (1f - t) * (1f - t) : 1f;
             finNiveau.rectTransform.localScale = new Vector3(s, s, 1f);
-            finNiveau.color = montee.Niveau > montee.LesEtapes[0].Niveau ? Or : Creme;
+            finNiveau.color = habit.HasValue ? Encre : montee.Niveau > montee.LesEtapes[0].Niveau ? Or : Creme;
         }
 
         // la montée s'interrompt : si sa boucle jouait, la musique l'arrête

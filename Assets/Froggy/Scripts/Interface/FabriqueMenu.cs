@@ -5,21 +5,52 @@ using UnityEngine.UI;
 namespace Froggy.Interface
 {
     /// <summary>
-    /// Les pièces des écrans du menu (P6-03), dans le style de l'étang de Julien : boutons en feuille de nénuphar (les
+    /// Les pièces des écrans du menu (P6-03). Deux habits, par la bascule ThemePeau : « La peau » (12 décembre 2026, aux
+    /// couleurs de la grenouille du joueur, sans bord ni image) ou le style de l'étang de Julien : boutons en feuille de nénuphar (les
     /// sprites et leurs états viennent du préfabriqué, VueMenuEtang), panneaux bleu nuit bordés de turquoise, texte
     /// ivoire en Nunito. Les coins arrondis sont dessinés ici, en blanc, et teintés par la couleur de l'image.
     /// Positions en unités de l'écran de référence (1920 × 1080), depuis le centre du parent.
     /// </summary>
     public sealed class FabriqueMenu
     {
-        public static readonly Color Ivoire = new Color32(250, 239, 207, 255);
-        public static readonly Color Nuit = new Color32(21, 58, 83, 246);
-        public static readonly Color NuitProfonde = new Color32(13, 40, 62, 240);
-        public static readonly Color Turquoise = new Color32(110, 205, 200, 255);
-        public static readonly Color Anis = new Color32(184, 232, 84, 255);
-        public static readonly Color Encre = new Color32(25, 53, 40, 255);
-        public static readonly Color Corail = new Color32(255, 150, 128, 255);
-        public static readonly Color Brume = new Color32(250, 239, 207, 120);
+        // Les couleurs par rôle, lues à la construction d'un écran. Interface « La peau » (ThemePeau, 12 décembre 2026) :
+        // celles de la grenouille du joueur, texte sombre sur panneau clair ; sinon celles des maquettes de Julien.
+        /// <summary>Le texte.</summary>
+        public static Color Ivoire => Peau ? ThemePeau.Habit.Nuit : (Color)new Color32(250, 239, 207, 255);
+        /// <summary>Le fond d'un panneau.</summary>
+        public static Color Nuit => Peau ? ThemePeau.Habit.Ventre : (Color)new Color32(21, 58, 83, 246);
+        /// <summary>Le fond d'une rangée ou d'un bouton posé sur un panneau.</summary>
+        public static Color NuitProfonde => Peau ? ThemePeau.Creux(ThemePeau.Habit) : (Color)new Color32(13, 40, 62, 240);
+        /// <summary>Les bords et les textes secondaires.</summary>
+        public static Color Turquoise => Peau ? Color.Lerp(ThemePeau.Habit.Nuit, ThemePeau.Habit.Fond, .2f) : (Color)new Color32(110, 205, 200, 255);
+        /// <summary>Ce qui est choisi, plein ou à faire en premier.</summary>
+        public static Color Anis => Peau ? ThemePeau.Habit.Nuit : (Color)new Color32(184, 232, 84, 255);
+        /// <summary>Le texte posé sur Anis.</summary>
+        public static Color Encre => Peau ? ThemePeau.Habit.Ventre : (Color)new Color32(25, 53, 40, 255);
+        /// <summary>Un refus, une erreur.</summary>
+        public static Color Corail => Peau ? (Color)new Color32(163, 25, 25, 255) : (Color)new Color32(255, 150, 128, 255);
+        /// <summary>Une aide, une place libre.</summary>
+        public static Color Brume
+        {
+            get
+            {
+                if (!Peau) return new Color32(250, 239, 207, 120);
+                return Color.Lerp(ThemePeau.Habit.Nuit, ThemePeau.Habit.Ventre, .22f);
+            }
+        }
+
+        private static bool Peau => ThemePeau.Actif;
+
+        /// <summary>Le texte le plus lisible sur ce fond : clair ou sombre, pris dans la palette du moment.</summary>
+        public static Color Lisible(Color fond)
+        {
+            if (Peau)
+                return ThemePeau.Contraste(fond, Ivoire) >= ThemePeau.Contraste(fond, Encre) ? Ivoire : Encre;
+            return 0.2126f * fond.r + 0.7152f * fond.g + 0.0722f * fond.b > 0.45f ? Encre : Ivoire;
+        }
+
+        /// <summary>L'arrondi d'une pilule de cette hauteur (Arrondi : 24 unités à 1).</summary>
+        public static float FinessePilule(float hauteur) => 48f / hauteur;
 
         private static Sprite arrondiPlein, arrondiContour;
 
@@ -27,12 +58,20 @@ namespace Froggy.Interface
 
         public Font Police { get; }
 
+        /// <summary>La police des titres et des grands nombres de « La peau » : Dela Gothic One (licence OFL).</summary>
+        public const string CheminPoliceTitre = "Polices/DelaGothicOne-Regular";
+
+        public Font PoliceTitre { get; }
+
         public FabriqueMenu(VueMenuEtang etang)
         {
             modeleClair = etang != null ? etang.Rejoindre : null;
             modeleSarcelle = etang != null ? etang.Parametres : null;
-            Police = etang != null && etang.Police != null ? etang.Police
+            Font nunito = Peau ? Resources.Load<Font>("MenuEtang/Nunito-ExtraBold") : null;
+            Police = etang != null && etang.Police != null ? etang.Police : nunito != null ? nunito
                 : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font dela = Peau ? Resources.Load<Font>(CheminPoliceTitre) : null;
+            PoliceTitre = dela != null ? dela : Police;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -40,6 +79,7 @@ namespace Froggy.Interface
         {
             arrondiPlein = null;
             arrondiContour = null;
+            rondPlein = rondContour = rondEpais = null;
         }
 
         private const string CleHabille = "Froggy.Menus.habille";
@@ -117,6 +157,12 @@ namespace Froggy.Interface
         {
             Image image = Arrondi(nom, parent, true, fond, finesse);
             Placer(image.rectTransform, position, taille);
+            if (Peau)   // une forme pleine, sans bord ni halo, aux coins bien plus ronds
+            {
+                image.pixelsPerUnitMultiplier = finesse * .45f;
+                ArriveePeau.Poser(image, .94f, auReveil: true);
+                return image.rectTransform;
+            }
             if (Habille)
             {
                 // la maquette de Julien : un halo turquoise autour, un filet clair à l'intérieur
@@ -134,14 +180,24 @@ namespace Froggy.Interface
             return image.rectTransform;
         }
 
-        private static Sprite SpritePlein => arrondiPlein != null ? arrondiPlein : arrondiPlein = DessinerArrondi(true);
-        private static Sprite SpriteContour => arrondiContour != null ? arrondiContour : arrondiContour = DessinerArrondi(false);
+        private static Sprite SpritePlein => Peau
+            ? rondPlein != null ? rondPlein : rondPlein = DessinerArrondi(true, 0f)
+            : arrondiPlein != null ? arrondiPlein : arrondiPlein = DessinerArrondi(true, 8f);
+        private static Sprite SpriteContour => Peau
+            ? rondContour != null ? rondContour : rondContour = DessinerArrondi(false, 0f, 5f)
+            : arrondiContour != null ? arrondiContour : arrondiContour = DessinerArrondi(false, 8f);
 
-        /// <summary>64 × 64 px, arrondi de 24 px, bord de 4 px, lissé ; découpé en 9 pour s'étirer sans déformer les coins.</summary>
-        private static Sprite DessinerArrondi(bool plein)
+        // « La peau » : des coins découpés au ras de l'arrondi, sinon une pilule ou un disque garde un côté plat
+        private static Sprite rondPlein, rondContour, rondEpais;
+
+        /// <summary>Un anneau épais : l'anse du cadenas.</summary>
+        internal static Sprite AnneauEpais => rondEpais != null ? rondEpais : rondEpais = DessinerArrondi(false, 0f, 15f);
+
+        /// <summary>128 × 128 px, arrondi de 48 px, bord de 8 px (24 et 4 unités), lissé ; découpé en 9 pour s'étirer sans déformer les coins.</summary>
+        private static Sprite DessinerArrondi(bool plein, float marge, float epaisseur = 8f)
         {
-            const int taille = 64;
-            const float rayon = 24f, epaisseur = 4f;
+            const int taille = 128;
+            const float rayon = 48f;
             var texture = new Texture2D(taille, taille, TextureFormat.RGBA32, false)
             {
                 name = plein ? "Menu_Arrondi_Plein" : "Menu_Arrondi_Contour",
@@ -161,8 +217,8 @@ namespace Froggy.Interface
             }
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
-            const float bord = rayon + 4f;
-            return Sprite.Create(texture, new Rect(0, 0, taille, taille), new Vector2(0.5f, 0.5f), 100f, 0,
+            float bord = rayon + marge;
+            return Sprite.Create(texture, new Rect(0, 0, taille, taille), new Vector2(0.5f, 0.5f), 200f, 0,
                 SpriteMeshType.FullRect, new Vector4(bord, bord, bord, bord));
         }
 
@@ -189,6 +245,7 @@ namespace Froggy.Interface
         /// <summary>Le titre d'un écran, ivoire avec une ombre, souligné d'un trait anis comme le logo.</summary>
         public Text Titre(string contenu, Transform parent, Vector2 position)
         {
+            if (Peau) return Affiche(contenu, parent, 72, Ivoire, TextAnchor.MiddleCenter, position, new Vector2(1400f, 110f));
             Text texte = Texte(contenu, parent, 84, Ivoire, TextAnchor.MiddleCenter, position, new Vector2(1100f, 110f));
             var ombre = texte.gameObject.AddComponent<Shadow>();
             ombre.effectColor = new Color(0.04f, 0.12f, 0.2f, 0.75f);
@@ -197,6 +254,18 @@ namespace Froggy.Interface
             Placer(trait.rectTransform, position + new Vector2(0f, -62f), new Vector2(420f, 12f));
             if (Habille) Tirets(parent, position, texte.preferredWidth);
             return texte;
+        }
+
+        /// <summary>Un mot en grand, dans la police des titres ; trop long pour sa place, il rapetisse.</summary>
+        public Text Affiche(string contenu, Transform parent, int taille, Color couleur, TextAnchor alignement,
+            Vector2 position, Vector2 dimensions)
+        {
+            Text t = Texte(contenu, parent, taille, couleur, alignement, position, dimensions);
+            t.font = PoliceTitre;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMaxSize = taille;
+            t.resizeTextMinSize = Mathf.Min(18, taille);
+            return t;
         }
 
         /// <summary>
@@ -224,6 +293,7 @@ namespace Froggy.Interface
         public Button Feuille(string texte, Transform parent, bool claire, Vector2 position, Vector2 taille,
             UnityAction action)
         {
+            if (Peau) return Plein(texte, parent, claire ? Anis : NuitProfonde, claire ? Encre : Ivoire, true, position, taille, action);
             var objet = new GameObject("Bouton - " + texte, typeof(RectTransform), typeof(Image), typeof(Button));
             objet.transform.SetParent(parent, false);
             Placer((RectTransform)objet.transform, position, taille);
@@ -252,6 +322,42 @@ namespace Froggy.Interface
             return bouton;
         }
 
+        /// <summary>
+        /// Le bouton de « La peau » : une pilule pleine, sans bord. Le focus est un anneau autour (FocusPeau), de la couleur
+        /// du texte de l'écran, ou celle donnée.
+        /// </summary>
+        public Button Plein(string texte, Transform parent, Color fond, Color encre, bool titre, Vector2 position, Vector2 taille,
+            UnityAction action, Color? anneau = null)
+        {
+            Image image = Arrondi("Bouton - " + texte, parent, true, fond, FinessePilule(taille.y));
+            image.raycastTarget = true;
+            Placer(image.rectTransform, position, taille);
+            var bouton = image.gameObject.AddComponent<Button>();
+            bouton.targetGraphic = image;
+            bouton.transition = Selectable.Transition.ColorTint;
+            bouton.colors = TeintesPleines;
+            int tailleTexte = Mathf.RoundToInt(Mathf.Min(taille.y * .42f, titre ? 44f : 34f));
+            Text libelle = Texte(texte, image.transform, tailleTexte, encre, TextAnchor.MiddleCenter, Vector2.zero,
+                new Vector2(taille.x - taille.y * .6f, tailleTexte * 1.6f));
+            if (titre) libelle.font = PoliceTitre;
+            UneLigne(libelle);
+            FocusPeau.Poser(bouton, anneau ?? Ivoire, FinessePilule(taille.y + 26f), 13f).Son = SonsMenu.DuBouton(texte);
+            if (action != null) bouton.onClick.AddListener(action);
+            return bouton;
+        }
+
+        /// <summary>La couleur posée sur l'image reste (elle dit si c'est choisi) ; seuls l'appui et l'arrêt la changent.</summary>
+        public static ColorBlock TeintesPleines => new ColorBlock
+        {
+            normalColor = Color.white,
+            highlightedColor = Color.white,
+            selectedColor = Color.white,
+            pressedColor = new Color(.84f, .84f, .84f, 1f),
+            disabledColor = new Color(1f, 1f, 1f, .45f),
+            colorMultiplier = 1f,
+            fadeDuration = .08f
+        };
+
         /// <summary>Un libellé trop long rapetisse au lieu de passer à la ligne (la zone ne tient pas deux lignes).</summary>
         private static void UneLigne(Text libelle)
         {
@@ -264,6 +370,7 @@ namespace Froggy.Interface
         /// <summary>Un bouton secondaire en pilule bordée d'ivoire (Retour, Copier) ; le bord passe à l'anis au focus.</summary>
         public Button Pilule(string texte, Transform parent, Vector2 position, Vector2 taille, UnityAction action)
         {
+            if (Peau) return Plein(texte, parent, NuitProfonde, Ivoire, false, position, taille, action);
             Image fond = Arrondi("Bouton - " + texte, parent, true, NuitProfonde, 1f);
             fond.raycastTarget = true;
             Placer(fond.rectTransform, position, taille);
@@ -321,7 +428,7 @@ namespace Froggy.Interface
         public Text Puce(string texte, Transform parent, Vector2 position, Vector2 taille, Color fond, Color encre,
             int tailleTexte = 30)
         {
-            Image image = Arrondi("Puce - " + texte, parent, true, fond, 2f);
+            Image image = Arrondi("Puce - " + texte, parent, true, fond, Peau ? FinessePilule(taille.y) : 2f);
             Placer(image.rectTransform, position, taille);
             Text libelle = Texte(texte, image.transform, tailleTexte, encre, TextAnchor.MiddleCenter, Vector2.zero, taille);
             libelle.name = "Libellé";
@@ -348,7 +455,16 @@ namespace Froggy.Interface
             poignee.raycastTarget = true;
             // Le Slider étire la poignée sur la hauteur de la piste : sizeDelta.y s'y ajoute. Poignée ronde de 1,6 × la piste.
             poignee.rectTransform.sizeDelta = new Vector2(taille.y * 1.6f, taille.y * 0.6f);
-            Sprite nenuphar = Habille ? Resources.Load<Sprite>("MenuEtang/Nenuphar_Anis") : null;
+            if (Peau)
+            {
+                // piste creusée dans le panneau, remplie de la couleur du texte ; la poignée dépasse, cerclée du panneau
+                piste.color = ThemePeau.Creux(ThemePeau.Habit, .22f);
+                piste.pixelsPerUnitMultiplier = remplissage.pixelsPerUnitMultiplier = FinessePilule(taille.y);
+                poignee.pixelsPerUnitMultiplier = FinessePilule(taille.y * 1.6f);
+                Image cercle = Arrondi("Cercle", poignee.transform, true, Nuit, FinessePilule(taille.y * .7f));
+                Placer(cercle.rectTransform, Vector2.zero, new Vector2(taille.y * .7f, taille.y * .7f));
+            }
+            Sprite nenuphar = Habille && !Peau ? Resources.Load<Sprite>("MenuEtang/Nenuphar_Anis") : null;
             if (nenuphar != null)
             {
                 // la maquette de Julien : une piste nuit cerclée de turquoise, la poignée est un petit nénuphar
@@ -381,6 +497,13 @@ namespace Froggy.Interface
                 colorMultiplier = 1f,
                 fadeDuration = 0.1f
             };
+            if (Peau)
+            {
+                FocusPeau focus = FocusPeau.Poser(curseur, Ivoire, FinessePilule(taille.y * 1.6f + 16f), taille.y * .3f + 8f);
+                focus.Son = null;
+                focus.Leger = true;
+                curseur.onValueChanged.AddListener(_ => SonsMenu.Jouer(Audio.IdSon.MenuCurseur));   // un cran par valeur, pas plus de vingt par seconde
+            }
             return curseur;
         }
     }

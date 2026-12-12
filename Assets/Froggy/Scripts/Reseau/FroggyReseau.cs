@@ -204,7 +204,10 @@ namespace Froggy.Reseau
             // l'espèce de ce joueur, choisie dans le salon, chez tout le monde (lui compris)
             var habit = copie.GetComponent<FroggyApparence>();
             if (habit != null && Salon.Local != null && Salon.Local.EspeceDe(OwnerId, out Espece espece))
+            {
+                habit.Skin = Salon.Local.SkinDe(OwnerId);
                 habit.Espece = espece;
+            }
 
             var porteur = copie.GetComponent<PorteurCookies>();
             if (porteur == null) porteur = copie.AddComponent<PorteurCookies>();

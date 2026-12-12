@@ -550,7 +550,7 @@ namespace Froggy.Outils.Tests
             d.GainsRecus = new GainsPartie { Comptee = true, XpPartie = 50, CookiesGagnes = 3, CookiesPartie = 5 };
             vue.Montrer(e, d);
             StringAssert.Contains("+50 XP", vue.TexteGains);
-            StringAssert.Contains("+3 gagnés", vue.TexteGains);
+            StringAssert.Contains("+3 cookies", vue.TexteGains);
             Assert.That(vue.PlaceRejouer, Is.EqualTo(rejouer), "« Rejouer » a bougé à l'arrivée des gains");
 
             d.Gains = EtatGains.HorsLigne;

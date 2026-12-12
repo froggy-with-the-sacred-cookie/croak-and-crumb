@@ -77,7 +77,8 @@ namespace Froggy.Reseau
         public void DemanderCouleur(int couleur, NetworkConnection appelant = null) => Salon.Serveur?.QuandCouleur(appelant, couleur);
 
         [ServerRpc(RequireOwnership = false)]
-        public void DemanderEspece(Espece espece, NetworkConnection appelant = null) => Salon.Serveur?.QuandEspece(appelant, espece);
+        public void DemanderEspece(Espece espece, byte skin, NetworkConnection appelant = null) =>
+            Salon.Serveur?.QuandEspece(appelant, espece, skin);
 
         [ServerRpc(RequireOwnership = false)]
         public void DemanderLancement(NetworkConnection appelant = null) => Salon.Serveur?.QuandLancement(appelant);

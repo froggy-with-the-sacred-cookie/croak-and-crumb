@@ -250,6 +250,14 @@ Pièges :
   (étoiles et mot de `CartoonCoup`) reste tourné vers `Camera.main` sur la capture : vu de profil ou **à l'envers**
   (« ! MAB »). Lui donner une méthode publique (`TournerVers(cam)`) et l'appeler avant chaque `Render()`. De même, un
   `Canvas` d'écran (`ScreenSpaceOverlay`) n'apparaît jamais dans ces captures.
+- **Une `RenderTexture` multi-échantillonnée perd son image dès que sa caméra ne la dessine plus** (Froggy, 12 décembre
+  2026, vitrine des menus, Metal) : la grenouille devenait un rectangle gris pendant le changement d'écran, et une copie
+  par `Graphics.Blit` sortait vide. Pour garder la dernière image : viser une texture à part sans multi-échantillonnage,
+  `cam.Render()`, puis seulement détruire la caméra (`VitrineFroggy.Figer`).
+- **Juger une animation d'interface sans jouer** (même jour) : déclencher l'action dans `eval`, puis capturer une image
+  sur une ou deux dans un rappel d'`EditorApplication.update` (`ScreenCapture.CaptureScreenshot`, un nom par image) et
+  les monter en planche. Pour un clic, envoyer `pointerDown`, `pointerUp` et `pointerClick` par `ExecuteEvents` :
+  appeler `onClick.Invoke()` seul a fait croire à un bogue sur les boutons de fin, qui partent dès l'appui (`AppuiHud`).
 - **`Graphic.canvas` rend null quand le canevas est caché** (même jour) : garder soi-même la référence du canevas d'un
   texte qu'on montre et cache, sinon `NullReferenceException` à chaque image où il est caché.
 - **Récupérer `develop` pendant que Unity est ouvert** (Froggy, 18 novembre 2026) : Unity importe pendant que git écrit

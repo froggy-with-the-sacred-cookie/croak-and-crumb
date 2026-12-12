@@ -32,7 +32,7 @@ namespace Froggy.Outils.Tests
         {
             CollectionAssert.AreEqual(new[]
             {
-                "+200 XP", "Niveau 5 atteint !", "+8 gagnés", "+5 partie", "+10 victoire", "+50 1re du jour",
+                "+200 XP", "Niveau 5 atteint !", "+8 cookies", "+5 partie", "+10 victoire", "+50 1re du jour",
                 "Gagne 20 cookies : réussie ! +50",
             }, ContenuProgression.LignesGains(Premier()));
         }
@@ -69,7 +69,7 @@ namespace Froggy.Outils.Tests
         public void LignesGains_SansBonus_NiVictoireNiPremiereDuJour()
         {
             var g = new GainsPartie { Comptee = true, XpPartie = 50, CookiesGagnes = 0, CookiesPartie = 5, NiveauAvant = 2, NiveauApres = 2 };
-            CollectionAssert.AreEqual(new[] { "+50 XP", "+0 gagnés", "+5 partie" }, ContenuProgression.LignesGains(g));
+            CollectionAssert.AreEqual(new[] { "+50 XP", "+0 cookies", "+5 partie" }, ContenuProgression.LignesGains(g));
         }
 
         [Test]
@@ -100,7 +100,7 @@ namespace Froggy.Outils.Tests
             CollectionAssert.AreEqual(new[]
             {
                 "+200 XP   Niveau 5 atteint !",
-                "+8 gagnés   +5 partie   +10 victoire   +50 1re du jour",
+                "+8 cookies   +5 partie   +10 victoire   +50 1re du jour",
                 "Gagne 20 cookies : réussie ! +50",
             }, ContenuProgression.RangeesGains(Premier(), 4));
         }

@@ -37,7 +37,7 @@ IDSON = ["froggy_pas_herbe", "froggy_pas_gravier", "froggy_pas_pierre", "froggy_
          "froggy_saut", "froggy_atterrissage", "froggy_plouf", "froggy_nage",
          "torgnole_elan", "torgnole_impact", "cookie_ramasse", "cookie_lache",
          "boite_mystere_ouverture", "objet_gel_eclair", "objet_super_croassement", "objet_camouflage_cameleon",
-         "gobelin_arrivee", "cookie_sacre_ramasse"]
+         "gobelin_arrivee", "cookie_sacre_ramasse"]   # la suite (Menu…) : sons_menu.py
 
 
 def lire(f):
@@ -144,6 +144,9 @@ def main(args):
     sortie = [tete]
     for b in blocs:
         i = int(b.split("\n", 1)[0])
+        if i >= len(IDSON):   # les sons de l'interface (sons_menu.py) : les mêmes fichiers dans les deux catalogues
+            sortie.append(b)
+            continue
         variantes = "".join(f"\n    - {{fileID: 8300000, guid: {g}, type: 3}}" for g in guids[IDSON[i]])
         b = re.sub(r"\n    variantes:(\n    - \{[^}]*\})+", "\n    variantes:" + variantes, b)
         sortie.append(b)

@@ -32,6 +32,9 @@ jeu multijoueur en 3D.
    cachant. Un seul EventSystem commun (`SaisieInterface.Assurer()`), et la souris laissée aux menus par la caméra
    (`MenuPause.SourisAuxMenus`, skill `camera`). Tester un écran **après** un aller-retour en partie, partie finie
    comprise ; et toute sortie d'écran a son bouton (l'écran de fin n'offrait que « Rejouer »).
+   **Un bouton grisé perd le focus, et ne le reprend pas tout seul** (Froggy, 12 décembre 2026, boutique) : « Acheter »
+   se grisait pendant l'appel au serveur, Unity lui retirait le focus, et la manette ne commandait plus rien après
+   l'achat. Quand il se rallume, si rien n'a le focus, le lui rendre (`EcranBoutique.Reprendre`). Invisible à la souris.
 
 ## Avant de dire « c'est fait »
 

@@ -40,7 +40,7 @@ namespace Froggy.Outils.Tests
         [Test]
         public void SectionProgression_PresenteDansLeDebug()
         {
-            CollectionAssert.AreEqual(new[] { "+2000 cookies", "Profil à zéro", "Jour suivant", "Semaine suivante" },
+            CollectionAssert.AreEqual(new[] { "+2000 cookies", "+1000 froggycoins", "Profil à zéro", "Jour suivant", "Semaine suivante" },
                 MenuCamera.OutilsProgression.Select(o => o.Libelle));
             // les boutons qui écrivent dans le profil : en développement seulement (le serveur refuse ailleurs)
             Assert.That(MenuCamera.OutilsProgressionVisibles("development"), Is.True);

@@ -240,6 +240,13 @@ namespace Froggy.Interface
                 if (vue != null) vue.gameObject.SetActive(false);
                 return;
             }
+            if (vue != null && vue.Perimee)   // le joueur a changé d'habit (ou de style) depuis la dernière partie
+            {
+                vue.gameObject.SetActive(false);
+                if (Application.isPlaying) Destroy(vue.gameObject);
+                else DestroyImmediate(vue.gameObject);
+                vue = null;
+            }
             if (vue == null) vue = VueHud.Creer(transform);
 
             var d = donneesVue;
@@ -386,10 +393,20 @@ namespace Froggy.Interface
             if (cookies != null && cookies.Regles != null)
                 foreach (var p in cookies.Porteurs)
                     if (p != null)
-                        e.Joueurs.Add(new JoueurHud
+                    {
+                        var j = new JoueurHud
                         {
                             Joueur = p.Joueur, Cookies = p.Nombre, Couleur = CouleurJoueur(p.Joueur), Equipe = ReglesEquipes.Actuelles.Equipe(p.Joueur),
-                        });
+                        };
+                        // l'habit ne sert qu'à l'écran de fin
+                        Personnages.FroggyApparence a = e.Phase == Phase.Finie ? p.GetComponentInChildren<Personnages.FroggyApparence>() : null;
+                        if (a != null)
+                        {
+                            j.Espece = a.Espece;
+                            j.Skin = a.Skin;
+                        }
+                        e.Joueurs.Add(j);
+                    }
             e.Joueurs.Sort(ParNumero);
 
             PhotographierSacre(e);

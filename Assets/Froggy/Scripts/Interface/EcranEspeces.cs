@@ -18,7 +18,7 @@ namespace Froggy.Interface
     /// cadenas (une forme, pas seulement une couleur), son prix et « Débloquer », qui demande une confirmation puis
     /// appelle le serveur. Les espèces libres (VersionProgression) n'ont pas de cadenas.
     /// </summary>
-    public sealed class EcranEspeces : EcranMenu
+    public sealed partial class EcranEspeces : EcranMenu
     {
         private sealed class Carte
         {
@@ -31,6 +31,9 @@ namespace Froggy.Interface
             public GameObject Voile, Verrou, Prix;
             public Text TextePrix;
             public Button Debloquer;
+            // « La peau » : le rôle laisse sa place au prix quand elle est verrouillée
+            public Text Role;
+            public string TexteRole;
         }
 
         /// <summary>Ce que le joueur peut choisir (un test le remplace) : AccesEspeces.Possede.</summary>
@@ -39,7 +42,7 @@ namespace Froggy.Interface
         /// <summary>L'appel au serveur qui débloque une espèce (un test le remplace) : ClientProgression.DebloquerEspece.</summary>
         public static System.Func<string, System.Threading.Tasks.Task<ReponseProfil>> Debloquer = ClientProgression.DebloquerEspece;
 
-        private static readonly Color FondCarte = FabriqueMenu.NuitProfonde;
+        private static Color FondCarte => FabriqueMenu.NuitProfonde;
         private static readonly Color FondCarteChoisie = new Color32(34, 86, 112, 250);
 
         private readonly Carte[] cartes = new Carte[ContenuEspeces.Nombre];
@@ -57,6 +60,8 @@ namespace Froggy.Interface
         public bool ConfirmationOuverte => confirmation != null && confirmation.gameObject.activeSelf;
         public string TexteConfirmation => texteConfirmation != null ? texteConfirmation.text : "";
         public string TexteMessage => message != null ? message.text : "";
+        public override bool Modal => ConfirmationOuverte;
+        public override string Message { get => TexteMessage; set { if (message != null) message.text = value ?? ""; } }
 
         public override Selectable PremierFocus => cartes[(int)ChoixEspece.Locale].Bouton;
 
@@ -80,6 +85,11 @@ namespace Froggy.Interface
         protected override void Construire()
         {
             FabriqueMenu f = Fabrique;
+            if (ThemePeau.Actif)
+            {
+                ConstruirePeau(f);
+                return;
+            }
             f.Titre("Choisis ta grenouille", transform, new Vector2(0f, 440f));
             RectTransform panneau = FabriqueMenu.Panneau("Panneau", transform, new Vector2(0f, -55f),
                 new Vector2(1680f, 830f), FabriqueMenu.Nuit, FabriqueMenu.Turquoise);
@@ -271,6 +281,11 @@ namespace Froggy.Interface
             texteConfirmation.text = $"Débloquer {nom} pour {r.PrixEspece} cookies ?\n"
                 + (manque > 0 ? $"Il t'en manque {manque}." : $"Tu en as {r.Profil.Cookies}.");
             confirmation.gameObject.SetActive(true);
+            if (peau)
+            {
+                ConfirmationPeau.AuDessus(confirmation.gameObject);   // par-dessus la barre de navigation
+                FonduPeau.Apparaitre(confirmation.GetComponent<Image>());
+            }
             FabriqueMenu.Activer(confirmer, manque <= 0 && !enCours);
             if (EventSystem.current != null) annuler.Select();
         }
@@ -296,12 +311,23 @@ namespace Froggy.Interface
             if (r == null)
             {
                 message.text = ContenuProgression.DeblocageSansReseau(ContenuEspeces.De(espece).Nom);
+                SonsMenu.Jouer(Audio.IdSon.MenuRefus);
                 return;
             }
             ProfilJoueur.Recevoir(r);
-            if (!string.IsNullOrEmpty(r.Erreur)) message.text = r.Erreur;
+            if (!string.IsNullOrEmpty(r.Erreur))
+            {
+                message.text = r.Erreur;
+                SonsMenu.Jouer(Audio.IdSon.MenuRefus);
+            }
             else
             {
+                if (peau)
+                {
+                    SonsMenu.Jouer(Audio.IdSon.MenuAchat);
+                    Habit h = ContenuSkins.De(espece, ChoixSkin.Porte(espece));
+                    OndesPeau.Gerbe(cartes[(int)espece].Fond.transform.position, h.Fond, h.Nuit);
+                }
                 Choisir(espece);
                 message.text = $"{ContenuEspeces.De(espece).Nom} débloquée !";
             }
@@ -310,10 +336,14 @@ namespace Froggy.Interface
         private void Valider()
         {
             if (DansUnSalon) Menu.Afficher(Ecran.SalleAttente);
-            else MenuPrincipal.LancerSolo();
+            else
+            {
+                if (peau) Regles.Modes.Choisi = EcranSolo.Prefere;   // l'onglet s'ouvre sans passer par le choix du mode
+                MenuPrincipal.LancerSolo();
+            }
         }
 
-        private void Revenir() => Menu.Afficher(DansUnSalon ? Ecran.SalleAttente : Ecran.Solo);   // solo : retour au choix du mode
+        private void Revenir() => Menu.Afficher(DansUnSalon ? Ecran.SalleAttente : peau ? Ecran.Accueil : Ecran.Solo);   // solo : retour au choix du mode
 
         /// <summary>
         /// Redessine les cartes (choix, cadenas, prix, solde). En jeu, le choix, le profil et les bascules le déclenchent
@@ -326,6 +356,11 @@ namespace Froggy.Interface
             Espece choisie = ChoixEspece.Locale;
             ReponseProfil r = ProfilJoueur.Actuel;
             bool enLigne = r?.Profil != null;
+            if (peau)
+            {
+                RafraichirPeau(enLigne, r);
+                return;
+            }
             foreach (Carte c in cartes)
             {
                 if (c == null) continue;

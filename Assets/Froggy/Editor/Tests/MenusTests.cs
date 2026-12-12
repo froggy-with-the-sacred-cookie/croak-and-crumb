@@ -321,12 +321,11 @@ namespace Froggy.Outils.Tests
         }
 
         [Test]
-        public void Ecran_QuetesEnDernier()
+        public void Ecran_LesValeursGardentLeurNumero()
         {
             // une valeur nouvelle s'ajoute à la fin : les autres gardent leur numéro
-            int max = 0;
-            foreach (int valeur in Enum.GetValues(typeof(Ecran))) max = Math.Max(max, valeur);
-            Assert.That((int)Ecran.Quetes, Is.EqualTo(max));
+            CollectionAssert.AreEqual(new[] { "Accueil", "Parametres", "Salons", "SalleAttente", "Especes", "Solo", "Quetes", "Boutique", "Profil" },
+                Enum.GetNames(typeof(Ecran)));
         }
 
         [Test]

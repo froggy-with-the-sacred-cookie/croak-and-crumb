@@ -140,6 +140,7 @@ namespace Froggy.Progression
                 HeureRemiseUtc = Actuel?.HeureRemiseUtc ?? 0,
                 QuetesJourMax = Actuel?.QuetesJourMax ?? 0,
                 Fiches = Actuel?.Fiches,
+                Skins = Actuel?.Skins,
                 MaintenantUtc = DateTime.UtcNow,
                 Certificat = g.Certificat,
             });

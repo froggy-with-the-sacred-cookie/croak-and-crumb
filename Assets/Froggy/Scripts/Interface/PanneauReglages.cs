@@ -103,23 +103,24 @@ namespace Froggy.Interface
                 FabriqueMenu.Nuit, FabriqueMenu.Turquoise);
             ReglagesJoueur r = ReglagesJoueur.Actuels;
             Section(vueReglages, "Son", 310f);
-            premier = Ligne(vueReglages, "Général", 254f, () => r.volumeGeneral, v => r.volumeGeneral = v);
-            Ligne(vueReglages, "Musique", 202f, () => r.volumeMusique, v => r.volumeMusique = v);
-            Ligne(vueReglages, "Effets", 150f, () => r.volumeEffets, v => r.volumeEffets = v);
-            Ligne(vueReglages, "Ambiance", 98f, () => r.volumeAmbiance, v => r.volumeAmbiance = v);
-            Ligne(vueReglages, "Voix", 46f, () => r.volumeVoix, v => r.volumeVoix = v);   // le commentateur
-            Section(vueReglages, "Confort", -12f);
-            Ligne(vueReglages, "Secousses", -70f, () => r.secousses, v => r.secousses = v);
-            Ligne(vueReglages, "Flashs", -122f, () => r.flashs, v => r.flashs = v);
-            Ligne(vueReglages, "Vibrations", -174f, () => r.vibrations, v => r.vibrations = v);
-            Ligne(vueReglages, "Champ de vision", -226f, () => r.champDeVision, v => r.champDeVision = v,
+            premier = Ligne(vueReglages, "Général", 258f, () => r.volumeGeneral, v => r.volumeGeneral = v);
+            Ligne(vueReglages, "Musique", 208f, () => r.volumeMusique, v => r.volumeMusique = v);
+            Ligne(vueReglages, "Effets", 158f, () => r.volumeEffets, v => r.volumeEffets = v);
+            Ligne(vueReglages, "Ambiance", 108f, () => r.volumeAmbiance, v => r.volumeAmbiance = v);
+            Ligne(vueReglages, "Voix", 58f, () => r.volumeVoix, v => r.volumeVoix = v);   // le commentateur
+            Section(vueReglages, "Confort", 2f);
+            Ligne(vueReglages, "Secousses", -54f, () => r.secousses, v => r.secousses = v);
+            Ligne(vueReglages, "Flashs", -104f, () => r.flashs, v => r.flashs = v);
+            Ligne(vueReglages, "Vibrations", -154f, () => r.vibrations, v => r.vibrations = v);
+            Ligne(vueReglages, "Menus animés", -204f, () => r.animationsMenus, v => r.animationsMenus = v);
+            Ligne(vueReglages, "Champ de vision", -254f, () => r.champDeVision, v => r.champDeVision = v,
                 ReglagesJoueur.ChampMin, ReglagesJoueur.ChampMax, v => Mathf.RoundToInt(v) + "°");
             // la taille du HUD de partie (de loin, sur une télé, on l'agrandit) ; pas entière : 75 à 150 %
-            Slider taille = Ligne(vueReglages, "Taille du HUD", -278f, () => r.tailleHud, v => r.tailleHud = v,
+            Slider taille = Ligne(vueReglages, "Taille du HUD", -304f, () => r.tailleHud, v => r.tailleHud = v,
                 ReglagesJoueur.TailleHudMin, ReglagesJoueur.TailleHudMax, v => Mathf.RoundToInt(v * 100f) + " %");
             taille.wholeNumbers = false;
             f.Texte("0 % coupe l'effet · gardé sur cet ordinateur", vueReglages, 24, FabriqueMenu.Brume,
-                TextAnchor.MiddleRight, new Vector2(150f, -12f), new Vector2(620f, 40f));
+                TextAnchor.MiddleRight, new Vector2(150f, 2f), new Vector2(620f, 40f));
             boutonCommandes = f.Feuille("Commandes", vueReglages, true, new Vector2(-220f, -435f),
                 new Vector2(380f, 100f), () => Montrer(true, premiereTouche));
             f.Feuille("Retour", vueReglages, false, new Vector2(220f, -435f), new Vector2(380f, 100f),
@@ -254,6 +255,7 @@ namespace Froggy.Interface
             image.rectTransform.sizeDelta = new Vector2(cote, cote);
             image.sprite = icone;
             image.enabled = avecIcone;
+            if (ThemePeau.Actif) image.color = FabriqueMenu.Ivoire;   // une touche pleine, sa lettre découpée
             Image fond = bouton.GetComponent<Image>();
             Transform bord = bouton.transform.Find("Bord");
             if (bord != null) bord.GetComponent<Image>().enabled = false;
@@ -263,10 +265,10 @@ namespace Froggy.Interface
             {
                 libelle.enabled = !avecIcone;
                 libelle.text = texte;
-                libelle.color = vide ? Color.white : FabriqueMenu.NuitProfonde;
+                libelle.color = ThemePeau.Actif ? FabriqueMenu.Ivoire : vide ? Color.white : FabriqueMenu.NuitProfonde;
             }
             // sans icône : une touche blanche à la largeur du nom, de la hauteur d'une icône
-            fond.color = avecIcone || vide ? Color.clear : Color.white;   // transparente, elle reste cliquable
+            fond.color = avecIcone || vide ? Color.clear : ThemePeau.Actif ? FabriqueMenu.NuitProfonde : Color.white;   // transparente, elle reste cliquable
             var cadre = (RectTransform)bouton.transform;
             float largeur = avecIcone || libelle == null ? cote : Mathf.Clamp(libelle.preferredWidth + 28f, 44f, 230f);
             cadre.sizeDelta = new Vector2(largeur, avecIcone ? 44f : 38f);
