@@ -12,7 +12,7 @@ namespace Froggy.Outils
     public class ImportPersonnagesFroggy : AssetPostprocessor
     {
         public const string Dossier = "Assets/Froggy/Personnages/";
-        public static readonly string[] Boucles = { "Repos", "Marche", "Course", "Nage", "Porter", "PorterBras" };
+        public static readonly string[] Boucles = { "Repos", "Marche", "Course", "CourseAvant", "Nage", "Porter", "PorterBras" };
 
         private bool Concerne => assetPath.StartsWith(Dossier) && assetPath.ToLowerInvariant().EndsWith(".fbx");
 

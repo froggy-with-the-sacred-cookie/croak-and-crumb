@@ -98,7 +98,10 @@ namespace Froggy.Personnages
         private readonly Dictionary<int, string> nomsEtats = new Dictionary<int, string>();   // couche de base : empreinte → nom
 
         // les clips du déplacement, joués par la vitesse : tous les autres sont des gestes qu'on lance par leur nom
-        private static readonly string[] Deplacement = { "Repos", "Marche", "Course" };
+        private static readonly string[] Deplacement = { "Repos", "Marche", "Course", CourseAvant };
+        private const string CourseAvant = "CourseAvant";
+        private RuntimeAnimatorController animateurDuModele;   // celui du modèle, sans la bascule de la course
+        private bool courseAvant;                              // la bascule appliquée en ce moment
         private string[] gestes = new string[0];
 
         public string NomCourant => courant >= 0 ? modeles[courant].nom : "";
@@ -214,6 +217,8 @@ namespace Froggy.Personnages
             }
             if (animator == null)
                 return;
+            if (courseAvant != VersionGestes.CourseAvant)
+                animator.runtimeAnimatorController = AvecSaCourse(animateurDuModele);
 
             Vector3 v = VitesseExterne != null ? VitesseExterne() : body.linearVelocity;
             bool auSol = AuSolExterne != null ? AuSolExterne()
@@ -312,7 +317,8 @@ namespace Froggy.Personnages
             animator = instance.GetComponent<Animator>();
             if (animator == null)
                 animator = instance.AddComponent<Animator>();
-            animator.runtimeAnimatorController = animateur;
+            animateurDuModele = animateur;
+            animator.runtimeAnimatorController = AvecSaCourse(animateur);
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             etaitAuSol = true;
@@ -327,6 +333,22 @@ namespace Froggy.Personnages
 
             foreach (var r in aCacher)
                 if (r != null) r.enabled = false;
+        }
+
+        /// <summary>
+        /// Le contrôleur à jouer : tel quel, ou avec l'ancien clip de course à la place du neuf (Froggy ▸ Personnages ▸
+        /// Course pieds au sol (avant)), si le modèle l'a gardé.
+        /// </summary>
+        private RuntimeAnimatorController AvecSaCourse(RuntimeAnimatorController animateur)
+        {
+            courseAvant = VersionGestes.CourseAvant;
+            if (!courseAvant || animateur == null) return animateur;
+            var neuve = animateur.animationClips.FirstOrDefault(c => c.name == "Course");
+            var avant = animateur.animationClips.FirstOrDefault(c => c.name == CourseAvant);
+            if (neuve == null || avant == null) return animateur;
+            var bascule = new AnimatorOverrideController(animateur);
+            bascule[neuve] = avant;
+            return bascule;
         }
 
         /// <summary>Mise à la hauteur voulue (celle de l'espèce), pieds en bas du collider.</summary>

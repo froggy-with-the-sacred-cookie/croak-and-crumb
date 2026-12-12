@@ -37,7 +37,7 @@ courir »). Les marches entre parenthèses ne se voient plus en jeu ; elles revi
 |---|---|
 | Repos | Prête à partir : penchée en avant, sur la pointe des pieds par moments, la tête qui s'incline, curieuse. |
 | Attente (après un temps immobile) | Regarde à gauche, à droite, salue d'un grand geste, sautille. |
-| Course (et marche) | Plus vives que celles de P, le rebond plus marqué. |
+| Course (et marche) | À fond : le buste penché, les talons qui remontent, un bond à chaque pas. |
 | Saut | Les bras tendus vers l'avant, comme pour attraper quelque chose. |
 | Victoire | Les sauts de P, puis la pose du héros : une main sur la hanche, le poing levé, trois coups de poing en l'air. |
 | Porter (la pile de cookies) | Les deux mains tiennent la pile au-dessus de la tête, coudes ouverts. |
@@ -52,7 +52,7 @@ Le reste (coup reçu, défaites, nage…) reprend les gestes de P adaptés à so
 |---|---|
 | Repos | Bras croisés haut sur la poitrine, menton levé, appuis larges ; il se balance d'un pied sur l'autre. |
 | Attente | Tend les bras pour faire craquer ses doigts, roule la nuque et les épaules, recroise les bras. |
-| Course | Il charge, le corps en avant. |
+| Course | Il charge, le corps en avant, et roule d'un pied sur l'autre. |
 | (Marche) | Il roule des épaules, les bras écartés du corps. |
 | Saut | En boulet, les poings serrés. |
 | Victoire | Double biceps, puis il rit du ventre, les mains dessus, la gorge qui gonfle. |
@@ -69,7 +69,7 @@ Le reste (coup reçu, défaites, nage…) reprend les gestes de P adaptés à so
 |---|---|
 | Repos | Accroupie, sur la pointe des pieds, les mains jointes ; elle jette des coups d'œil et se frotte les mains. |
 | Attente | Coups d'œil, « chut » (un doigt sur la bouche), petit rire, quelques pas sur la pointe des pieds. |
-| Course | Basse et rapide, les bras en arrière. |
+| Course | Penchée et rapide, les bras en arrière. |
 | (Marche) | À pas de loup, sur la pointe des pieds, les mains jointes. |
 | Saut | Bras et jambes écartés, en étoile. |
 | Victoire | Un bond, un rire caché derrière la main, puis un petit salut malin, l'autre main sur la hanche. |

@@ -8,6 +8,9 @@ namespace Froggy.Personnages
     ///   Froggy ▸ Personnages ▸ Défaite déçue, la déçue (s'assoit, tête basse). Sert à la prochaine fin de partie.
     /// - La marche : par défaut, Froggy court dès qu'elle bouge (décision de Florent du 11 décembre 2026) ; cochée dans
     ///   Froggy ▸ Personnages ▸ Marche (avant), elle marche de nouveau aux petites vitesses. Tout de suite.
+    /// - La course : par défaut, la vraie foulée du 12 décembre 2026 (un temps en l'air, talon qui remonte, genou haut,
+    ///   buste penché) ; cochée dans Froggy ▸ Personnages ▸ Course pieds au sol (avant), l'ancien clip (« CourseAvant »),
+    ///   qui ressemblait à une marche rapide. Tout de suite.
     /// - La torgnole : par défaut, celle de tout le corps (bassin, épaules, bras, 11 décembre 2026) avec son impact au
     ///   contact de la main (ReglesImpact : éclair, éclat, gel, secousse, cookie qui tombe de la tête) ; cochée dans
     ///   Froggy ▸ Personnages ▸ Torgnole (avant), le geste d'avant (clip « TorgnoleAvant ») et tout à l'appui, comme
@@ -17,6 +20,7 @@ namespace Froggy.Personnages
     {
         private const string CleDefaite = "Froggy.Gestes.defaiteDecue";
         private const string CleMarche = "Froggy.Gestes.marche";
+        private const string CleCourse = "Froggy.Gestes.courseAvant";
         private const string CleTorgnole = "Froggy.Gestes.torgnoleAvant";
 
         /// <summary>Vrai : la torgnole d'avant (geste de la main, tout au moment de l'appui, sans impact).</summary>
@@ -53,6 +57,25 @@ namespace Froggy.Personnages
             {
 #if UNITY_EDITOR
                 UnityEditor.EditorPrefs.SetBool(CleMarche, value);
+#endif
+            }
+        }
+
+        /// <summary>Vrai : le clip de course d'avant le 12 décembre 2026 (les pieds ne quittaient pas le sol).</summary>
+        public static bool CourseAvant
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return UnityEditor.EditorPrefs.GetBool(CleCourse, false);
+#else
+                return false;
+#endif
+            }
+            set
+            {
+#if UNITY_EDITOR
+                UnityEditor.EditorPrefs.SetBool(CleCourse, value);
 #endif
             }
         }

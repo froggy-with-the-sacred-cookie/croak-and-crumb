@@ -8,6 +8,7 @@ namespace Froggy.Outils
     /// décochée (par défaut), ils tombent à la renverse, pattes en l'air (VersionGestes, P7-08). Deux propositions à
     /// comparer avant que l'équipe choisisse. Le choix vaut pour cet éditeur et sert dès la prochaine fin de partie.
     /// Menu Froggy ▸ Personnages ▸ Marche (avant) : la marche d'avant, au lieu de toujours courir.
+    /// Menu Froggy ▸ Personnages ▸ Course pieds au sol (avant) : l'ancien clip de course (pour comparer).
     /// Menu Froggy ▸ Personnages ▸ Torgnole (avant) : la torgnole d'avant, sans impact (pour comparer).
     /// Menu Froggy ▸ Personnages ▸ Torgnole cartoon ▸ … : chaque élément cartoon de la torgnole, à cocher ou décocher un par
     /// un pour les comparer (VersionCartoon) ; « Étoile d'impact » décochée remet l'anneau.
@@ -37,6 +38,20 @@ namespace Froggy.Outils
         private static bool CocherMarche()
         {
             Menu.SetChecked(CheminMarche, VersionGestes.Marche);
+            return true;
+        }
+
+        private const string CheminCourse = "Froggy/Personnages/Course pieds au sol (avant)";
+
+        // Cochée : l'ancien clip « Course », une marche rapide ; décochée (par défaut) : la vraie foulée (12 décembre 2026,
+        // Florent : « j'ai toujours pas ma grenouille qui court »).
+        [MenuItem(CheminCourse)]
+        private static void BasculerCourse() => VersionGestes.CourseAvant = !VersionGestes.CourseAvant;
+
+        [MenuItem(CheminCourse, true)]
+        private static bool CocherCourse()
+        {
+            Menu.SetChecked(CheminCourse, VersionGestes.CourseAvant);
             return true;
         }
 

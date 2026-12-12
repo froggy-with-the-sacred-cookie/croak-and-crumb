@@ -411,7 +411,9 @@ def caractere(e, E, arm, corps):
             v["sy"] -= 1.6 * math.sin(w + .4); v["hy"] += 2.2 * math.sin(w + 1.1)
         jeu("Porter", 1.2, [(0, TIENT)], boucle=True, extra=extra_porter, accessoire="tete")
         base("Marche", .8, True, lambda t: allure(t, .8, .6, .065, .045, .009, 6, 6, 5, 24, -14, -2))
-        base("Course", 16 / FPS, True, lambda t: allure(t, 16 / FPS, .38, .085, .085, .018, 4, 8, 14, 50, -50, -12))
+        if COURSE_AVANT:
+            base("Course", 16 / FPS, True, lambda t: allure(t, 16 / FPS, .38, .085, .085, .018, 4, 8, 14, 50, -50, -12))
+        else: base("Course", T_COURSE, True, lambda t: foulee(t, E))                                    # à fond, les genoux hauts
         FIER = P({"bz": -.012, "sx": -4, "hx": -8}, "hanches", "poing_haut")       # poing levé, l'autre main sur la hanche
 
         def extra_victoire(t, v):
@@ -470,7 +472,13 @@ def caractere(e, E, arm, corps):
             p = allure(t, 16 / FPS, .38, .085, .085, .016, 6, 10, 18, 42, -42, 6)
             for c, s in (("Left", 1), ("Right", -1)): ajouter(p, c + "Arm", ("Y", -s * 12))
             return p
-        base("Course", 16 / FPS, True, course)
+
+        def charge(t):                                                                  # lourd : penché, il roule et cogne
+            p = foulee(t, E, appui=.28, talon=.065, genou=.070, bond=.026, bas=.012, roulis=8, lacet=15, penche=46,
+                       balancier=48, coude=-75, tete=-28)
+            for c, s in (("Left", 1), ("Right", -1)): ajouter(p, c + "Arm", ("Y", -s * 12))
+            return p
+        base("Course", 16 / FPS if COURSE_AVANT else T_COURSE, True, course if COURSE_AVANT else charge)
 
         def extra_victoire(t, v):
             for t0 in (.62, .92):                                                         # gonfle les biceps
@@ -574,7 +582,14 @@ def caractere(e, E, arm, corps):
                 p[c + "ForeArm"] = [("X", -10)]
             x, y, z = p["_bassin"]; p["_bassin"] = (x, y, z - .015)
             return p
-        base("Course", 16 / FPS, True, course)
+
+        def file(t):                                                                    # penchée à fond, les bras derrière
+            p = foulee(t, E, appui=.24, derriere=.07, bond=.016, bas=-.004, roulis=3, lacet=8, penche=34, tete=-28)
+            for c, s in (("Left", 1), ("Right", -1)):
+                p[c + "Arm"] = [("Y", -s * 14), ("X", 60 + 8 * s * math.cos(2 * pi * t / T_COURSE))]
+                p[c + "ForeArm"] = [("X", -10)]
+            return p
+        base("Course", 16 / FPS if COURSE_AVANT else T_COURSE, True, course if COURSE_AVANT else file)
 
         RIT = P(fusion(FILOU, {"hy": 12, "c": 9, "sx": 6}), "pattes", "bouche")
         COQUIN = P({"bz": -.01, "br": 6, "hy": -10, "hx": -2}, "hanches", "salut")
@@ -648,7 +663,9 @@ def caractere(e, E, arm, corps):
                 d, axes = p["_pied" + c]; p["_pied" + c] = ((d[0] - s * .008, d[1], d[2]), axes)
             return p
         base("Marche", .8, True, marche)
-        base("Course", 16 / FPS, True, lambda t: allure(t, 16 / FPS, .38, .085, .085, .014, 4, 8, 10, 50, -70, -4))
+        if COURSE_AVANT:
+            base("Course", 16 / FPS, True, lambda t: allure(t, 16 / FPS, .38, .085, .085, .014, 4, 8, 10, 50, -70, -4))
+        else: base("Course", T_COURSE, True, lambda t: foulee(t, E, penche=40, balancier=65, coude=-100, tete=-30))  # les poings
         saut({"sx": -4, "hx": -12, "ay": 4, "ax": 8, "fx": -12, "pz": .08})            # bras serrés, menton haut
         EPAULE = P(fusion(FIERE, {"hx": -14, "hz": 32}), "hanches", "epaule")
 

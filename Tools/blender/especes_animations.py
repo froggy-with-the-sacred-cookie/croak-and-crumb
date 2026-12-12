@@ -148,6 +148,59 @@ def bras_sur_la_tete(arm, corps, E):
     return meilleur
 
 
+# ---------------------------------------------------------------- la foulée de course
+# Avant le 12 décembre 2026, « Course » sortait de allure(), comme la marche, avec des chiffres à peine plus grands :
+# pieds à 8 cm du sol, buste presque droit, 38 % d'appui. Florent : « j'ai toujours pas ma grenouille qui court ».
+# Ce qui fait une course (Docs/Recherches/course-2026-12-12.md) : un temps en l'air entre deux appuis (un sprinteur ne
+# touche le sol que 21 % de la foulée, à 4,5 pas par seconde), le talon qui remonte derrière, le genou lancé devant, le
+# buste penché, les coudes pliés. COURSE=avant rend l'ancienne (le clip « CourseAvant » d'Unity).
+COURSE_AVANT = os.environ.get("COURSE") == "avant"
+T_COURSE = 12 / FPS             # 5 pas par seconde : des jambes courtes tournent plus vite
+
+
+def par_cycle(cles, ph):
+    """Interpole en douceur (Catmull-Rom, sans raccord visible) des clés périodiques [(phase, (valeurs…))…]."""
+    n = len(cles); ph %= 1
+    i = max((k for k in range(n) if cles[k][0] <= ph), default=-1)
+    def cle(k): return cles[k % n][0] + k // n, np.array(cles[k % n][1], float)
+    (t0, p0), (t1, p1), (t2, p2), (t3, p3) = (cle(k) for k in range(i - 1, i + 3))
+    u = (ph - t1) / (t2 - t1); d = t2 - t1
+    m1, m2 = (p2 - p0) / (t2 - t0) * d, (p3 - p1) / (t3 - t1) * d
+    return (2*u**3 - 3*u**2 + 1) * p1 + (u**3 - 2*u**2 + u) * m1 + (-2*u**3 + 3*u**2) * p2 + (u**3 - u**2) * m2
+
+
+def foulee(t, E, appui=.26, devant=.075, derriere=.080, talon=.034, genou=.054, bond=.020, bas=.002, roulis=5, lacet=12,
+           penche=44, balancier=55, coude=-85, tete=-30):
+    """Une course, sur place. Distances à la taille de P (multipliées par kj), angles en degrés. talon : de combien
+    les orteils quittent le sol quand il remonte derrière ; genou : pareil quand la jambe est lancée devant ; bond : ± du bassin, au
+    plus bas au milieu de l'appui, au plus haut en l'air. La poussée se fait sur la pointe : la cheville monte de ce que
+    le pied (E["pied"], mesuré) demande, sinon ces longs orteils s'enfonçaient de 5 cm."""
+    phi = (t / T_COURSE) % 1; w = 2 * pi * phi
+    vol = 1 - appui
+    cles = [(0, (-devant, 0, -8)), (appui * .5, (.5 * (derriere - devant), 0, 2)), (appui, (derriere, 0, 38)),
+            (appui + .22 * vol, (derriere * 1.15, talon, 62)), (appui + .45 * vol, (.012, talon * .8, 46)),
+            (appui + .72 * vol, (-devant * 1.2, genou, 8)), (appui + .90 * vol, (-devant * 1.25, .020, -10))]
+    longueur, cheville, arriere = E["pied"]
+    p = {}
+    for cote, dec in (("Left", 0), ("Right", .5)):
+        y, z, incl = par_cycle(cles, phi + dec)
+        a = math.radians(float(incl))                          # cheville levée : les orteils (ou le talon) posés au sol
+        pointe = ((longueur if a > 0 else arriere) * abs(math.sin(a)) - cheville * (1 - math.cos(a))) / E["kj"]
+        p["_pied" + cote] = ((0, float(y), max(float(z), 0.0) + max(pointe, 0.0)), [("X", float(incl))])
+    g = math.cos(w - pi * appui)                               # +1 au milieu de l'appui gauche, −1 du droit
+    hop = -math.cos(2 * (w - pi * appui))                      # −1 au milieu d'un appui, +1 en l'air
+    elan = math.cos(w)                                         # +1 pied gauche devant
+    p["_bassin"] = (.008 * g, -.010, bas + bond * hop)
+    p["Hips"] = [("X", .35 * penche), ("Y", roulis * g), ("Z", -lacet * elan)]   # la hanche suit la jambe lancée
+    p["Spine"] = [("X", .45 * penche - 3 * hop), ("Y", -.7 * roulis * g), ("Z", 1.3 * lacet * elan)]
+    p["Spine1"] = [("X", .2 * penche), ("Y", -.3 * roulis * g), ("Z", .6 * lacet * elan)]
+    retard = -math.cos(2 * (w - pi * appui) - .7)              # la tête suit avec un temps de retard, le regard devant
+    p["Head"] = [("X", tete + 3 * retard), ("Z", -.9 * lacet * elan)]
+    bras(p, balancier * elan - 5, 8, coude - 18 * elan, ("Left", 1))    # bras et jambe opposés
+    bras(p, -balancier * elan - 5, 8, coude + 18 * elan, ("Right", -1))
+    return p
+
+
 def clips_base(e, E):
     r, b = E["roulis"], E["rebond"]
     return [
@@ -393,7 +446,7 @@ EAU = {"Nage", "Plongeon", "SortieEau"}
 def photographier(cam, dossier, nom, n, boucle):
     sc = bpy.context.scene
     d = os.path.join(dossier, "rendus", nom); os.makedirs(d, exist_ok=True)
-    vues = ("profil", "dos") if nom in EAU else (("face", "profil", "dos") if nom in CLIPS_GORGE else ("face", "dos"))
+    vues = ("profil", "dos") if nom in EAU or nom == "Course" else (("face", "profil", "dos") if nom in CLIPS_GORGE else ("face", "dos"))
     ortho, c = (2.1, Vector((0, -.35, .45))) if nom in EAU else (1.6, Vector((0, 0, .55)))
     k_max = 5
     temps = []
@@ -430,6 +483,11 @@ def preparer(e):
     b = arm.data.bones
     jambe = (b["LeftUpLeg"].head_local - b["LeftFoot"].head_local).length
     E["kj"] = jambe / JAMBE_P
+    noms = {g.index: g.name for g in corps.vertex_groups}                  # le pied : devant de la cheville, sa hauteur
+    pied_ = [v.co for v in corps.data.vertices
+             if v.groups and noms[max(v.groups, key=lambda g: g.weight).group] in ("LeftFoot", "LeftToeBase")]
+    chev = b["LeftFoot"].head_local
+    E["pied"] = (chev.y - min(c.y for c in pied_), chev.z - min(c.z for c in pied_), max(c.y for c in pied_) - chev.y)
     E["axe"] = {c: (b[c + "ForeArm"].head_local - b[c + "Arm"].head_local).normalized() for c in ("Left", "Right")}
     # La charnière du coude. Chez P, l'avant-bras plie autour de l'axe gauche-droite du monde (« X ») ; sur les bras en
     # biais des espèces (pose A), cet axe fait 50° avec l'avant-bras, qui tourne alors en cône et part sur le côté au
