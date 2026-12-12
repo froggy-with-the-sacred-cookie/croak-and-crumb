@@ -86,6 +86,9 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
 - Torgnole (même dossier) : `ReglesTorgnole` (cône, portée, 5 s de recharge, en C# pur) et `PartieTorgnoles` dans la
   scène (touche V ou bouton ouest). Un bot ou l'hôte frappe par `PartieTorgnoles.Frapper(porteur)` ; le coup part en
   événement du socle (`CoupDonne`). Réglages : `Postes/4_ObjetsCapacites/ReglagesTorgnole.asset`.
+  **Raté de près** (décision de Florent, 11 décembre 2026 ; 2 s et 3 m provisoires) : un coup qui ne touche personne
+  alors qu'une rivale était à moins de 3 m ne recharge que 2 s (`ReglesTorgnole.RechargeApres`) ; la jauge du HUD lit
+  `DureeRechargeDe`. Distance à 0 : comme avant. Mesure : `Docs/Equilibrage/EQUILIBRAGE.md`, série « torgnole ».
   **Impact au contact de la main** (11 décembre 2026, proposition, `Docs/Recherches/torgnole-impact-2026-12-11.md`) :
   le coup se décide à l'appui, mais ce qui se voit et s'entend sur la cible attend le contact du geste
   (`ReglesImpact.ContactTorgnole`, 0,2 s, égal à `CONTACT_TORGNOLE` du script Blender ; un test échoue sinon) :
@@ -252,9 +255,11 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   les autres montrent** (leurs composants passent en « Miroir »). `PartieReseau` (cookies, temps, gagnant),
   `MeteoReseau`, `CookieSacreReseau`, `TorgnoleReseau` (la touche demande le coup à l'hôte ; le recul part chez le
   propriétaire de la Froggy touchée), `ObjetsReseau` (boîtes, objet tenu, « objet utilisé » envoyé à tous, numéros
-  dans l'ordre du salon), `GelReseau` (l'hôte décide qui est gelé) et `ReapparitionReseau` (l'hôte décide la chute
+  dans l'ordre du salon), `GelReseau` (l'hôte décide qui est gelé), `ReapparitionReseau` (l'hôte décide la chute
   et la réapparition ; la Froggy d'un autre joueur est posée chez son propriétaire ; un repère « Apparition d'un
-  joueur » par joueur dans le préfabriqué). Un effet qui ne pousse que les corps non
+  joueur » par joueur dans le préfabriqué) et `DashReseau` (chacun lance son dash et l'annonce à l'hôte, qui décide
+  du choc et l'envoie à tous). **La Froggy d'un autre joueur a son `DeplacementWow` éteint** : une règle qui
+  cherche ses cibles la garde (`gameObject.activeInHierarchy`, pas `isActiveAndEnabled`). Un effet qui ne pousse que les corps non
   cinématiques (super croassement) joue partout et pousse chaque Froggy chez son propriétaire. Une nouvelle mécanique
   de partie s'ajoute à ce préfabriqué avec son script réseau ; la tester à deux fenêtres (skill
   `test-multijoueur-local`, section 7).
@@ -272,7 +277,13 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   geste est dans `DeplacementWow.Dasher` (sauter ou quitter le sol le coupe à la vitesse de course : les portées de
   saut ne changent pas) ; `ReglesDash` (C# pur) tient recharges et assommements ; `PartieDash` s'installe seul en jeu,
   lit la touche du joueur local, bouscule la Froggy percutée et assomme les deux si elles dashaient toutes les deux.
-  Un bot ou l'hôte dashe par `PartieDash.Actuel.Dasher(froggy)`. Le choc n'est pas encore en réseau (aucun script dans `Scripts/Reseau/Partie/`).
+  Un bot ou l'hôte dashe par `PartieDash.Actuel.Dasher(froggy)`. En ligne, l'hôte décide du choc (`DashReseau`, `PartieDash.DashExterne`, `Appliquer`).
+  **Effets visuels du dash** (11 décembre 2026, proposition, demandés par Florent) : poussière au départ, images
+  rémanentes à la couleur du joueur, traits de vitesse, dérapage à l'arrivée (`VueDash`, chiffres dans
+  `ReglesVueDash`) ; le choc passe par le retour de la torgnole (`RetourCoup`, `CartoonCoup`) au poids de
+  `ReglesImpact.Bousculade` ou `Assommement` (étoiles qui tournent le temps de l'assommement). Chacun se coupe dans
+  **Froggy ▸ Dash ▸ Effets** (`VersionDash`) ; tout décoché rend le dash d'avant. Un nouveau coup choisit son
+  `ReglesImpact.PoidsCoup`, sous la torgnole s'il ne fait rien lâcher (un test le vérifie).
 - **La course** (11/12/2026, choix de Florent : « on ne rattrape jamais celle qu'on poursuit » ; mesures dans
   `Docs/Equilibrage/EQUILIBRAGE.md`, « La course ») : **l'élan** (`ReglesElan` en C# pur, `PartieElan` s'installe seul
   en jeu, réglages `Postes/1_MouvementCamera/Resources/ReglagesElan.asset`) donne jusqu'à +15 % de course en 2 s sans
