@@ -3,7 +3,8 @@
 // - profondeur lissée sur cinq points d'écran, sinon l'écume suit les marches du terrain ;
 // - écume de rive graphique, en bandes qui avancent ; motif de Voronoï déformé, d'épaisseur variable ;
 // - rides et motif poussés par le vent (_FroggyVent), reflet du ciel en rasant (Fresnel), éclats du soleil (HDR) ;
-// - la luminosité suit la couleur du soleil.
+// - la luminosité suit la couleur du soleil ;
+// - la météo (Meteo.hlsl) : eau plus grise sous un ciel couvert, ronds de pluie ; à zéro, le rendu d'avant.
 // Il faut les textures de profondeur et de couleur de la caméra (cochées dans PC_RPAsset).
 Shader "Froggy/Eau"
 {
@@ -41,6 +42,7 @@ Shader "Froggy/Eau"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #include "Bruit.hlsl"
+            #include "Meteo.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Peu, _Profond, _Reflet, _Ecume;
@@ -110,10 +112,14 @@ Shader "Froggy/Eau"
                 float lignes = 1 - smoothstep(0, largeur, f.y - f.x);
                 c += lignes * _Motif * (1 - k * 0.7) * soleil.color * 0.3;
 
+                // la pluie : des ronds partout, et une eau qui prend le gris du ciel
+                c = lerp(c, FroggyCielCouvert() * 0.5, _FroggyCouvert.a * 0.2);
+                c += FroggyRondsDePluie(p, fwidth(p), _FroggyMeteo.x) * 0.3;
+
                 // reflet du ciel en rasant
                 float fres = pow(1 - saturate(dot(n, v)), 4) * _Fresnel;
                 float3 ciel = GlossyEnvironmentReflection(reflect(-v, n), 0.15, 1);
-                c = lerp(c, lerp(_Reflet.rgb * lumiere, ciel, 0.5), saturate(fres));
+                c = lerp(c, lerp(lerp(_Reflet.rgb * lumiere, ciel, 0.5), FroggyCielCouvert() * 0.75, _FroggyCouvert.a * 0.8), saturate(fres));
 
                 // éclats du soleil, quantifiés (bord net)
                 float spec = pow(saturate(dot(n, normalize(soleil.direction + v))), 280);

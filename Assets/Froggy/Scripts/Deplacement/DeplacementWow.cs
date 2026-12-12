@@ -294,7 +294,8 @@ namespace Froggy.Deplacement
             float facteurVitesse = AuSol ? modificateurs.VitesseAuSol : modificateurs.Vitesse, facteurSaut = modificateurs.Saut;
 
             Vector3 voulue = Vitesse(entrees.deplacement, corps.rotation.eulerAngles.y, reglages, reglagesWow) * facteurVitesse;
-            float acceleration = AuSol ? reglages.groundAcceleration : reglagesWow.elanFigeEnLair ? 0f : reglages.airAcceleration;
+            // l'adhérence (le verglas) : au sol, on part, on tourne et on s'arrête moins vite ; la vitesse de pointe ne change pas
+            float acceleration = AuSol ? reglages.groundAcceleration * modificateurs.Adherence : reglagesWow.elanFigeEnLair ? 0f : reglages.airAcceleration;
             Vector3 horizontal = Vector3.MoveTowards(new Vector3(v.x, 0f, v.z), voulue, acceleration * dt);
 
             bool saute = tampon > 0f && coyote > 0f;

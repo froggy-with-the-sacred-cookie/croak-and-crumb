@@ -89,6 +89,10 @@ namespace Froggy.Equilibrage
         public bool meteo = true;
         public float meteoPauseMin = 30f, meteoPauseMax = 50f, meteoAnnonce = 5f;
         public float pluieVitesse = 1.2f, pluieDuree = 20f, neigeVitesse = 0.8f, neigeDuree = 20f;
+        /// <summary>L'événement Verglas (12 décembre 2026) : plaques tirées par ReglesVerglas, adhérence dessus, accélération au
+        /// sol de Froggy. L'orage a les règles de la pluie. 0 plaque : le même tirage, sans glisser.</summary>
+        public int verglasPlaques = 10;
+        public float verglasAdherence = 0.06f, verglasRayonMin = 2.5f, verglasRayonMax = 4.2f, accelerationAuSol = 60f;
 
         // le cookie sacré (ReglagesCookieSacre)
         public RegleSacre sacre = RegleSacre.GagneDOffice;

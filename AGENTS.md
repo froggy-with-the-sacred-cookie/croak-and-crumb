@@ -114,6 +114,22 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   `GestionnaireMeteo` dans la scène, une fiche `ReglagesMeteo` par arène (événements et poids) et une
   `DefinitionEvenement` par événement (durée, vitesse, saut, posés par les `Modificateurs`). Le rendu et le son d'un
   événement écoutent `Annonce`, `Debut` et `Fin` du gestionnaire ; il démarre et s'arrête avec la partie.
+  **La météo à l'écran** (12 décembre 2026, proposition, `Docs/Recherches/meteo-visuelle-2026-12-12.md`) : `AmbianceMeteo`
+  s'installe seul en jeu et lit la phase du gestionnaire, hors ligne comme en ligne : ciel couvert dès l'annonce, soleil et
+  brume, vent renforcé (`VentJardin.Renfort`), et les globales de `Shaders/Meteo.hlsl` (pluie, mouillé, neige, couvert) que
+  lisent le décor, l'étang et le ciel ; `VueMeteo` fait tomber pluie, neige et éclaboussures ; durées dans
+  `ReglesAmbiance`. **Un événement nouveau choisit son `rendu` dans sa fiche** (`RenduMeteo`) ; un test échoue si un
+  événement du jardin n'en a pas. Essayer en partie : **Froggy ▸ Météo ▸ Faire pleuvoir / neiger maintenant** ; couper un
+  morceau : **Froggy ▸ Météo ▸ Rendu** (`VersionMeteo`).
+  **Orage et verglas** (12 décembre 2026, demandés par Florent, propositions : Notion V1 ne cite que pluie et neige) : deux
+  fiches de plus dans le jardin, quatre poids égaux. L'orage a les règles de la pluie ; sa foudre (`ReglesOrage`, `VueOrage`)
+  est un décor au loin qui ne touche personne, dosé par « Flashs », jamais deux éclairs en moins de 2,5 s. Le verglas est une
+  neige avec des plaques (`ReglesVerglas`, `PlacesVerglas` : sol plat, sans obstacle, loin de l'eau et des départs), visibles
+  dès l'annonce : dessus, `Modificateurs.Adherence` (6 %) réduit l'accélération au sol, ni la vitesse de pointe ni le saut.
+  En ligne, l'hôte tire graine et plaques (`MeteoReseau`), chacun fait glisser sa Froggy. **Un événement nouveau** : sa fiche,
+  son icône de HUD, son annonce dans `ReglagesSonMeteo`, et `revelePar` du camouflage si c'est une pluie ; un test échoue sinon.
+  **Sons de la météo** : `AmbianceSonore` s'installe seul et suit ce qui tombe (`AmbianceMeteo.Etat`) ; volume Paramètres ▸
+  Ambiance, dosage `Postes/6_InterfaceSon/Resources/ReglagesSonMeteo`, montage des prises `Tools/sons/sons_meteo.py`.
 - Cookie sacré et gobelin (dossier `Regles/`) : `ReglesCookieSacre` (le gobelin arrive dans la dernière minute,
   capture, lâcher, ramassage, en C# pur) et `PartieCookieSacre` dans la scène, qui fait fuir le gobelin (`FuiteGobelin`,
   préfabriqué `Assets/Froggy/Gobelin/Gobelin_Kappa`, menu **Froggy ▸ Gobelin**) depuis le repère « Départ du gobelin »

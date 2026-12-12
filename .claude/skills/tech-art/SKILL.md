@@ -35,6 +35,13 @@ décidé par l'autorité et identique pour tous (skill `multijoueur-equilibrage`
   foncer. Ce qui dit « eau », c'est le contraste sol foncé / flaque au bord net qui reflète le ciel. Juger sur une
   planche à plusieurs moments (soleil après la pluie, pluie, nuit).
 - Une fonction saute les fondus de météo pour les captures.
+- **Dans Froggy** (12 décembre 2026) : la source est `AmbianceMeteo`, les globales sont dans `Shaders/Meteo.hlsl`
+  (`_FroggyMeteo`, `_FroggyCouvert`, `_FroggyNiveauEau`). À zéro, le rendu d'avant. Tout nouveau shader du décor les lit.
+- **Les précipitations se calculent dans le shader** (`Froggy/Precipitation`) : des quads repliés autour de la caméra qui
+  dessine. Pas de simulation, pas de trou quand la caméra court, et une caméra de capture les voit aussi.
+- **Une flaque ne doit pas se prendre pour l'étang**, où l'on nage : petite, sombre, rare. Grandes et bleues, on les
+  confondait (vu sur capture, 12 décembre 2026). Le sol sous l'étang a le même matériau que l'herbe : ni neige ni mouillé
+  sous `_FroggyNiveauEau`.
 
 ## 2. Traces de pas (Lovecraft)
 
@@ -104,3 +111,8 @@ quand il ne se voit pas ; textures externes réduites et compressées (skill `ro
 - **Pièges** : le post-traitement pousse les roses vers le mauve si les ombres sont trop bleutées (ombres à
   (0,97 ; 0,99 ; 1,05)) ; un brouillard qui commence à 30 m grise une vue d'ensemble prise à 40 m (55 à 170 m avec
   le ciel).
+- **Ce que la caméra du jeu ne montre pas ne sert à rien** (Froggy, 12 décembre 2026, orage) : elle regarde vers le bas, environ
+  7° de ciel. L'éclair et sa lueur dans les nuages étaient hors champ ; la même globale (`_FroggyEclair`) ajoutée à l'ambiante du
+  décor et au reflet des flaques a rendu la foudre lisible. Et un trait clair a besoin d'un ciel qui reste sombre autour de lui.
+- **Sonder un sol par des rayons laisse passer ce qui est mince** (même jour, verglas) : une clôture et des bambous étaient sur
+  les plaques. Finir par une boîte (`OverlapBox`) au-dessus du sol.

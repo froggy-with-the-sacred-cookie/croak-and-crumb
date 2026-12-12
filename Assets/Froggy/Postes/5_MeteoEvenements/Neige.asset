@@ -16,3 +16,4 @@ MonoBehaviour:
   duree: 20
   facteurVitesse: 0.8
   facteurSaut: 1
+  rendu: 2

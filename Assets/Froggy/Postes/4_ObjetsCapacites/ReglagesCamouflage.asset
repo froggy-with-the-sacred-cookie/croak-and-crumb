@@ -22,3 +22,4 @@ MonoBehaviour:
   fondu: 0.35
   revelePar:
   - {fileID: 11400000, guid: 04d9627e273a1b448aa74d70dad03284, type: 2}
+  - {fileID: 11400000, guid: e1a0e8b8c35e94d9ea09404154049dd4, type: 2}

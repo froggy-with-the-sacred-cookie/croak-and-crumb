@@ -29,6 +29,7 @@ Shader "Froggy/Ciel"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Bruit.hlsl"
+            #include "Meteo.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Zenith, _Horizon, _SousHorizon, _SoleilCouleur, _NuagesClairs, _NuagesOmbres;
@@ -75,6 +76,21 @@ Shader "Froggy/Ciel"
                     float fondu = smoothstep(0.0, 0.22, h);
                     c = lerp(c, nuage, couvert * fondu);
                     disque *= 1 - couvert * fondu * 0.7;   // le soleil perce un peu les nuages
+                }
+                // temps couvert (Meteo.hlsl) : un plafond gris qui roule au vent, de la couleur de la brume à l'horizon
+                if (_FroggyCouvert.a > 0)
+                {
+                    float2 uvG = d.xz / (abs(h) + 0.25) * 1.1 + FroggyDirectionVent() * FroggyHorloge() * 0.05;
+                    float masse = Fbm(uvG) * 0.7 + Fbm(uvG * 2.6 + 7.3) * 0.3;
+                    float3 plafond = _FroggyCouvert.rgb * lerp(1, 0.55 + 0.75 * masse, smoothstep(0.02, 0.3, h));
+                    c = lerp(c, plafond, _FroggyCouvert.a);
+                    // un éclair (VueOrage) : les nuages s'allument autour de lui, le reste du ciel à peine
+                    if (_FroggyEclair.w > 0)
+                    {
+                        float pres = saturate(dot(d, _FroggyEclair.xyz));
+                        c += float3(0.62, 0.72, 1.0) * _FroggyEclair.w * (0.10 + 0.22 * pow(pres, 12) + 0.5 * pow(pres, 120)) * (0.45 + 0.9 * masse);
+                    }
+                    disque *= 1 - _FroggyCouvert.a;
                 }
                 c += _SoleilCouleur.rgb * disque * 12;    // au-delà de 1 : le bloom le fait rayonner
                 return half4(c, 1);

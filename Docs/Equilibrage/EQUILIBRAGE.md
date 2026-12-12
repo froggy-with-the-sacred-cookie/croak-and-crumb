@@ -230,3 +230,10 @@ première idée, est mesurée pour comparer. Le simulateur joue désormais la co
 2. **Comparer la simulation à des parties de bots dans Unity**, une fois leur carte des chemins réparée.
 3. **Les objets** : les rendre utiles (boîtes sur les chemins, bots qui vont les chercher), puis remesurer.
 4. Des séries à 2 et à 3 joueurs pour chaque proposition, puisque l'arène sert aux trois.
+
+## Le verglas (12 décembre 2026, série « verglas »)
+
+Florent : « des zones de verglas où l'on peut glisser ». La météo du simulateur suit maintenant le jardin : pluie, neige, orage
+(les règles de la pluie) et verglas (la neige et ses plaques), à poids égaux. Sans plaque, avec 10 ou 16 plaques, avec une
+adhérence de 3, 6 ou 12 %, rien ne bouge au-delà du bruit : le verglas ne dérègle pas la partie. Il n'avantage personne non plus ;
+ce qu'il apporte (déraper, pousser une rivale dessus) se juge entre humains. Rapport : `rapports/verglas-2026-12-12.md`.

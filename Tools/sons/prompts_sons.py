@@ -134,4 +134,33 @@ SONS = {
                  "flourish that lands on a sparkly bubble pop, joyful and triumphant, short, close, dry, no voice",
         "duree": 1.5, "prises": 3, "evenement": "ReglagesMusique.niveauGagne",
     },
+    # --- Météo (Florent, 12/12/2026) : des ambiances, pas des IdSon. Deux annonces qui ne se confondent pas (grave et
+    # humide contre aigu et glacé), une nappe en boucle par événement, et les gouttes proches des premières secondes --
+    "meteo_pluie_annonce": {
+        "texte": "A tropical shower is about to start in a cartoon garden: a soft round distant rumble of thunder, warm "
+                 "and friendly, not scary, then a few fat raindrops plopping on big leaves, no voice, no music",
+        "duree": 3.0, "prises": 3, "evenement": "Météo : annonce de la pluie",
+    },
+    "meteo_pluie_gouttes": {
+        "texte": "Fat tropical raindrops landing one by one on big lily pads and in a small pond, close: round rubbery "
+                 "plops, bloops and leafy taps, irregular and playful, steady density without a start or an end, no "
+                 "thunder, no voice, no music",
+        "duree": 12.0, "prises": 2, "evenement": "Météo : gouttes proches", "boucle": True,
+    },
+    "meteo_pluie": {
+        "texte": "Heavy warm tropical rain pouring steadily on a lush garden with a pond, big leaves and grass: a dense, "
+                 "soft and round rain bed, lively and not harsh, constant level without a start or an end, no thunder, "
+                 "no birds, no voice, no music",
+        "duree": 20.0, "prises": 2, "evenement": "Météo : nappe de pluie", "boucle": True,
+    },
+    "meteo_neige_annonce": {
+        "texte": "Snow is about to fall in a cartoon garden: a light airy gust of cold wind with delicate icy glass "
+                 "sparkles twinkling downward, soft and magical, no voice, no melody",
+        "duree": 2.5, "prises": 3, "evenement": "Météo : annonce de la neige",
+    },
+    "meteo_neige": {
+        "texte": "Quiet snowfall ambience in a winter garden: a soft muffled cold breeze, hushed and cozy, with rare tiny "
+                 "icy twinkles, constant level without a start or an end, no howling, no birds, no voice, no music",
+        "duree": 20.0, "prises": 2, "evenement": "Météo : nappe de neige", "boucle": True,
+    },
 }

@@ -99,6 +99,7 @@ namespace Froggy.Equilibrage
             public int poursuiteCible;
             public float poursuiteDebut;
             public bool poursuiteValide;
+            public Vector3 elanGlace;   // la vitesse gardée sur le verglas
             public Vector3 Avant => new Vector3(Mathf.Sin(cap * Mathf.Deg2Rad), 0f, Mathf.Cos(cap * Mathf.Deg2Rad));
         }
 
@@ -145,7 +146,9 @@ namespace Froggy.Equilibrage
         private float gobelinTemps, gobelinArrive = -1f;
 
         private float temps, facteurMeteo = 1f;
-        private bool pluie;
+        private bool pluie, verglas;
+        private int graineVerglas;
+        private readonly List<Vector4> plaques = new List<Vector4>();
         private readonly int[] objetDe;   // objet → rang dans la variante (Gel, Croassement, Camouflage)
         public readonly CompteRendu bilan = new CompteRendu();
         private readonly List<int> tetes = new List<int>();   // le meneur à chaque seconde de jeu
@@ -196,8 +199,10 @@ namespace Froggy.Equilibrage
             objets.CoupDePouce = v.coupDePouce;
             objets.Retard = RetardEnCookies;
 
-            meteo = new ReglesMeteo(new List<float> { 1f, 1f }, new List<float> { v.pluieDuree, v.neigeDuree },
+            // comme ReglagesMeteo_Jardin : pluie, neige, orage (les règles de la pluie), verglas (la neige et ses plaques)
+            meteo = new ReglesMeteo(new List<float> { 1f, 1f, 1f, 1f }, new List<float> { v.pluieDuree, v.neigeDuree, v.pluieDuree, v.neigeDuree },
                 v.meteoAnnonce, v.meteoPauseMin, v.meteoPauseMax, alea.Next());
+            graineVerglas = graine;
             sacre = new ReglesCookieSacre(v.sacreMoment, v.sacreRayonCapture, v.sacreRayonRamassage, v.sacreDelaiReprise);
             elan = new ReglesElan(v.elanBonus, v.elanMontee, v.elanSeuil, v.elanChute);
 
@@ -255,9 +260,14 @@ namespace Froggy.Equilibrage
                 changementsMeteo.Clear();
                 meteo.Pas(dt, changementsMeteo);
                 bool actif = meteo.Phase == PhaseMeteo.Actif;
-                facteurMeteo = !actif ? 1f : meteo.Courant == 0 ? v.pluieVitesse : v.neigeVitesse;
+                facteurMeteo = !actif ? 1f : meteo.Courant % 2 == 0 ? v.pluieVitesse : v.neigeVitesse;
                 bool pluieAvant = pluie;
-                pluie = actif && meteo.Courant == 0;
+                pluie = actif && meteo.Courant % 2 == 0;
+                bool verglasAvant = verglas;
+                verglas = actif && meteo.Courant == 3 && v.verglasPlaques > 0;
+                if (verglas && !verglasAvant)
+                    ReglesVerglas.Placer(graineVerglas++, v.verglasPlaques, v.verglasRayonMin, v.verglasRayonMax,
+                        new Rect(carte.minX, carte.minZ, carte.nx * carte.pas, carte.nz * carte.pas), SolVerglas, plaques);
                 if (pluie && !pluieAvant) foreach (var a in agents) camouflage.Reveler(a.j);   // la pluie dessine les camouflés
             }
 
@@ -453,6 +463,13 @@ namespace Froggy.Equilibrage
                     face = Mathf.Abs(ecart) < 25f;
                     float pas = Vitesse(a) * entree * dt;
                     Vector3 suivant = a.pos + a.Avant * Mathf.Min(pas, vers.magnitude + 0.05f);
+                    if (SurGlace(a))
+                    {
+                        // sur le verglas : la vitesse rejoint lentement celle qu'on demande
+                        a.elanGlace = Vector3.MoveTowards(a.elanGlace, a.Avant * (Vitesse(a) * entree), v.accelerationAuSol * v.verglasAdherence * dt);
+                        suivant = a.pos + a.elanGlace * dt;
+                    }
+                    else a.elanGlace = a.Avant * (Vitesse(a) * entree);
                     if (carte.Libre(suivant)) a.pos = suivant;
                     else
                     {
@@ -484,7 +501,24 @@ namespace Froggy.Equilibrage
             if (a.recul.sqrMagnitude < 0.01f) { a.recul = Vector3.zero; return; }
             Vector3 suivant = a.pos + a.recul * dt;
             if (carte.Libre(suivant)) a.pos = suivant; else a.recul = Vector3.zero;
-            a.recul *= Mathf.Exp(-8f * dt);   // HYPOTHÈSE : le frottement du sol, ~v/8 mètres de glissade
+            a.recul *= Mathf.Exp(-8f * (SurGlace(a) ? v.verglasAdherence : 1f) * dt);   // HYPOTHÈSE : le frottement du sol, ~v/8 mètres de glissade
+        }
+
+        private bool SurGlace(Agent a) => verglas && ReglesVerglas.Dessus(a.pos, plaques);
+
+        // comme PlacesVerglas, sur la grille : du sol tout autour, loin des départs
+        private float SolVerglas(float x, float z, float r)
+        {
+            var c = new Vector3(x, 0f, z);
+            foreach (var d in carte.joueurs.Values) if (ReglesBot.Distance(c, d) < r + 3f) return float.NaN;
+            if (carte.En(c) != CarteSimulee.Case.Sol) return float.NaN;
+            for (int i = 0; i < 24; i++)
+            {
+                float angle = i * Mathf.PI / 6f, rayon = i < 12 ? r : r + 1.5f;
+                var k = carte.En(c + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * rayon);
+                if (i < 12 ? k != CarteSimulee.Case.Sol : k == CarteSimulee.Case.Eau) return float.NaN;
+            }
+            return 0f;
         }
 
         /// <summary>Le prochain point vers « but » : le chemin de la grille, refait deux fois par seconde ou si le but bouge.</summary>

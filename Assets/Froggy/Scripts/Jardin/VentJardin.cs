@@ -25,6 +25,9 @@ namespace Froggy.Jardin
         public static Vector2 Direction { get; private set; } = Vector2.right;
         public static float Force { get; private set; }
 
+        /// <summary>La force que la météo ajoute (AmbianceMeteo : la pluie souffle), 0 au calme.</summary>
+        public static float Renfort { get; set; }
+
         private void OnEnable() => Poser(0f);
 
         private void Update() => Poser(Application.isPlaying ? Time.deltaTime : 0f);
@@ -35,7 +38,7 @@ namespace Froggy.Jardin
             // rafales et petites sautes de direction, lentes et bornées (bruit de Perlin, pas d'à-coups)
             float f = force * (1f + rafales * (Mathf.PerlinNoise(t * 0.15f, 0.3f) * 2f - 1f));
             float a = (direction + (Mathf.PerlinNoise(0.7f, t * 0.05f) * 2f - 1f) * 15f) * Mathf.Deg2Rad;
-            Force = Mathf.Clamp01(f);
+            Force = Mathf.Clamp01(f + Renfort);
             Direction = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
             horloge += dt * (0.4f + Force);
             Shader.SetGlobalVector(IdVent, new Vector4(Direction.x, Direction.y, Force, horloge));
