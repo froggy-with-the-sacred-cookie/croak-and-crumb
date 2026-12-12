@@ -12,7 +12,7 @@ namespace Froggy.Outils.Tests
 {
     /// <summary>
     /// Torgnole (P4-10). Les règles seules (ReglesTorgnole) : cône et portée, la cible la plus proche, 5 s de recharge, coup
-    /// raté compris. Puis dans une scène (PartieTorgnoles) : le joueur proche lâche un cookie et recule, on ne refrappe pas
+    /// raté compris, 2 s seulement après un raté de près (11 décembre 2026). Puis dans une scène (PartieTorgnoles) : le joueur proche lâche un cookie et recule, on ne refrappe pas
     /// avant 5 s, un joueur intouchable ne lâche rien, et rien ne se passe partie arrêtée.
     /// </summary>
     public class TorgnoleTests
@@ -85,6 +85,130 @@ namespace Froggy.Outils.Tests
             regles.Pas(Dt);
             regles.Pas(Dt);
             Assert.That(regles.Prete(2), Is.True, "5 s après : prête");
+        }
+
+        // le raté de près (Florent, 11 décembre 2026) : 2 s au lieu de 5 si une rivale était à moins de 3 m
+        private static ReglesTorgnole ReglesRateDePres() => new ReglesTorgnole(5f, 1.6f, 60f, 1.2f, 2f, 3f);
+
+        [Test]
+        public void UnCoupRateDePresRechargeEnDeuxSecondes()
+        {
+            var regles = ReglesRateDePres();
+            var rivale = Autres((2, new Vector3(0f, 0f, 2.5f)));   // devant, hors de portée (1,6 m) mais à 2,5 m
+            Assert.That(regles.Frapper(1, Vector3.zero, Vector3.forward, rivale, out int cible), Is.True);
+            Assert.That(cible, Is.EqualTo(ReglesTorgnole.Personne), "raté");
+            Assert.That(regles.Reste(1), Is.EqualTo(2f), "raté de près : 2 s");
+            Assert.That(regles.DureeRechargeDe(1), Is.EqualTo(2f), "la jauge du HUD suit");
+            for (int i = 0; i < 99; i++) regles.Pas(Dt);   // 1,98 s
+            Assert.That(regles.Prete(1), Is.False, "pas avant 2 s");
+            regles.Pas(Dt);
+            regles.Pas(Dt);
+            Assert.That(regles.Prete(1), Is.True, "2 s après : de nouveau");
+        }
+
+        [Test]
+        public void UnCoupRateDansLeDosDUneRivaleCompteAussi()
+        {
+            var regles = ReglesRateDePres();
+            Assert.That(regles.Frapper(1, Vector3.zero, Vector3.forward, Autres((2, new Vector3(0f, 0f, -1f))), out int cible), Is.True);
+            Assert.That(cible, Is.EqualTo(ReglesTorgnole.Personne), "derrière : raté");
+            Assert.That(regles.Reste(1), Is.EqualTo(2f), "elle était tout près : 2 s");
+        }
+
+        [Test]
+        public void UnCoupRateLoinDeToutGardeSesCinqSecondes()
+        {
+            var regles = ReglesRateDePres();
+            regles.Frapper(1, Vector3.zero, Vector3.forward, Autres((2, new Vector3(0f, 0f, 3.5f))), out _);
+            Assert.That(regles.Reste(1), Is.EqualTo(5f), "rivale à 3,5 m : pas de près");
+            regles.Frapper(2, Vector3.zero, Vector3.forward, Autres((3, new Vector3(1f, 2f, 1f))), out _);
+            Assert.That(regles.Reste(2), Is.EqualTo(5f), "un étage au-dessus : pas de près");
+            regles.Frapper(3, Vector3.zero, Vector3.forward, Autres(), out _);
+            Assert.That(regles.Reste(3), Is.EqualTo(5f), "personne : 5 s");
+            Assert.That(regles.DureeRechargeDe(3), Is.EqualTo(5f));
+        }
+
+        [Test]
+        public void UnCoupQuiToucheGardeSesCinqSecondes()
+        {
+            var regles = ReglesRateDePres();
+            regles.Frapper(1, Vector3.zero, Vector3.forward, Autres((2, new Vector3(0f, 0f, 1f))), out int cible);
+            Assert.That(cible, Is.EqualTo(2));
+            Assert.That(regles.Reste(1), Is.EqualTo(5f), "touché : la recharge entière");
+            Assert.That(regles.DureeRechargeDe(1), Is.EqualTo(5f));
+        }
+
+        [Test]
+        public void SansDistanceDePresCestCommeAvant()
+        {
+            var regles = new ReglesTorgnole(5f, 1.6f, 60f, 1.2f, 2f, 0f);
+            regles.Frapper(1, Vector3.zero, Vector3.forward, Autres((2, new Vector3(0f, 0f, -1f))), out _);
+            Assert.That(regles.Reste(1), Is.EqualTo(5f), "distance 0 : 5 s même raté de près");
+            Assert.That(new ReglesTorgnole(5f, 1.6f, 60f, 1.2f, 9f, 3f).DureeRechargeRateDePres, Is.EqualTo(5f),
+                "la recharge courte ne dépasse jamais la recharge entière");
+        }
+
+        [Test]
+        public void LesReglagesDonnentDeuxSecondesAMoinsDeTroisMetres()
+        {
+            var reglages = ScriptableObject.CreateInstance<ReglagesTorgnole>();
+            aDetruire.Add(reglages);
+            Assert.That(reglages.rechargeRateDePres, Is.EqualTo(2f));
+            Assert.That(reglages.distanceRateDePres, Is.EqualTo(3f));
+            var depot = UnityEditor.AssetDatabase.LoadAssetAtPath<ReglagesTorgnole>(
+                "Assets/Froggy/Postes/4_ObjetsCapacites/ReglagesTorgnole.asset");
+            Assert.That(depot, Is.Not.Null);
+            Assert.That(depot.rechargeRateDePres, Is.EqualTo(2f), "les réglages du jeu");
+            Assert.That(depot.distanceRateDePres, Is.EqualTo(3f));
+        }
+
+        [Test]
+        public void DansUneSceneUnAllieDePresNeComptePas()
+        {
+            ReglesEquipes.Actuelles = ReglesEquipes.Former(ModeDeJeu.DeuxContreDeux);
+            var reglagesCookies = ScriptableObject.CreateInstance<ReglagesCookies>();
+            var reglages = ScriptableObject.CreateInstance<ReglagesTorgnole>();
+            aDetruire.Add(reglagesCookies);
+            aDetruire.Add(reglages);
+            scene = EditorSceneManager.NewPreviewScene();
+            var frappeur = Porteur("Froggy 1", new Vector3(0f, 0.5f, 0f), 1);   // tournée vers +z
+            var allie = Porteur("Allié 2", new Vector3(0f, 0.5f, -1f), 2);       // derrière, tout près
+            var adversaire = Porteur("Adversaire 3", new Vector3(20f, 0.5f, 0f), 3);
+            var cookies = Objet("Cookies", Vector3.zero).AddComponent<PartieCookies>();
+            cookies.Regler(reglagesCookies);
+            cookies.DemarrerNumerotes(new RepereArene[0], new[] { frappeur, allie, adversaire });
+            var torgnoles = Objet("Torgnoles", Vector3.zero).AddComponent<PartieTorgnoles>();
+            torgnoles.Regler(reglages, cookies);
+
+            Assert.That(torgnoles.Frapper(frappeur), Is.Null, "raté");
+            Assert.That(torgnoles.Regles.Reste(1), Is.EqualTo(5f), "seule l'alliée était près : 5 s");
+
+            for (int i = 0; i < 251; i++) torgnoles.Pas(Dt);
+            adversaire.transform.position = new Vector3(2f, 0.5f, 0f);   // la rivale à 2 m, sur le côté
+            Assert.That(torgnoles.Frapper(frappeur), Is.Null, "raté");
+            Assert.That(torgnoles.Regles.Reste(1), Is.EqualTo(2f), "la rivale était près : 2 s");
+        }
+
+        [Test]
+        public void EnReseauLeCoupRecuRateDePresRechargeEnDeuxSecondes()
+        {
+            var reglagesCookies = ScriptableObject.CreateInstance<ReglagesCookies>();
+            var reglages = ScriptableObject.CreateInstance<ReglagesTorgnole>();
+            aDetruire.Add(reglagesCookies);
+            aDetruire.Add(reglages);
+            scene = EditorSceneManager.NewPreviewScene();
+            var frappeur = Porteur("Froggy 1", new Vector3(0f, 0.5f, 0f), 1);
+            var rivale = Porteur("Rivale 2", new Vector3(0f, 0.5f, -1f), 2);
+            var cookies = Objet("Cookies", Vector3.zero).AddComponent<PartieCookies>();
+            cookies.Regler(reglagesCookies);
+            cookies.DemarrerNumerotes(new RepereArene[0], new[] { frappeur, rivale });
+            var torgnoles = Objet("Torgnoles", Vector3.zero).AddComponent<PartieTorgnoles>();
+            torgnoles.Regler(reglages, cookies);
+
+            torgnoles.RechargerApresCoupRecu(frappeur, false);
+            Assert.That(torgnoles.Regles.Reste(1), Is.EqualTo(2f), "#128 : raté de près, chez un joueur qui n'est pas l'hôte");
+            torgnoles.RechargerApresCoupRecu(rivale, true);
+            Assert.That(torgnoles.Regles.Reste(2), Is.EqualTo(5f), "touché : 5 s");
         }
 
         [Test]

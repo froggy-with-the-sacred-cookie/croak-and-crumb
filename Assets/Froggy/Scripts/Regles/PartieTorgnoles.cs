@@ -75,7 +75,8 @@ namespace Froggy.Regles
             if (Regles != null) return;
             if (reglages == null) reglages = ScriptableObject.CreateInstance<ReglagesTorgnole>();
             if (partie == null) partie = FindAnyObjectByType<PartieCookies>();
-            Regles = new ReglesTorgnole(reglages.recharge, reglages.portee, reglages.demiAngle, reglages.hauteur);
+            Regles = new ReglesTorgnole(reglages.recharge, reglages.portee, reglages.demiAngle, reglages.hauteur,
+                reglages.rechargeRateDePres, reglages.distanceRateDePres);
         }
 
         private void Update()
@@ -138,10 +139,7 @@ namespace Froggy.Regles
             var entrave = frappeur.GetComponent<Modificateurs>();
             if (entrave != null && entrave.Entrave) { dernier = "Impossible de frapper : gelé."; return null; }
 
-            autres.Clear();
-            foreach (var p in partie.Porteurs)
-                if (p != null && p != frappeur && p.isActiveAndEnabled && !PorteurCookies.Allies(frappeur, p))   // 2v2 : pas entre alliés
-                    autres.Add((p.Joueur, p.transform.position));
+            Recenser(frappeur);
             Transform t = frappeur.transform;
             if (!Regles.Frapper(frappeur.Joueur, t.position, t.forward, autres, out int numero))
             {
@@ -171,6 +169,34 @@ namespace Froggy.Regles
             else reculs.Add((cible, direction, attente));
             dernier = lache ? $"Joueur {cible.Joueur} touché : il lâche un cookie." : $"Joueur {cible.Joueur} touché (il n'a pas de cookie).";
             return cible;
+        }
+
+        // les rivales que le coup peut toucher, et qui comptent pour un raté « de près »
+        private void Recenser(PorteurCookies frappeur)
+        {
+            autres.Clear();
+            foreach (var p in partie.Porteurs)
+                if (p != null && p != frappeur && p.isActiveAndEnabled && !PorteurCookies.Allies(frappeur, p))   // 2v2 : pas entre alliés
+                    autres.Add((p.Joueur, p.transform.position));
+        }
+
+        /// <summary>
+        /// En réseau, chez un joueur qui n'est pas l'hôte (#128) : le coup de « frappeur » vient d'arriver de l'hôte, sa
+        /// recharge commence ici pour le HUD. Raté (« touche » faux) avec une rivale de près : la recharge courte. Estimée
+        /// sur les positions vues ici, un peu en retard sur celles de l'hôte : seule la jauge peut se tromper, l'hôte
+        /// décide toujours.
+        /// </summary>
+        public void RechargerApresCoupRecu(PorteurCookies frappeur, bool touche)
+        {
+            Preparer();
+            if (frappeur == null) return;
+            float duree = Regles.DureeRecharge;
+            if (!touche && partie != null)
+            {
+                Recenser(frappeur);
+                duree = Regles.RechargeApres(frappeur.Joueur, frappeur.transform.position, autres, ReglesTorgnole.Personne);
+            }
+            Regles.Recharger(frappeur.Joueur, duree);
         }
 
         // le recul dit « touché » (skill impact-feedback) ; un mannequin sans Rigidbody ne bouge pas

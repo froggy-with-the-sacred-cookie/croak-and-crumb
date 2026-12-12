@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Froggy.Deplacement;
+using Froggy.Personnages;
 using Froggy.Socle;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -17,12 +18,39 @@ namespace Froggy.Regles
     ///   touchent sont assommées toutes les deux (ni course, ni saut, ni torgnole, ni objet : Modificateurs). Une Froggy
     ///   intouchable (tombée, tout juste réapparue) ne subit rien.
     /// - Un bot dashe par Dasher(froggy), comme il frappe par PartieTorgnoles.Frapper.
-    /// - Pas encore en réseau : chez chacun, sa propre Froggy dashe (sa position part avec elle) ; la bousculade et
-    ///   l'assommement se décideront chez l'hôte avec la #128, comme la torgnole.
+    /// - En ligne (DashReseau, 11 décembre 2026) : chacun lance le dash de sa propre Froggy (sa position part avec
+    ///   elle) et l'annonce (Parti) ; <b>seul l'hôte décide du choc</b>. Il apprend le dash des autres par DashExterne,
+    ///   cherche les chocs avec les positions qu'il voit, et envoie chaque choc décidé (Choc) ; chacun l'applique chez lui
+    ///   (Appliquer) : le recul ne bouge que la Froggy de cette machine. Chez un autre joueur, Miroir : rien ne se décide.
     /// </summary>
     public class PartieDash : MonoBehaviour
     {
         private const float Recherche = 0.5f;
+
+        /// <summary>
+        /// Chez l'hôte, le dash d'une Froggy pilotée ailleurs compte un peu plus longtemps que le geste (s) : ses positions
+        /// arrivent en retard sur l'annonce (lissage du NetworkTransform). PROVISOIRE, à juger à deux fenêtres.
+        /// </summary>
+        public const float MargeDashExterne = 0.15f;
+
+        // le dash d'une Froggy pilotée par une autre machine, tel que l'hôte le connaît
+        private struct DashAilleurs
+        {
+            public Vector3 Direction;
+            public float Reste;
+        }
+
+        private readonly Dictionary<DeplacementWow, DashAilleurs> externes = new Dictionary<DeplacementWow, DashAilleurs>();
+        private readonly List<DeplacementWow> finis = new List<DeplacementWow>();
+
+        /// <summary>En ligne, chez un joueur qui n'est pas l'hôte : aucun choc ne se décide ici (DashReseau).</summary>
+        public bool Miroir { get; set; }
+
+        /// <summary>Une Froggy vient de dasher sur cette machine (joueur local ou bot), et dans quelle direction.</summary>
+        public event System.Action<DeplacementWow, Vector3> Parti;
+
+        /// <summary>Un choc vient d'être décidé ici : son genre, la Froggy en dash, celle qu'elle percute, le sens.</summary>
+        public event System.Action<ChocDash, DeplacementWow, DeplacementWow, Vector3> Choc;
 
         /// <summary>Le dash de cette partie (celui qui s'est installé au lancement).</summary>
         public static PartieDash Actuel { get; private set; }
@@ -102,6 +130,7 @@ namespace Froggy.Regles
         {
             if (e.Type != TypeEvenement.PartieCommencee) return;
             Regles?.Vider();
+            externes.Clear();
             foreach (var f in new List<DeplacementWow>(etoiles.Keys)) Relever(f);
         }
 
@@ -185,7 +214,68 @@ namespace Froggy.Regles
                 return false;
             }
             froggy.SendMessage("Jouer", "Dash", SendMessageOptions.DontRequireReceiver);   // le geste du modèle, s'il en a un
+            Vue(froggy)?.Partir(froggy.DirectionDash, reglages.duree, reglages.distance / Mathf.Max(0.01f, reglages.duree));
+            Parti?.Invoke(froggy, froggy.DirectionDash);
             return true;
+        }
+
+        /// <summary>
+        /// Chez l'hôte : « froggy », pilotée par une autre machine, vient de dasher vers « direction » (son propriétaire
+        /// l'annonce). Elle compte comme en dash le temps du geste plus MargeDashExterne, pour les chocs. Joue son geste.
+        /// </summary>
+        public void DashExterne(DeplacementWow froggy, Vector3 direction)
+        {
+            Preparer();
+            if (froggy == null) return;
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 1e-4f) direction = froggy.transform.forward;
+            direction.y = 0f;
+            externes[froggy] = new DashAilleurs
+            {
+                Direction = direction.sqrMagnitude > 1e-6f ? direction.normalized : Vector3.forward,
+                Reste = reglages.duree + MargeDashExterne,
+            };
+            MontrerDepart(froggy, direction);
+        }
+
+        /// <summary>
+        /// Le dash d'une Froggy qui a dashé sur une autre machine, vers « direction » : elle ne fait que le montrer (son
+        /// geste, et ses effets : VueDash).
+        /// </summary>
+        public void MontrerDepart(DeplacementWow froggy, Vector3 direction)
+        {
+            Preparer();
+            if (froggy == null) return;
+            froggy.SendMessage("Jouer", "Dash", SendMessageOptions.DontRequireReceiver);
+            Vue(froggy)?.Partir(direction, reglages.duree, reglages.distance / Mathf.Max(0.01f, reglages.duree));
+        }
+
+        // ce qui se voit du dash (11 décembre 2026), posé sur la Froggy au premier dash
+        private static VueDash Vue(DeplacementWow froggy)
+        {
+            if (froggy == null) return null;
+            var vue = froggy.GetComponent<VueDash>();
+            return vue != null ? vue : froggy.gameObject.AddComponent<VueDash>();
+        }
+
+        // le retour d'un coup (gel, éclair, étoile, secousse), le même que celui de la torgnole
+        private static RetourCoup Retour(DeplacementWow froggy)
+        {
+            if (froggy == null) return null;
+            var r = froggy.GetComponent<RetourCoup>();
+            return r != null ? r : froggy.gameObject.AddComponent<RetourCoup>();
+        }
+
+        /// <summary>Vrai si cette Froggy dashe, ici ou (chez l'hôte) sur la machine qui la pilote.</summary>
+        public bool EnDash(DeplacementWow froggy) => froggy != null && (froggy.EnDash || externes.ContainsKey(froggy));
+
+        private Vector3 DirectionDe(DeplacementWow froggy) =>
+            froggy.EnDash || !externes.TryGetValue(froggy, out var d) ? froggy.DirectionDash : d.Direction;
+
+        private void Arreter(DeplacementWow froggy)
+        {
+            froggy.ArreterDash();
+            externes.Remove(froggy);
         }
 
         /// <summary>
@@ -211,41 +301,91 @@ namespace Froggy.Regles
                 if (f == null || !Regles.Assomme(Cle(f))) aRelever.Add(f);
             foreach (var f in aRelever) Relever(f);
 
+            // les dashs venus d'ailleurs s'écoulent
+            finis.Clear();
+            finis.AddRange(externes.Keys);
+            foreach (var f in finis)
+            {
+                var d = externes[f];
+                d.Reste -= dt;
+                if (f == null || d.Reste <= 0f) externes.Remove(f);
+                else externes[f] = d;
+            }
+
+            if (Miroir) return;   // en ligne, seul l'hôte décide des chocs
+
             for (int i = 0; i < froggys.Count; i++)
             {
                 var a = froggys[i];
-                if (a == null || !a.EnDash) continue;
+                if (a == null || !EnDash(a)) continue;
+                Vector3 direction = DirectionDe(a);
                 for (int j = 0; j < froggys.Count; j++)
                 {
                     var b = froggys[j];
-                    if (j == i || b == null || !b.isActiveAndEnabled) continue;
+                    // une Froggy pilotée par une autre machine a son contrôleur éteint : elle reste percutable
+                    if (j == i || b == null || !b.gameObject.activeInHierarchy) continue;
                     if (PorteurCookies.Allies(a, b)) continue;   // 2v2 : on traverse un allié, une autre Froggy reste percutable
                     Vector3 entre = b.transform.position - a.transform.position;
                     entre.y = 0f;
                     if (entre.magnitude > reglages.rayonChoc) continue;
                     // devant elle : on ne percute pas ce qu'on laisse derrière soi
-                    if (entre.sqrMagnitude > 1e-4f && Vector3.Dot(entre.normalized, a.DirectionDash) < 0.2f) continue;
+                    if (entre.sqrMagnitude > 1e-4f && Vector3.Dot(entre.normalized, direction) < 0.2f) continue;
 
                     var porteur = b.GetComponent<PorteurCookies>();
-                    ChocDash choc = ReglesDash.Choc(b.EnDash, porteur != null && porteur.Intouchable);
+                    ChocDash choc = ReglesDash.Choc(EnDash(b), porteur != null && porteur.Intouchable);
                     if (choc == ChocDash.Rien) continue;
-                    if (choc == ChocDash.DoubleAssomme)
-                    {
-                        a.ArreterDash();
-                        b.ArreterDash();
-                        Assommer(a);
-                        Assommer(b);
-                        Assommements++;
-                    }
-                    else
-                    {
-                        Vector3 sens = a.DirectionDash;
-                        a.ArreterDash();
-                        Bousculer(b, sens);
-                        Bousculades++;
-                    }
+                    Appliquer(choc, a, b, direction);
+                    Choc?.Invoke(choc, a, b, direction);
                     break;   // un choc par dash
                 }
+            }
+        }
+
+        /// <summary>
+        /// Applique un choc décidé (ici, ou chez l'hôte qui l'envoie) : le dash de « a » s'arrête ; bousculée, « b » recule
+        /// dans le sens « sens » (seulement si c'est cette machine qui la fait bouger) ; assommées, les deux.
+        /// </summary>
+        public void Appliquer(ChocDash choc, DeplacementWow a, DeplacementWow b, Vector3 sens)
+        {
+            Preparer();
+            if (a == null || b == null || choc == ChocDash.Rien) return;
+            if (choc == ChocDash.DoubleAssomme)
+            {
+                Arreter(a);
+                Arreter(b);
+                Assommer(a);
+                Assommer(b);
+                Assommements++;
+            }
+            else
+            {
+                Arreter(a);
+                Bousculer(b, sens);
+                Bousculades++;
+            }
+            if (VersionDash.Impact) Impact(choc, a, b, sens);
+        }
+
+        /// <summary>
+        /// Ce qui se voit et se sent du choc (11 décembre 2026) : le retour de la torgnole, au poids de la bousculade
+        /// (la cible encaisse, celle qui percute le sent un peu) ou de l'assommement (les deux encaissent, et les étoiles
+        /// tournent au-dessus de leur tête tant qu'elles sont assommées). Les effets du dash s'arrêtent sur le choc.
+        /// </summary>
+        private void Impact(ChocDash choc, DeplacementWow a, DeplacementWow b, Vector3 sens)
+        {
+            Vue(a)?.Choc();
+            if (choc == ChocDash.DoubleAssomme)
+            {
+                Vue(b)?.Choc();
+                var poids = ReglesImpact.Assommement(reglages.dureeAssomme);
+                Vector3 versA = a.transform.position - b.transform.position;
+                Retour(a)?.Encaisser(0f, versA, null, poids);
+                Retour(b)?.Encaisser(0f, -versA, null, poids);
+            }
+            else
+            {
+                Retour(b)?.Encaisser(0f, sens, null, ReglesImpact.Bousculade);
+                Retour(a)?.Donner(0f, sens, ReglesImpact.Bousculade);
             }
         }
 
@@ -266,7 +406,9 @@ namespace Froggy.Regles
             if (m == null) m = froggy.gameObject.AddComponent<Modificateurs>();
             m.Poser(this, 0f, 0f);   // ni course ni saut
             m.Entraver(this);        // ni torgnole, ni objet, ni dash
-            if (!etoiles.ContainsKey(froggy)) etoiles[froggy] = reglages.visuelProvisoire ? Etoiles(froggy) : null;
+            // les petites sphères d'avant, seulement sans l'impact du dash (ses étoiles qui tournent les remplacent)
+            if (!etoiles.ContainsKey(froggy))
+                etoiles[froggy] = reglages.visuelProvisoire && !VersionDash.Impact ? Etoiles(froggy) : null;
             // pas encore de geste « assommé » : le coup reçu en tient lieu (GestesFroggy, s'il est là)
             froggy.SendMessage("FaireGeste", "Touche", SendMessageOptions.DontRequireReceiver);
         }

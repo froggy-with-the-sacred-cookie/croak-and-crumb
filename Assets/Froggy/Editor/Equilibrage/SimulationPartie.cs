@@ -172,7 +172,8 @@ namespace Froggy.Equilibrage
             cookies = new ReglesCookies(points, v.rayonRamassage, v.delaiCookie, 0, v.delaiRepriseLacheur, v.cookiesEnJeu,
                 alea.Next(1, int.MaxValue), v.ecartJoueurs);
 
-            torgnole = new ReglesTorgnole(v.torgnoleRecharge, v.torgnolePortee, v.torgnoleDemiAngle, 1.2f);
+            torgnole = new ReglesTorgnole(v.torgnoleRecharge, v.torgnolePortee, v.torgnoleDemiAngle, 1.2f,
+                v.torgnoleRechargeRate, v.torgnoleDistanceRate);
             dash = new ReglesDash(v.dashRecharge, v.dureeAssomme);
             croassement = new ReglesSuperCroassement(v.croassementRayon);
 

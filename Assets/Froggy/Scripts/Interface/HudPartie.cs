@@ -400,7 +400,7 @@ namespace Froggy.Interface
             if (e.TorgnoleConnue)
             {
                 e.RechargeTorgnole = torgnoles.Regles.Reste(e.Local);
-                e.DureeRechargeTorgnole = torgnoles.Regles.DureeRecharge;
+                e.DureeRechargeTorgnole = torgnoles.Regles.DureeRechargeDe(e.Local);   // courte après un raté de près
                 e.ToucheTorgnole = Touche(torgnoles.ActionFrapper, out iconeTorgnole);
             }
 

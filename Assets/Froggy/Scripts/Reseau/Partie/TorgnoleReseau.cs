@@ -90,7 +90,8 @@ namespace Froggy.Reseau
             if (e.Type != TypeEvenement.CoupDonne || e.Auteur == null) return;
             e.Auteur.SendMessage("Jouer", "Torgnole", SendMessageOptions.DontRequireReceiver);
             var frappeur = e.Auteur.GetComponent<PorteurCookies>();
-            if (frappeur != null && torgnoles.Regles != null) torgnoles.Regles.Recharger(frappeur.Joueur);
+            // raté (pas de Froggy touchée) de près : la recharge courte, comme chez l'hôte
+            if (frappeur != null) torgnoles.RechargerApresCoupRecu(frappeur, e.Objet != null);
         }
     }
 }

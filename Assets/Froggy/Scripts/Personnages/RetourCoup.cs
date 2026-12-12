@@ -55,6 +55,7 @@ namespace Froggy.Personnages
             public Vector3 Sens;
             public GameObject Frappeur;
             public ReglagesJoueur Reglages;
+            public ReglesImpact.PoidsCoup Poids;
         }
 
         private readonly List<Prevu> prevus = new List<Prevu>();
@@ -71,11 +72,23 @@ namespace Froggy.Personnages
         /// côté de sa main. « reglages » vide : ceux du joueur, lus au moment du contact.
         /// </summary>
         public void Encaisser(float dans, Vector3 sens, GameObject frappeur, ReglagesJoueur reglages = null) =>
-            Prevoir(new Prevu { Reste = dans, Recu = true, Sens = sens, Frappeur = frappeur, Reglages = reglages });
+            Encaisser(dans, sens, frappeur, ReglesImpact.Torgnole, reglages);
+
+        /// <summary>
+        /// Comme Encaisser, avec le poids d'un autre coup (la bousculade ou l'assommement du dash). « frappeur » null :
+        /// l'éclat naît sur le devant du buste, du côté d'où vient le coup (-sens).
+        /// </summary>
+        public void Encaisser(float dans, Vector3 sens, GameObject frappeur, ReglesImpact.PoidsCoup poids,
+            ReglagesJoueur reglages = null) =>
+            Prevoir(new Prevu { Reste = dans, Recu = true, Sens = sens, Frappeur = frappeur, Reglages = reglages, Poids = poids });
 
         /// <summary>Le frappeur sent son coup dans « dans » secondes : gel et petite secousse.</summary>
         public void Donner(float dans, Vector3 sens, ReglagesJoueur reglages = null) =>
-            Prevoir(new Prevu { Reste = dans, Recu = false, Sens = sens, Reglages = reglages });
+            Donner(dans, sens, ReglesImpact.Torgnole, reglages);
+
+        /// <summary>Comme Donner, avec le poids d'un autre coup.</summary>
+        public void Donner(float dans, Vector3 sens, ReglesImpact.PoidsCoup poids, ReglagesJoueur reglages = null) =>
+            Prevoir(new Prevu { Reste = dans, Recu = false, Sens = sens, Reglages = reglages, Poids = poids });
 
         private void Prevoir(Prevu p)
         {
@@ -127,7 +140,8 @@ namespace Froggy.Personnages
             Connaitre();
             var r = p.Reglages ?? ReglagesJoueur.Actuels;
             if (camouflage == null) camouflage = FindAnyObjectByType<EffetCamouflage>();
-            Geler(ReglesImpact.GelTorgnole);
+            var poids = p.Poids;
+            Geler(poids.Gel);
             if (p.Recu)
             {
                 forceEclair = ReglesImpact.Dose(ReglesImpact.FlashMax, r.flashs);
@@ -135,13 +149,13 @@ namespace Froggy.Personnages
                 Montrer(forceEclair * Opacite());
                 Vector3? ou = Eclater(p.Sens, p.Frappeur, r.flashs);
                 Cartoon()?.Encaisser(ou ?? transform.position + Vector3.up * 0.55f * hauteur, p.Sens, Opacite(),
-                    ReglesImpact.GelTorgnole);
-                Ressenti.Coup(gameObject, p.Sens, ReglesImpact.SecousseRecue, ReglesImpact.VibrationRecue,
+                    poids.Gel, poids.Etourdi);
+                Ressenti.Coup(gameObject, p.Sens, poids.SecousseRecue, poids.VibrationRecue,
                     ReglesImpact.DureeSecousse, ReglesImpact.FrequenceSecousse, ReglesImpact.DureeVibration, r);
             }
             else
             {
-                Ressenti.Coup(gameObject, p.Sens, ReglesImpact.SecousseDonnee, ReglesImpact.VibrationDonnee,
+                Ressenti.Coup(gameObject, p.Sens, poids.SecousseDonnee, poids.VibrationDonnee,
                     ReglesImpact.DureeSecousse, ReglesImpact.FrequenceSecousse, ReglesImpact.DureeVibration, r);
             }
         }

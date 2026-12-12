@@ -202,3 +202,15 @@ joueurs**. 855 tests verts ; vu en Play contre 3 bots, captures avant / après d
 - [ ] **En ligne** : chaque machine enregistre ce qu'elle voit déjà. L'hôte ne choisit que le moment et l'envoie à tous,
   pour que tout le monde revoie le même passage.
 - [ ] **Pouvoir le passer** (touche ou bouton) : il ne doit pas retarder « Rejouer ».
+
+## 6. La prochaine map : le volcan
+
+**L'envie** (Florent, 12/12/2026) : que la prochaine map, après le jardin japonais, soit volcanique. La V1 reste sur le
+jardin seul.
+
+Notion a déjà une page [Volcan](https://app.notion.com/p/4077e94430ba81b5a611ef6baeb514ce), au stade de concept : flaques
+de lave, petits jets de lave qui touchent au hasard, îlots de roche à la place des nénuphars, pluie cendrée et
+inondation de lave. Son kit (décor, effets, sons) est une proposition.
+
+- [ ] **Valider avec l'équipe** que le volcan est la prochaine map, puis le noter dans Notion (la page dit encore
+  « à choisir plus tard »).

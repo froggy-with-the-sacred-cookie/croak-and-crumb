@@ -62,6 +62,15 @@ skill `reseau-fishnet` (vérifié dans la version installée), sinon le code du 
 - **Un message désigne un joueur par son numéro du salon**, le même sur toutes les machines, jamais par sa position
   ni par un numéro interne d'effet.
 - **Un événement ne passe que par un chemin réseau** : relayé deux fois, son effet joue deux fois.
+- **La Froggy d'un autre joueur a son contrôleur éteint** (`DeplacementWow`, `NageFroggy`, `PlayerInput` : copie de
+  `FroggyReseau`) et un corps cinématique. Froggy, 11 décembre 2026 : le choc du dash ne gardait que les cibles
+  `isActiveAndEnabled` ; en ligne, on traversait donc toutes les autres Froggy sans rien leur faire, sans aucune erreur.
+  Une règle qui cherche ses cibles teste `gameObject.activeInHierarchy`, et un test la vérifie sur une Froggy
+  « pilotée ailleurs » (contrôleur éteint, corps cinématique : `DashTests.Ailleurs`).
+- **Une action lancée par son propriétaire, un effet décidé par l'hôte** (dash, 11 décembre 2026) : le propriétaire
+  fait le geste chez lui (sa position part par le NetworkTransform) et l'annonce à l'hôte ; l'hôte la compte le temps
+  du geste **plus une marge** (ses positions arrivent après l'annonce, lissées), décide, puis envoie l'effet à tous par
+  les numéros du salon. Chacun l'applique : le recul ne bouge que le corps de sa machine.
 
 ## 3. Équilibrer par la simulation
 

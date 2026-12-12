@@ -61,6 +61,9 @@ namespace Froggy.Equilibrage
 
         // la torgnole (ReglagesTorgnole)
         public float torgnoleRecharge = 5f, torgnolePortee = 1.6f, torgnoleDemiAngle = 60f, reculTorgnole = 4f;
+        /// <summary>Raté de près (11 décembre 2026, ReglesTorgnole) : un coup qui ne touche personne avec une rivale à moins de
+        /// « torgnoleDistanceRate » m ne recharge que « torgnoleRechargeRate » s. Distance 0 : comme avant.</summary>
+        public float torgnoleRechargeRate = 2f, torgnoleDistanceRate = 3f;   // le jeu (ReglagesTorgnole)
         /// <summary>Cookies lâchés par coup.</summary>
         public int lacherParCoup = 1;
         /// <summary>Le cookie lâché tombe vers le frappeur (sa récompense) au lieu de derrière la victime.</summary>

@@ -215,6 +215,29 @@ première idée, est mesurée pour comparer. Le simulateur joue désormais la co
 - À juger en jeu, à plusieurs : le ressenti de l'élan (montée en 2 s, perte au demi-tour), la jauge du dash qui
   s'allonge, et si +15 % se sent. Froggy ▸ Course ▸ Course d'avant pour comparer.
 
+## Le raté de près (11 décembre 2026, série « torgnole »)
+
+Florent : « si on est proche d'un joueur et qu'on loupe la torgnole, la torgnole doit se recharger plus vite ». Un coup
+qui ne touche personne alors qu'une rivale (pas une alliée) était à moins de 3 m à plat ne recharge que 2 s au lieu
+de 5 (`ReglesTorgnole.RechargeApres`, `ReglagesTorgnole.rechargeRateDePres` et `distanceRateDePres`, chiffres
+provisoires). Un coup dans le vide loin de tout garde ses 5 s. Distance à 0 : comme avant. Tableau complet :
+`rapports/torgnole-2026-12-11.md` (1 000 parties par colonne).
+
+| | Avant (5 s toujours) | Raté à 3 m : 3 s | **Raté à 3 m : 2 s (le jeu)** | Raté à 3 m : 1 s | Raté à 5 m : 2 s | Torgnole 3 s toujours |
+|---|---:|---:|---:|---:|---:|---:|
+| Torgnoles par joueur et par minute | 4,51 | 4,64 | 4,70 | 4,84 | 4,70 | 5,44 |
+| Torgnoles qui touchent | 83 % | 83 % | 82 % | 83 % | 82 % | 82 % |
+| Secondes pour rattraper et toucher | 5,1 | 4,9 | 4,7 | 4,5 | 4,7 | 4,2 |
+| Le meneur à 2:00 gagne | 27 % | 24 % | 25 % | 25 % | 25 % | 27 % |
+| Changements de tête | 12,2 | 12,6 | 12,4 | 12,8 | 12,5 | 13,9 |
+| Joueurs à 0 cookie | 6 % | 6 % | 6 % | 6 % | 6 % | 6 % |
+
+- **Rien ne bouge chez les bots** : ils touchent 83 % du temps, donc ratent peu, et la règle ne joue que sur leurs
+  ratés. Une poursuite aboutit un peu plus vite (4,7 s au lieu de 5,1). Pas de boule de neige : meneur à 2:00, joueurs
+  à zéro et places inchangés.
+- **Chez des humains, la règle comptera plus** : ils ratent bien plus souvent qu'un bot (visée, latence). C'est en
+  jeu qu'il faut juger 2 s et 3 m, et si l'on « mouline » au contact d'une rivale qui esquive.
+
 ## Trouvé en passant (deux défauts du jeu, pas de la simulation)
 
 - **Les mares de l'arène n'ont pas de zone de nage** (`ZoneEau`). Froggy marche au fond de l'eau, à pleine vitesse.

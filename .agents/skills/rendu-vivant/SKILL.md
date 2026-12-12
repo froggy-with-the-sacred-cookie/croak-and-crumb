@@ -49,6 +49,13 @@ même point de la cible, par-dessus l'arc de la lame.
   parallèle à la course, il raccourcit vu de dos ; à 0,4 m il ne restait que des tirets. À ≈ 0,9 m (particule étirée,
   texture ronde `DessinsCoup.Point`, qui s'étire dans n'importe quel axe) il se lit de dos comme de profil.
 
+- **Une image rémanente se montre après le départ du corps** (Froggy, 11 décembre 2026, `VueDash`) : posée à
+  l'instant même, sur la Froggy, elle la teintait de la couleur du joueur pendant une image (vu sur capture, de côté
+  comme depuis la caméra du jeu). Elle se montre après 0,05 s (≈ 1 m à la vitesse du dash). Sa propre Froggy se voit de
+  dos : ses images sont entre la caméra et elle, donc plus légères. La pose se fige par `BakeMesh(maillage, false)`,
+  posée à la place et à l'orientation de l'objet du maillage, **à l'échelle 1** (l'objet des FBX porte une échelle
+  de 100) : vérifié à la bonne taille sur capture.
+
 ## Avant de dire « c'est fait »
 
 1. **Audit** : chercher les autres apparitions du même effet et signaler celles qui restent figées, sans les corriger
