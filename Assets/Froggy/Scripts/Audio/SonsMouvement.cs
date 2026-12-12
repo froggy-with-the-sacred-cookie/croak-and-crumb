@@ -13,7 +13,9 @@ namespace Froggy.Audio
     [RequireComponent(typeof(DeplacementWow), typeof(Rigidbody))]
     public sealed class SonsMouvement : MonoBehaviour
     {
-        private const float IntervallePas = .20f;
+        // sous l'écart de deux appuis de la course (0,20 s depuis le 12 décembre 2026) : à 0,20 s, un pas tombé une image
+        // trop tôt restait muet et le rythme boitait
+        private const float IntervallePas = .13f;
         private const float DistanceParPas = .82f;
         /// <summary>Une brasse par tant de mètres nagés. PROPOSITION, à régler à l'oreille.</summary>
         private const float DistanceParBrasse = 1.5f;

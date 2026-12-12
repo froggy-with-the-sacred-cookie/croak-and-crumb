@@ -245,6 +245,11 @@ pas écrit est une **proposition**, jamais une décision. Une contradiction avec
   doit courir »). C'est l'animation qui change, pas la vitesse : `FroggyApparence` donne au contrôleur
   `ReglesGestes.VitesseAnimee` (repos à l'arrêt, course pleine sinon, même en reculant ou ralentie). La marche d'avant
   revient par **Froggy ▸ Personnages ▸ Marche (avant)** (`VersionGestes`, pour cet éditeur).
+  **La foulée** (12 décembre 2026, à juger en jeu, `Docs/Recherches/course-2026-12-12.md`) : le clip « Course » des espèces
+  était une marche rapide ; il a maintenant un temps en l'air, le talon qui remonte et le buste penché (`foulee` dans
+  `Tools/blender/especes_animations.py`, 5 pas par seconde). L'ancien (« CourseAvant ») revient par **Froggy ▸
+  Personnages ▸ Course pieds au sol (avant)**. `FouleeTests` mesure le clip et compte les bruits de pas : une cadence
+  plus rapide demande de revoir `SonsMouvement.IntervallePas`.
 - **Pas de sprint : un dash** (#134, décision de Florent du 18/11/2026). Action « Dash » de l'Input System (Maj gauche,
   R1). Au sol seulement, 4 m en 0,2 s, recharge 3 s (`Postes/1_MouvementCamera/Resources/ReglagesDash.asset`). Le
   geste est dans `DeplacementWow.Dasher` (sauter ou quitter le sol le coupe à la vitesse de course : les portées de
